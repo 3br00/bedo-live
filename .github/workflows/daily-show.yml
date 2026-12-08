@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 240
     steps:
       - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version | head -1
 
       - name: Fetch the bulletin zip (retries until 19:40 Cairo)
         env:
