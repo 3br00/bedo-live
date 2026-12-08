@@ -43,8 +43,16 @@ jobs:
             rm -rf work bulletin.zip; mkdir -p work
             case "$URL" in
               *drive.google.com*)
-                python3 -m pip install -q gdown >/dev/null 2>&1 || true
-                gdown --fuzzy "$URL" -O bulletin.zip >/tmp/dl.log 2>&1 || true ;;
+                ID=$(printf '%s' "$URL" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+                if [ -z "$ID" ]; then ID=$(printf '%s' "$URL" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
+                echo "drive file id: $ID"
+                curl -sSL --fail --max-time 900 -o bulletin.zip \
+                  "https://drive.google.com/uc?export=download&id=${ID}" >/tmp/dl.log 2>&1 || true
+                if [ ! -s bulletin.zip ] || ! unzip -tq bulletin.zip >/dev/null 2>&1; then
+                  echo "direct download did not give a zip, trying gdown"
+                  python3 -m pip install -q gdown >/dev/null 2>&1 || true
+                  python3 -m gdown "https://drive.google.com/uc?id=${ID}" -O bulletin.zip >>/tmp/dl.log 2>&1 || true
+                fi ;;
               *)
                 curl -sSL --fail --max-time 900 -o bulletin.zip "$URL" >/tmp/dl.log 2>&1 || true ;;
             esac
