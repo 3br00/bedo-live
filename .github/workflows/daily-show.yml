@@ -32,6 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       - name: Fetch the bulletin zip (retries until 19:40 Cairo)
         env:
           URL: ${{ github.event.inputs.url || secrets.BULLETIN_URL }}
