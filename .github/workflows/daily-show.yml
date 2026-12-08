@@ -1,0 +1,131 @@
+name: daily-show
+
+# Pushes the 20:00-21:00 Africa/Cairo hour to YouTube.
+# The job downloads one small zip (slide stills already carrying the overlay,
+# slides.txt, narration.opus), encodes the bulletin ahead of time, waits for
+# 20:00 Cairo, then pushes the finished file with -c copy for one unbroken hour.
+# It never pushes a placeholder: no valid zip means no stream, loudly.
+on:
+  schedule:
+    - cron: '50 16 * * *'   # 16:50 UTC = 18:50 Cairo; the job waits for 20:00
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'direct link to the bulletin zip (overrides the secret)'
+        default: ''
+      seconds:
+        description: 'seconds to push'
+        default: '3660'
+      push:
+        description: 'true pushes to YouTube, false writes a local file'
+        default: 'false'
+
+concurrency:
+  group: daily-show
+  cancel-in-progress: false
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Fetch the zip (retries until 19:55 Cairo)
+        env:
+          URL: ${{ github.event.inputs.url || secrets.BULLETIN_URL }}
+        run: |
+          set -uo pipefail
+          if [ -z "${URL:-}" ]; then echo "::error::BULLETIN_URL secret is empty"; exit 1; fi
+          echo "source: $(echo "$URL" | cut -c1-60)..."
+          END=$(( $(date -u +%s) + 3900 ))
+          attempt=0
+          while :; do
+            attempt=$((attempt+1))
+            rm -rf work bulletin.zip; mkdir -p work
+            case "$URL" in
+              *drive.google.com*)
+                python3 -m pip install -q gdown >/dev/null 2>&1 || true
+                gdown --fuzzy "$URL" -O bulletin.zip >/tmp/dl.log 2>&1 || true ;;
+              *)
+                curl -sSL --fail --max-time 900 -o bulletin.zip "$URL" >/tmp/dl.log 2>&1 || true ;;
+            esac
+            SZ=$(stat -c%s bulletin.zip 2>/dev/null || echo 0)
+            if [ "$SZ" -ge 1000000 ] && unzip -tq bulletin.zip >/dev/null 2>&1; then
+              echo "got it on attempt $attempt: $SZ bytes"; break
+            fi
+            echo "attempt $attempt: not a usable zip (size=$SZ)"
+            tail -3 /tmp/dl.log 2>/dev/null || true
+            if [ "$(date -u +%s)" -ge "$END" ]; then
+              echo "::error::no usable zip by 19:55 Cairo - refusing to push anything"; exit 1
+            fi
+            sleep 60
+          done
+          unzip -q bulletin.zip -d work
+          echo "--- contents"; ls -la work | head -20
+          if [ ! -f work/slides.txt ]; then echo "::error::slides.txt missing from the zip"; exit 1; fi
+          if [ ! -f work/narration.opus ]; then echo "::error::narration.opus missing from the zip"; exit 1; fi
+          NDUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 work/narration.opus | cut -d. -f1)
+          echo "narration: ${NDUR}s"
+          if [ "${NDUR:-0}" -lt 300 ]; then echo "::error::narration is shorter than 5 minutes"; exit 1; fi
+          echo "NARR_DUR=$NDUR" >> "${GITHUB_ENV:-/dev/null}"
+
+      - name: Encode the bulletin
+        run: |
+          set -uo pipefail
+          cd work
+          START=$(date +%s)
+          ffmpeg -hide_banner -nostdin -loglevel warning -stats \
+            -f concat -safe 0 -i slides.txt \
+            -i narration.opus \
+            -map 0:v -map 1:a -fps_mode cfr -r 30 \
+            -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
+            -profile:v high -level 4.1 -pix_fmt yuv420p \
+            -g 60 -keyint_min 60 -sc_threshold 0 \
+            -c:a aac -b:a 128k -ar 44100 -ac 2 -shortest \
+            -movflags +faststart ../bulletin.mp4
+          RC=$?
+          echo "encode finished rc=$RC in $(( $(date +%s) - START ))s"
+          [ "$RC" -ne 0 ] && { echo "::error::the encode failed"; exit 1; }
+          ffprobe -v error -show_entries format=duration,size,bit_rate -of default=nw=1 ../bulletin.mp4
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 ../bulletin.mp4 | cut -d. -f1)
+          if [ "${D:-0}" -lt 300 ]; then echo "::error::the encoded bulletin is under 5 minutes"; exit 1; fi
+          echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
+
+      - name: Wait for 19:59:00 Africa/Cairo
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - <<'PY'
+          import time
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          now = datetime.now(timezone.utc)
+          # 19:59:00 Cairo: the connection opens a minute early so the stream is
+          # already sitting in the waiting room when a person clicks Go live at 20:00.
+          target = now.astimezone(ZoneInfo("Africa/Cairo")).replace(hour=19, minute=59, second=0, microsecond=0)
+          wait = (target - now).total_seconds()
+          print(f"target {target.isoformat()}  waiting {wait:.0f}s", flush=True)
+          if wait > 0:
+              time.sleep(wait)
+          print("go", datetime.now(timezone.utc).isoformat(), flush=True)
+          PY
+
+      - name: Push
+        env:
+          STREAM_KEY: ${{ secrets.STREAM_KEY }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '3660' }}
+          DO_PUSH: ${{ github.event.inputs.push || 'true' }}
+        run: |
+          set -uo pipefail
+          if [ -z "${STREAM_KEY:-}" ]; then echo "::error::STREAM_KEY secret is empty - nothing was sent to YouTube"; exit 1; fi
+          OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
+          [ "${DO_PUSH}" = "false" ] && OUT="/tmp/show-test.flv"
+          START=$(date +%s)
+          timeout 3720 ffmpeg -hide_banner -nostdin -loglevel info -stats \
+            -re -stream_loop -1 -i bulletin.mp4 \
+            -c copy -t "${SECONDS_TO_PUSH}" -f flv "$OUT"
+          RC=$?
+          RAN=$(( $(date +%s) - START ))
+          echo "encoder exited rc=$RC after ${RAN}s"
+          if [ "$DO_PUSH" = "true" ] && { [ "$RC" -ne 0 ] || [ "$RAN" -lt 300 ]; }; then
+            echo "::error::the push did not hold - rc=$RC after ${RAN}s. Check the stream key and the event."
+            exit 1
+          fi
