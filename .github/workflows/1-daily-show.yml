@@ -1,0 +1,439 @@
+name: daily-show
+
+# Pushes the 20:00-22:00 Africa/Cairo show to YouTube: two hours, 7200 seconds.
+# The bulletin (30 minutes, stills already carrying the overlay + narration) is
+# encoded once. The long film is probed and joined with -c copy when it already
+# matches the bulletin, and normalised only when it does not. The two-hour
+# master is assembled with -c copy only: no second pass over the cards.
+on:
+  schedule:
+    - cron: '50 16 * * *'   # 16:50 UTC = 18:50 Cairo; the job waits for 19:59
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'direct link to the bulletin zip (overrides the secret)'
+        default: ''
+      film_url:
+        description: 'direct link to the long film (overrides the secret, blank = no film)'
+        default: ''
+      seconds:
+        description: 'seconds to push'
+        default: '7200'
+      push:
+        description: 'true pushes to YouTube, false writes a local file'
+        default: 'false'
+
+      bulletin_mp4:
+        description: 'direct link to a finished bulletin mp4 (skips the slides encode)'
+        default: ''
+      bulletin_md5:
+        description: 'expected md5 of the fetched bulletin; a mismatch fails the job'
+        default: ''
+      bulletin_seconds:
+        description: 'expected duration of the finished bulletin in seconds'
+        default: '391'
+      intro_url:
+        description: 'direct link to the 6s intro card (blank = no intro)'
+        default: ''
+      wait_for_start:
+        description: 'true makes a manual run wait for 19:59 Cairo before pushing'
+        default: 'false'
+
+concurrency:
+  group: daily-show
+  cancel-in-progress: false
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version | head -1
+
+      - name: Fetch the finished bulletin mp4 and verify it
+        if: github.event.inputs.bulletin_mp4 != ''
+        env:
+          MP4: ${{ github.event.inputs.bulletin_mp4 }}
+          WANT_MD5: ${{ github.event.inputs.bulletin_md5 }}
+          WANT_DUR: ${{ github.event.inputs.bulletin_seconds || '391' }}
+        run: |
+          set -uo pipefail
+          FORM=""
+          FINAL=""
+          case "$MP4" in
+            *drive.google.com*)
+              ID=$(printf '%s' "$MP4" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+              if [ -z "$ID" ]; then ID=$(printf '%s' "$MP4" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
+              FORM="drive direct"
+              FINAL=$(curl -sSL --fail --max-time 900 -D /tmp/hdr.txt -o bulletin.mp4 -w '%{url_effective}' "https://drive.google.com/uc?export=download&id=${ID}" || true)
+              if [ ! -s bulletin.mp4 ]; then
+                python3 -m pip install -q gdown >/dev/null 2>&1 || true
+                python3 -m gdown "https://drive.google.com/uc?id=${ID}" -O bulletin.mp4 || true
+                FORM="gdown"
+              fi ;;
+            *)
+              FORM="plain http"
+              FINAL=$(curl -sSL --fail --max-time 900 -D /tmp/hdr.txt -o bulletin.mp4 -w '%{url_effective}' "$MP4" || true) ;;
+          esac
+          SZ=$(stat -c%s bulletin.mp4 2>/dev/null || echo 0)
+          echo "link form: ${FORM:-unknown}"
+          echo "final url after redirects: ${FINAL:-none}"
+          echo "downloaded ${SZ} bytes"
+          if head -c 200 bulletin.mp4 | grep -qi '<!doctype html\|<html'; then
+            echo "::error::the link served an HTML page instead of video bytes (link form ${FORM:-unknown}, final url ${FINAL:-none})"
+            exit 1
+          fi
+          if [ "$SZ" -lt 1000000 ]; then echo "::error::the bulletin mp4 did not download (${SZ} bytes)"; exit 1; fi
+          GOT=$(md5sum bulletin.mp4 | cut -d' ' -f1)
+          echo "md5: ${GOT}"
+          if [ -n "${WANT_MD5:-}" ] && [ "$GOT" != "$WANT_MD5" ]; then
+            echo "--- what the runner actually got, before it dies"
+            echo "computed md5: ${GOT}"
+            echo "expected md5: ${WANT_MD5}"
+            echo "bytes: ${SZ}"
+            echo "file mtime on the runner: $(date -r bulletin.mp4 -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)"
+            if [ -s /tmp/hdr.txt ]; then
+              grep -iE '^(last-modified|content-length|etag|date):' /tmp/hdr.txt || echo "the server sent no Last-Modified, Content-Length, ETag or Date header"
+            else
+              echo "no response headers captured (the download went through gdown)"
+            fi
+            echo "::error::md5 mismatch: fetched ${GOT}, expected ${WANT_MD5}. Refusing to stream a file that is not the one built for this show."
+            exit 1
+          fi
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 bulletin.mp4 | cut -d. -f1)
+          echo "duration: ${D}s, expected ${WANT_DUR}s"
+          if [ "${D:-0}" -lt $((WANT_DUR - 2)) ] || [ "${D:-0}" -gt $((WANT_DUR + 2)) ]; then
+            echo "::error::the bulletin is ${D}s, expected ${WANT_DUR}s - refusing to stream it"
+            exit 1
+          fi
+          echo "--- loudness of the bulletin (EBU R128)"
+          ffmpeg -hide_banner -nostats -i bulletin.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the bulletin loudness"
+          echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
+
+      - name: Fetch the bulletin zip (retries until 19:40 Cairo)
+        if: github.event.inputs.bulletin_mp4 == ''
+        env:
+          URL: ${{ github.event.inputs.url || secrets.BULLETIN_URL }}
+        run: |
+          set -uo pipefail
+          if [ -z "${URL:-}" ]; then echo "::error::BULLETIN_URL secret is empty"; exit 1; fi
+          echo "source: $(echo "$URL" | cut -c1-60)..."
+          END=$(( $(date -u +%s) + 3000 ))
+          attempt=0
+          while :; do
+            attempt=$((attempt+1))
+            rm -rf work bulletin.zip; mkdir -p work
+            case "$URL" in
+              *drive.google.com*)
+                ID=$(printf '%s' "$URL" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+                if [ -z "$ID" ]; then ID=$(printf '%s' "$URL" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
+                echo "drive file id: $ID"
+                curl -sSL --fail --max-time 900 -o bulletin.zip \
+                  "https://drive.google.com/uc?export=download&id=${ID}" >/tmp/dl.log 2>&1 || true
+                if [ ! -s bulletin.zip ] || ! unzip -tq bulletin.zip >/dev/null 2>&1; then
+                  echo "direct download did not give a zip, trying gdown"
+                  python3 -m pip install -q gdown >/dev/null 2>&1 || true
+                  python3 -m gdown "https://drive.google.com/uc?id=${ID}" -O bulletin.zip >>/tmp/dl.log 2>&1 || true
+                fi ;;
+              *)
+                curl -sSL --fail --max-time 900 -o bulletin.zip "$URL" >/tmp/dl.log 2>&1 || true ;;
+            esac
+            SZ=$(stat -c%s bulletin.zip 2>/dev/null || echo 0)
+            if [ "$SZ" -ge 1000000 ] && unzip -tq bulletin.zip >/dev/null 2>&1; then
+              echo "got it on attempt $attempt: $SZ bytes"; break
+            fi
+            echo "attempt $attempt: not a usable zip (size=$SZ)"
+            tail -3 /tmp/dl.log 2>/dev/null || true
+            if [ "$(date -u +%s)" -ge "$END" ]; then
+              echo "::error::no usable zip by 19:40 Cairo - refusing to push anything"; exit 1
+            fi
+            sleep 60
+          done
+          unzip -q bulletin.zip -d work
+          echo "--- contents"; ls -la work | head -20
+          if [ ! -f work/slides.txt ]; then echo "::error::slides.txt missing from the zip"; exit 1; fi
+          if [ ! -f work/narration.opus ]; then echo "::error::narration.opus missing from the zip"; exit 1; fi
+          NDUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 work/narration.opus | cut -d. -f1)
+          echo "narration: ${NDUR}s"
+          if [ "${NDUR:-0}" -lt 300 ]; then echo "::error::narration is shorter than 5 minutes"; exit 1; fi
+          echo "NARR_DUR=$NDUR" >> "${GITHUB_ENV:-/dev/null}"
+
+      - name: Encode the bulletin once
+        if: github.event.inputs.bulletin_mp4 == ''
+        run: |
+          set -uo pipefail
+          cd work
+          START=$(date +%s)
+          ffmpeg -hide_banner -nostdin -loglevel warning -stats \
+            -f concat -safe 0 -i slides.txt \
+            -i narration.opus \
+            -map 0:v -map 1:a -fps_mode cfr -r 30 \
+            -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
+            -profile:v high -level 4.1 -pix_fmt yuv420p \
+            -g 60 -keyint_min 60 -sc_threshold 0 -x264-params open-gop=0 \
+            -c:a aac -b:a 128k -ar 44100 -ac 2 -shortest \
+            -movflags +faststart ../bulletin.mp4
+          RC=$?
+          echo "bulletin encode finished rc=$RC in $(( $(date +%s) - START ))s"
+          [ "$RC" -ne 0 ] && { echo "::error::the bulletin encode failed"; exit 1; }
+          ffprobe -v error -show_entries format=duration,size,bit_rate -of default=nw=1 ../bulletin.mp4
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 ../bulletin.mp4 | cut -d. -f1)
+          if [ "${D:-0}" -lt 300 ]; then echo "::error::the encoded bulletin is under 5 minutes"; exit 1; fi
+          echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
+
+      - name: Normalise the intro to match the bulletin
+        env:
+          INTRO: ${{ github.event.inputs.intro_url || secrets.INTRO_URL }}
+        run: |
+          set -uo pipefail
+          echo "INTRO_DUR=0" >> "${GITHUB_ENV:-/dev/null}"
+          if [ -z "${INTRO:-}" ]; then echo "no intro set - the show opens straight on the bulletin"; exit 0; fi
+          case "$INTRO" in
+            *drive.google.com*)
+              IID=$(printf '%s' "$INTRO" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+              if [ -z "$IID" ]; then IID=$(printf '%s' "$INTRO" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
+              curl -sSL --fail --max-time 300 -o intro.src "https://drive.google.com/uc?export=download&id=${IID}" || true ;;
+            *)
+              curl -sSL --fail --max-time 300 -o intro.src "$INTRO" || true ;;
+          esac
+          if [ ! -s intro.src ]; then echo "::error::the intro did not download"; exit 1; fi
+          VW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 bulletin.mp4); VW=${VW:-1920}
+          VH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 bulletin.mp4); VH=${VH:-1080}
+          VP=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 bulletin.mp4); VP=${VP:-yuv420p}
+          VF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 bulletin.mp4 | awk -F/ '{printf "%.2f", $1/$2}'); VF=${VF:-30.00}
+          AR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 bulletin.mp4); AR=${AR:-44100}
+          ACH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 bulletin.mp4); ACH=${ACH:-2}
+          echo "the bulletin is: $VW x $VH $VP @ $VF fps, audio $AR Hz $ACH ch - the intro must match all of it"
+          GOP=$(awk -v f="$VF" 'BEGIN{printf "%d", f*2+0.5}')
+          echo "keyframes every ${GOP} frames = 2s at ${VF} fps"
+          if [ "$ACH" = "1" ]; then LAYOUT=mono; else LAYOUT=stereo; fi
+          ffmpeg -hide_banner -nostdin -loglevel warning -stats -i intro.src \
+            -f lavfi -i "anullsrc=r=${AR}:cl=${LAYOUT}" \
+            -map 0:v:0 -map 1:a:0 -shortest \
+            -fps_mode cfr -r "$VF" \
+            -vf "scale=${VW}:${VH}:force_original_aspect_ratio=decrease,pad=${VW}:${VH}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=${VP}" \
+            -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
+            -profile:v high -level 4.1 -pix_fmt "$VP" \
+            -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 -x264-params open-gop=0 \
+            -c:a aac -b:a 128k -ar "$AR" -ac "$ACH" \
+            -movflags +faststart intro.mp4
+          RC=$?
+          [ "$RC" -ne 0 ] && { echo "::error::normalising the intro failed"; exit 1; }
+          ID=$(ffprobe -v error -show_entries format=duration -of csv=p=0 intro.mp4 | cut -d. -f1)
+          echo "INTRO_DUR=${ID:-0}" >> "${GITHUB_ENV:-/dev/null}"
+          echo "intro ready: ${ID}s"
+
+      - name: Fetch the long film (normalise only if it does not already match)
+        env:
+          FILM: ${{ github.event.inputs.film_url || secrets.FILM_URL }}
+        run: |
+          set -uo pipefail
+          if [ -z "${FILM:-}" ]; then echo "no FILM_URL set - the show will run on the bulletin alone"; exit 0; fi
+          case "$FILM" in
+            *drive.google.com*)
+              FID=$(printf '%s' "$FILM" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+              if [ -z "$FID" ]; then FID=$(printf '%s' "$FILM" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
+              curl -sSL --fail --max-time 900 -o film.src "https://drive.google.com/uc?export=download&id=${FID}" || true ;;
+            *)
+              curl -sSL --fail --max-time 900 -o film.src "$FILM" || true ;;
+          esac
+          if [ ! -s film.src ]; then echo "::error::the film did not download"; exit 1; fi
+          echo "--- film source"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of default=nw=1 film.src
+          VC=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 film.src)
+          VW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 film.src)
+          VH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 film.src)
+          VP=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 film.src)
+          VF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 film.src | awk -F/ '{printf "%.2f", $1/$2}')
+          AC=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 film.src)
+          AR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 film.src)
+          ACH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 film.src)
+          echo "video: $VC $VW x $VH $VP @ $VF fps | audio: $AC $AR Hz $ACH ch"
+          BVW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 bulletin.mp4); BVW=${BVW:-1920}
+          BVH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 bulletin.mp4); BVH=${BVH:-1080}
+          BVP=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 bulletin.mp4); BVP=${BVP:-yuv420p}
+          BVF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 bulletin.mp4 | awk -F/ '{printf "%.2f", $1/$2}'); BVF=${BVF:-30.00}
+          BAR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 bulletin.mp4); BAR=${BAR:-44100}
+          BACH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 bulletin.mp4); BACH=${BACH:-2}
+          echo "the bulletin is: $BVW x $BVH $BVP @ $BVF fps, audio $BAR Hz $BACH ch"
+          if [ "$VC" = "h264" ] && [ "$VW" = "$BVW" ] && [ "$VH" = "$BVH" ] && [ "$VP" = "$BVP" ] \
+             && [ "$VF" = "$BVF" ] && [ "$AC" = "aac" ] && [ "$AR" = "$BAR" ] && [ "$ACH" = "$BACH" ]; then
+            echo "the film already matches the bulletin - joining with -c copy, no re-encode"
+            mv film.src film.mp4
+          else
+            echo "the film does not match - normalising it once"
+            GOP=$(awk -v f="$BVF" 'BEGIN{printf "%d", f*2+0.5}')
+            echo "keyframes every ${GOP} frames = 2s at ${BVF} fps"
+            START=$(date +%s)
+            ffmpeg -hide_banner -nostdin -loglevel warning -stats -i film.src \
+              -map 0:v:0 -map 0:a:0? -fps_mode cfr -r "$BVF" \
+              -vf "scale=${BVW}:${BVH}:force_original_aspect_ratio=decrease,pad=${BVW}:${BVH}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=${BVP}" \
+              -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
+              -profile:v high -level 4.1 -pix_fmt "$BVP" \
+              -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 -x264-params open-gop=0 \
+              -c:a aac -b:a 128k -ar "$BAR" -ac "$BACH" \
+              -movflags +faststart film.mp4
+            RC=$?
+            echo "film normalise rc=$RC in $(( $(date +%s) - START ))s"
+            [ "$RC" -ne 0 ] && { echo "::error::normalising the film failed"; exit 1; }
+          fi
+          FD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 film.mp4 | cut -d. -f1)
+          echo "FILM_DUR=$FD" >> "${GITHUB_ENV:-/dev/null}"
+          echo "film ready: ${FD}s"
+
+      - name: Force a 2s keyframe interval on the bulletin
+        run: |
+          set -uo pipefail
+          K2=$(ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 bulletin.mp4 | sed -n '2p' | cut -d. -f1)
+          K2=${K2:-0}
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 bulletin.mp4 | awk -F/ '{printf "%d", ($1/$2)+0.5}')
+          FPS=${FPS:-30}
+          GOP=$((FPS*2))
+          echo "the bulletin's keyframe interval is about ${K2}s at ${FPS} fps; target is ${GOP} frames (2s)"
+          if [ "$K2" -gt 2 ]; then
+            START=$(date +%s)
+            ffmpeg -hide_banner -nostdin -loglevel warning -stats -i bulletin.mp4 \
+              -map 0:v:0 -map 0:a:0? -c:v libx264 -preset veryfast -crf 23 \
+              -profile:v high -level 4.1 -pix_fmt yuv420p -maxrate 3000k -bufsize 6000k \
+              -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 -x264-params open-gop=0 \
+              -c:a copy -movflags +faststart bulletin.gop.mp4
+            RC=$?
+            echo "bulletin re-encode rc=$RC in $(( $(date +%s) - START ))s"
+            [ "$RC" -ne 0 ] && { echo "::error::re-encoding the bulletin for short keyframes failed"; exit 1; }
+            mv bulletin.gop.mp4 bulletin.mp4
+            BD2=$(ffprobe -v error -show_entries format=duration -of csv=p=0 bulletin.mp4 | cut -d. -f1)
+            echo "BULLETIN_DUR=$BD2" >> "${GITHUB_ENV:-/dev/null}"
+            echo "bulletin is now ${BD2}s with keyframes every 2s"
+          else
+            echo "the bulletin already has keyframes every 2s or less - nothing to do"
+          fi
+          ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 bulletin.mp4 | head -3
+
+      - name: Assemble the two-hour master with -c copy
+        env:
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
+        run: |
+          set -uo pipefail
+          TARGET=${SECONDS_TO_PUSH:-7200}
+          BD=${BULLETIN_DUR:-1830}
+          FD=${FILM_DUR:-0}
+          : > list.txt
+          total=0
+          ID=${INTRO_DUR:-0}
+          # Every bulletin pass opens with the intro card, the film sits between two
+          # passes, and the cycle repeats until the target is covered. Pure copy.
+          while [ "$total" -lt "$TARGET" ]; do
+            if [ "$ID" -gt 0 ] && [ -f intro.mp4 ]; then
+              echo "file 'intro.mp4'" >> list.txt
+              total=$((total + ID))
+            fi
+            echo "file 'bulletin.mp4'" >> list.txt; total=$((total + BD))
+            if [ "$FD" -gt 0 ] && [ "$total" -lt "$TARGET" ]; then
+              echo "file 'film.mp4'" >> list.txt; total=$((total + FD))
+            fi
+          done
+          echo "planned length before the trim: ${total}s"
+          cat list.txt
+          START=$(date +%s)
+          ffmpeg -hide_banner -nostdin -loglevel warning -stats \
+            -f concat -safe 0 -i list.txt -c copy -t "$TARGET" \
+            -movflags +faststart master.mp4
+          RC=$?
+          echo "assemble rc=$RC in $(( $(date +%s) - START ))s"
+          [ "$RC" -ne 0 ] && { echo "::error::the copy join failed"; exit 1; }
+          ffprobe -v error -show_entries format=duration,size,bit_rate -of default=nw=1 master.mp4
+          MD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 master.mp4 | cut -d. -f1)
+          echo "master is ${MD}s"
+          if [ "${MD:-0}" -lt $((TARGET - 5)) ]; then echo "::error::master is only ${MD}s, expected ${TARGET}s"; exit 1; fi
+
+      - name: Measure the master that will be pushed
+        run: |
+          set -uo pipefail
+          echo "--- streams in the master"
+          ffprobe -v error -show_entries stream=index,codec_type,codec_name,sample_rate,channels,duration -of default=nw=1 master.mp4
+          echo "--- audio level of the master"
+          ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" || echo "::warning::no audio stream in the master"
+          echo "=== loudness in vs out: the bulletin as fetched, the master as pushed"
+          for f in bulletin.mp4 master.mp4; do
+            if [ -f "$f" ]; then
+              echo "--- $f ($(stat -c%s "$f") bytes)"
+              ffmpeg -hide_banner -nostats -i "$f" -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure $f"
+            else
+              echo "--- $f is not present in the workspace"
+            fi
+          done
+          echo "--- loudness of the master (EBU R128)"
+          ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the master loudness"
+
+      - name: Keep the exact file that was pushed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-pushed
+          path: master.mp4
+          retention-days: 2
+          compression-level: 0
+      - name: Wait for 19:59:00 Africa/Cairo
+        if: github.event_name == 'schedule' || github.event.inputs.wait_for_start == 'true'
+        run: |
+          python3 - <<'PY'
+          import time
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          now = datetime.now(timezone.utc)
+          # 19:59:00 Cairo: the connection opens a minute early so the stream is
+          # already sitting in the waiting room when a person clicks Go live at 20:00.
+          target = now.astimezone(ZoneInfo("Africa/Cairo")).replace(hour=19, minute=59, second=0, microsecond=0)
+          wait = (target - now).total_seconds()
+          print(f"target {target.isoformat()}  waiting {wait:.0f}s", flush=True)
+          if wait > 0:
+              time.sleep(wait)
+          print("go", datetime.now(timezone.utc).isoformat(), flush=True)
+          PY
+
+      - name: Push (reconnects until 20:10 Cairo, then fails loudly)
+        env:
+          STREAM_KEY: ${{ secrets.STREAM_KEY }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
+          DO_PUSH: ${{ github.event.inputs.push || 'true' }}
+        run: |
+          set -uo pipefail
+          if [ -z "${STREAM_KEY:-}" ]; then echo "::error::STREAM_KEY secret is empty - nothing was sent to YouTube"; exit 1; fi
+          OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
+          [ "${DO_PUSH}" = "false" ] && OUT="/tmp/show-test.flv"
+          WANT="${SECONDS_TO_PUSH:-7200}"
+          DEADLINE=$(python3 -c "
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          now = datetime.now(timezone.utc)
+          print(int(now.astimezone(ZoneInfo('Africa/Cairo')).replace(hour=20, minute=10, second=0, microsecond=0).timestamp()))
+          ")
+          attempt=0
+          while :; do
+            attempt=$((attempt+1))
+            START=$(date +%s)
+            timeout $((WANT + 200)) ffmpeg -hide_banner -nostdin -loglevel info -stats \
+              -re -stream_loop -1 -i master.mp4 \
+              -c copy -t "$WANT" -f flv "$OUT" > /tmp/push.log 2>&1
+            RC=$?
+            RAN=$(( $(date +%s) - START ))
+            echo "attempt $attempt: encoder exited rc=$RC after ${RAN}s"
+            if [ "$RC" -eq 0 ] && [ "$RAN" -ge $((WANT - 60)) ]; then
+              echo "held the full ${RAN}s"; exit 0
+            fi
+            if [ "$RAN" -ge 120 ]; then
+              echo "::warning::the push ran ${RAN}s then stopped (rc=$RC); reconnecting"
+            else
+              echo "::warning::the connection did not hold (rc=$RC after ${RAN}s)"
+            fi
+            if [ "$(date +%s)" -ge "$DEADLINE" ]; then
+              echo "::error::could not hold the connection by 20:10 Cairo after $attempt attempts"
+              echo "--- last encoder output"
+              tail -40 /tmp/push.log || true
+              exit 1
+            fi
+            sleep 20
+          done
+
+
