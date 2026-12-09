@@ -23,6 +23,16 @@ on:
         description: 'true pushes to YouTube, false writes a local file'
         default: 'false'
 
+      bulletin_mp4:
+        description: 'direct link to a finished bulletin mp4 (skips the slides encode)'
+        default: ''
+      bulletin_md5:
+        description: 'expected md5 of the fetched bulletin; a mismatch fails the job'
+        default: ''
+      bulletin_seconds:
+        description: 'expected duration of the finished bulletin in seconds'
+        default: '391'
+
 concurrency:
   group: daily-show
   cancel-in-progress: false
@@ -35,7 +45,55 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version | head -1
 
+      - name: Fetch the finished bulletin mp4 and verify it
+        if: github.event.inputs.bulletin_mp4 != ''
+        env:
+          MP4: ${{ github.event.inputs.bulletin_mp4 }}
+          WANT_MD5: ${{ github.event.inputs.bulletin_md5 }}
+          WANT_DUR: ${{ github.event.inputs.bulletin_seconds || '391' }}
+        run: |
+          set -uo pipefail
+          case "$MP4" in
+            *drive.google.com*)
+              ID=$(printf '%s' "$MP4" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+              if [ -z "$ID" ]; then ID=$(printf '%s' "$MP4" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
+              curl -sSL --fail --max-time 900 -D /tmp/hdr.txt -o bulletin.mp4 "https://drive.google.com/uc?export=download&id=${ID}" || true
+              if [ ! -s bulletin.mp4 ]; then
+                python3 -m pip install -q gdown >/dev/null 2>&1 || true
+                python3 -m gdown "https://drive.google.com/uc?id=${ID}" -O bulletin.mp4 || true
+              fi ;;
+            *)
+              curl -sSL --fail --max-time 900 -D /tmp/hdr.txt -o bulletin.mp4 "$MP4" || true ;;
+          esac
+          SZ=$(stat -c%s bulletin.mp4 2>/dev/null || echo 0)
+          echo "downloaded ${SZ} bytes"
+          if [ "$SZ" -lt 1000000 ]; then echo "::error::the bulletin mp4 did not download (${SZ} bytes)"; exit 1; fi
+          GOT=$(md5sum bulletin.mp4 | cut -d' ' -f1)
+          echo "md5: ${GOT}"
+          if [ -n "${WANT_MD5:-}" ] && [ "$GOT" != "$WANT_MD5" ]; then
+            echo "--- what the runner actually got, before it dies"
+            echo "computed md5: ${GOT}"
+            echo "expected md5: ${WANT_MD5}"
+            echo "bytes: ${SZ}"
+            echo "file mtime on the runner: $(date -r bulletin.mp4 -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)"
+            if [ -s /tmp/hdr.txt ]; then
+              grep -iE '^(last-modified|content-length|etag|date):' /tmp/hdr.txt || echo "the server sent no Last-Modified, Content-Length, ETag or Date header"
+            else
+              echo "no response headers captured (the download went through gdown)"
+            fi
+            echo "::error::md5 mismatch: fetched ${GOT}, expected ${WANT_MD5}. Refusing to stream a file that is not the one built for this show."
+            exit 1
+          fi
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 bulletin.mp4 | cut -d. -f1)
+          echo "duration: ${D}s, expected ${WANT_DUR}s"
+          if [ "${D:-0}" -lt $((WANT_DUR - 2)) ] || [ "${D:-0}" -gt $((WANT_DUR + 2)) ]; then
+            echo "::error::the bulletin is ${D}s, expected ${WANT_DUR}s - refusing to stream it"
+            exit 1
+          fi
+          echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
+
       - name: Fetch the bulletin zip (retries until 19:40 Cairo)
+        if: github.event.inputs.bulletin_mp4 == ''
         env:
           URL: ${{ github.event.inputs.url || secrets.BULLETIN_URL }}
         run: |
@@ -83,6 +141,7 @@ jobs:
           echo "NARR_DUR=$NDUR" >> "${GITHUB_ENV:-/dev/null}"
 
       - name: Encode the bulletin once
+        if: github.event.inputs.bulletin_mp4 == ''
         run: |
           set -uo pipefail
           cd work
