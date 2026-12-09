@@ -706,6 +706,7 @@ jobs:
           ch = os.environ["CHANNEL_ID"]
           url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + ch
           ns = {"a": "http://www.w3.org/2005/Atom"}
+          BULLETIN = "\u0646\u0634\u0631\u0629"  # the show title marker
           deadline = time.time() + 20 * 60
 
           def entries():
@@ -741,7 +742,7 @@ jobs:
                   link = "https://www.youtube.com/watch?v=" + vid
                   print("ARCHIVE CHECK: PASS - public video %s" % link, flush=True)
                   print("::notice::ARCHIVE CHECK: PASS - %s" % link, flush=True)
-                  if "ÙØ´Ø±Ø©" not in ttl:
+                  if BULLETIN not in ttl:
                       print("::warning::the newest public video is titled %r - check it is the show" % ttl, flush=True)
                   sys.exit(0)
               if time.time() >= deadline:
