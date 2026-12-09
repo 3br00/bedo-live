@@ -32,6 +32,9 @@ on:
       bulletin_seconds:
         description: 'expected duration of the finished bulletin in seconds'
         default: '391'
+      intro_url:
+        description: 'direct link to the 6s intro card (blank = no intro)'
+        default: ''
 
 concurrency:
   group: daily-show
@@ -176,6 +179,42 @@ jobs:
           if [ "${D:-0}" -lt 300 ]; then echo "::error::the encoded bulletin is under 5 minutes"; exit 1; fi
           echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
 
+      - name: Normalise the intro to match the bulletin
+        env:
+          INTRO: ${{ github.event.inputs.intro_url || secrets.INTRO_URL }}
+        run: |
+          set -uo pipefail
+          echo "INTRO_DUR=0" >> "${GITHUB_ENV:-/dev/null}"
+          if [ -z "${INTRO:-}" ]; then echo "no intro set - the show opens straight on the bulletin"; exit 0; fi
+          case "$INTRO" in
+            *drive.google.com*)
+              IID=$(printf '%s' "$INTRO" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+              if [ -z "$IID" ]; then IID=$(printf '%s' "$INTRO" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
+              curl -sSL --fail --max-time 300 -o intro.src "https://drive.google.com/uc?export=download&id=${IID}" || true ;;
+            *)
+              curl -sSL --fail --max-time 300 -o intro.src "$INTRO" || true ;;
+          esac
+          if [ ! -s intro.src ]; then echo "::error::the intro did not download"; exit 1; fi
+          AR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 bulletin.mp4); AR=${AR:-44100}
+          ACH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 bulletin.mp4); ACH=${ACH:-2}
+          echo "bulletin audio: $AR Hz $ACH ch"
+          if [ "$ACH" = "1" ]; then LAYOUT=mono; else LAYOUT=stereo; fi
+          ffmpeg -hide_banner -nostdin -loglevel warning -stats -i intro.src \
+            -f lavfi -i "anullsrc=r=${AR}:cl=${LAYOUT}" \
+            -map 0:v:0 -map 1:a:0 -shortest \
+            -fps_mode cfr -r 30 \
+            -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1" \
+            -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
+            -profile:v high -level 4.1 -pix_fmt yuv420p \
+            -g 60 -keyint_min 60 -sc_threshold 0 \
+            -c:a aac -b:a 128k -ar "$AR" -ac "$ACH" \
+            -movflags +faststart intro.mp4
+          RC=$?
+          [ "$RC" -ne 0 ] && { echo "::error::normalising the intro failed"; exit 1; }
+          ID=$(ffprobe -v error -show_entries format=duration -of csv=p=0 intro.mp4 | cut -d. -f1)
+          echo "INTRO_DUR=${ID:-0}" >> "${GITHUB_ENV:-/dev/null}"
+          echo "intro ready: ${ID}s"
+
       - name: Fetch the long film (normalise only if it does not already match)
         env:
           FILM: ${{ github.event.inputs.film_url || secrets.FILM_URL }}
@@ -235,6 +274,12 @@ jobs:
           FD=${FILM_DUR:-0}
           : > list.txt
           total=0
+          ID=${INTRO_DUR:-0}
+          if [ "$ID" -gt 0 ] && [ -f intro.mp4 ]; then
+            echo "file 'intro.mp4'" >> list.txt
+            total=$((total + ID))
+            echo "the intro opens the show: ${ID}s"
+          fi
           # The bulletin opens, the film sits between two bulletin passes, and the
           # cycle repeats until the target is covered. Pure copy, no re-encode.
           while [ "$total" -lt "$TARGET" ]; do
