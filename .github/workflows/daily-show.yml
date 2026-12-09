@@ -195,17 +195,21 @@ jobs:
               curl -sSL --fail --max-time 300 -o intro.src "$INTRO" || true ;;
           esac
           if [ ! -s intro.src ]; then echo "::error::the intro did not download"; exit 1; fi
+          VW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 bulletin.mp4); VW=${VW:-1920}
+          VH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 bulletin.mp4); VH=${VH:-1080}
+          VP=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 bulletin.mp4); VP=${VP:-yuv420p}
+          VF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 bulletin.mp4 | awk -F/ '{printf "%.2f", $1/$2}'); VF=${VF:-30.00}
           AR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 bulletin.mp4); AR=${AR:-44100}
           ACH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 bulletin.mp4); ACH=${ACH:-2}
-          echo "bulletin audio: $AR Hz $ACH ch"
+          echo "the bulletin is: $VW x $VH $VP @ $VF fps, audio $AR Hz $ACH ch - the intro must match all of it"
           if [ "$ACH" = "1" ]; then LAYOUT=mono; else LAYOUT=stereo; fi
           ffmpeg -hide_banner -nostdin -loglevel warning -stats -i intro.src \
             -f lavfi -i "anullsrc=r=${AR}:cl=${LAYOUT}" \
             -map 0:v:0 -map 1:a:0 -shortest \
-            -fps_mode cfr -r 30 \
-            -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1" \
+            -fps_mode cfr -r "$VF" \
+            -vf "scale=${VW}:${VH}:force_original_aspect_ratio=decrease,pad=${VW}:${VH}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=${VP}" \
             -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
-            -profile:v high -level 4.1 -pix_fmt yuv420p \
+            -profile:v high -level 4.1 -pix_fmt "$VP" \
             -g 60 -keyint_min 60 -sc_threshold 0 \
             -c:a aac -b:a 128k -ar "$AR" -ac "$ACH" \
             -movflags +faststart intro.mp4
@@ -241,20 +245,27 @@ jobs:
           AR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 film.src)
           ACH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 film.src)
           echo "video: $VC $VW x $VH $VP @ $VF fps | audio: $AC $AR Hz $ACH ch"
-          if [ "$VC" = "h264" ] && [ "$VW" = "1920" ] && [ "$VH" = "1080" ] && [ "$VP" = "yuv420p" ] \
-             && [ "$VF" = "30.00" ] && [ "$AC" = "aac" ] && [ "$AR" = "44100" ] && [ "$ACH" = "2" ]; then
+          BVW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 bulletin.mp4); BVW=${BVW:-1920}
+          BVH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 bulletin.mp4); BVH=${BVH:-1080}
+          BVP=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 bulletin.mp4); BVP=${BVP:-yuv420p}
+          BVF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 bulletin.mp4 | awk -F/ '{printf "%.2f", $1/$2}'); BVF=${BVF:-30.00}
+          BAR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 bulletin.mp4); BAR=${BAR:-44100}
+          BACH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 bulletin.mp4); BACH=${BACH:-2}
+          echo "the bulletin is: $BVW x $BVH $BVP @ $BVF fps, audio $BAR Hz $BACH ch"
+          if [ "$VC" = "h264" ] && [ "$VW" = "$BVW" ] && [ "$VH" = "$BVH" ] && [ "$VP" = "$BVP" ] \
+             && [ "$VF" = "$BVF" ] && [ "$AC" = "aac" ] && [ "$AR" = "$BAR" ] && [ "$ACH" = "$BACH" ]; then
             echo "the film already matches the bulletin - joining with -c copy, no re-encode"
             mv film.src film.mp4
           else
             echo "the film does not match - normalising it once"
             START=$(date +%s)
             ffmpeg -hide_banner -nostdin -loglevel warning -stats -i film.src \
-              -map 0:v:0 -map 0:a:0? -fps_mode cfr -r 30 \
-              -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1" \
+              -map 0:v:0 -map 0:a:0? -fps_mode cfr -r "$BVF" \
+              -vf "scale=${BVW}:${BVH}:force_original_aspect_ratio=decrease,pad=${BVW}:${BVH}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=${BVP}" \
               -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
-              -profile:v high -level 4.1 -pix_fmt yuv420p \
+              -profile:v high -level 4.1 -pix_fmt "$BVP" \
               -g 60 -keyint_min 60 -sc_threshold 0 \
-              -c:a aac -b:a 128k -ar 44100 -ac 2 \
+              -c:a aac -b:a 128k -ar "$BAR" -ac "$BACH" \
               -movflags +faststart film.mp4
             RC=$?
             echo "film normalise rc=$RC in $(( $(date +%s) - START ))s"
