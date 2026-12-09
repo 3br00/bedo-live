@@ -48,6 +48,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
+      - name: Check out the repo (bulletin_url.txt and the overlay live here)
+        uses: actions/checkout@v4
+
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version | head -1
 
@@ -412,7 +415,39 @@ jobs:
           print("go", datetime.now(timezone.utc).isoformat(), flush=True)
           PY
 
+      - name: Decide whether the live overlay is on
+        id: overlay
+        run: |
+          ON=0
+          if [ -f overlay_on.txt ]; then
+            V=$(head -1 overlay_on.txt | tr -d '\r' | tr -d '[:space:]')
+            case "$V" in 1|on|yes|true) ON=1 ;; esac
+          fi
+          echo "overlay=${ON}" >> "$GITHUB_OUTPUT"
+          if [ "$ON" = "1" ]; then echo "overlay_on.txt says on - the push will burn in the live overlay"; else echo "overlay is off - the push stays -c copy"; fi
+
+      - name: Install the overlay component
+        if: steps.overlay.outputs.overlay == '1'
+        run: |
+          set -uo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pip fonts-dejavu-core fonts-noto-core
+          python3 -m pip install -q --break-system-packages pillow
+          ls -l bedo-live-overlay/
+
+      - name: Push with the live overlay (reconnects until 20:10 Cairo)
+        if: steps.overlay.outputs.overlay == '1'
+        env:
+          STREAM_KEY: ${{ secrets.STREAM_KEY }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
+          DO_PUSH: ${{ github.event.inputs.push || 'true' }}
+          OVERLAY: '1'
+          MIN_SPEED: '1.5'
+          CHANNEL: '@3brrhman'
+        run: bash bedo-live-overlay/push-with-overlay.sh
+
       - name: Push (reconnects until 20:10 Cairo, then fails loudly)
+        if: steps.overlay.outputs.overlay != '1'
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
