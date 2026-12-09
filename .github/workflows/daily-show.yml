@@ -1,14 +1,15 @@
 name: daily-show
 
 # Pushes the 20:00-22:00 Africa/Cairo show to YouTube: two hours, 7200 seconds.
-# The bulletin is built from one or more packs listed in bulletin_urls.txt (one
-# link per line, played in that order). A pack is either a finished mp4 with the
-# graphics already burned in, or the old slides + narration.opus shape. Packs
-# that already agree on 1080p30 / aac 48k / a 2s keyframe interval are joined
-# with -c copy and nothing is re-encoded; only the odd one out is normalised.
-# With no bulletin_urls.txt the single link in bulletin_url.txt is used, so the
-# old one-pack day still works. The long film is probed and joined with -c copy
-# when it already matches, and the two-hour master is assembled by copy only.
+# The bulletin is built from the packs listed in bulletin_urls.txt: one line per
+# pack, and a line may hold several links separated by commas when that pack
+# arrives cut into pieces. The pieces of a pack are joined with -c copy and the
+# joined length is checked against the pieces before the packs are joined to
+# each other. A piece that does not match the rest of its own pack stops the
+# job and says so; it is never quietly re-encoded unless allow_reencode is on.
+# Each piece may be a finished mp4 with the graphics burned in, or the old
+# slides + narration.opus shape. With no bulletin_urls.txt the single link in
+# bulletin_url.txt is used, so the old one-pack day still works.
 on:
   schedule:
     - cron: '50 16 * * *'   # 16:50 UTC = 18:50 Cairo; the job waits for 19:59
@@ -41,6 +42,9 @@ on:
         default: ''
       wait_for_start:
         description: 'true makes a manual run wait for 19:59 Cairo before pushing'
+        default: 'false'
+      allow_reencode:
+        description: 'true re-encodes a piece that does not match its pack instead of stopping (only when told to)'
         default: 'false'
 
 concurrency:
@@ -123,14 +127,16 @@ jobs:
         env:
           INPUT_URL: ${{ github.event.inputs.url }}
           SECRET_URL: ${{ secrets.BULLETIN_URL }}
+          ALLOW_REENCODE: ${{ github.event.inputs.allow_reencode || '0' }}
         run: |
           set -uo pipefail
 
           # ---------------------------------------------------------------------------
           # Build the bulletin from one or more packs.
-          #   A pack is either a finished mp4 (graphics already burned in) or the old
-          #   slides + narration.opus shape. Each link may point at a zip or straight at
-          #   the file. The packs are played in the order they are listed.
+          #   One line in the list = one pack. A line may hold several links separated by
+          #   commas: those are the segments of that pack, played in that order. A link
+          #   may point at a zip or straight at the file, and each piece may be a finished
+          #   mp4 (graphics already burned in) or the old slides + narration.opus shape.
           # ---------------------------------------------------------------------------
 
           : > urls.txt
@@ -165,12 +171,12 @@ jobs:
                 if [ -z "$id" ]; then id=$(printf '%s' "$url" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
                 echo "drive file id: ${id}"
                 # usercontent first: uc?export=download hands back an HTML page for files
-                # over ~100 MB, which is exactly what a two-hour pack is.
+                # over ~100 MB, which is exactly what a cut-up master is.
                 for form in "https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t" \
                             "https://drive.google.com/uc?export=download&id=${id}"; do
                   curl -sSL --fail --max-time 1800 -o "$out" "$form" >/dev/null 2>&1 || true
                   if usable "$out"; then return 0; fi
-                  echo "  that form did not give a pack ($(stat -c%s "$out" 2>/dev/null || echo 0) bytes)"
+                  echo "  that form did not give a piece ($(stat -c%s "$out" 2>/dev/null || echo 0) bytes)"
                 done
                 python3 -m pip install -q gdown >/dev/null 2>&1 || true
                 python3 -m gdown "https://drive.google.com/uc?id=${id}" -O "$out" >/dev/null 2>&1 || true
@@ -181,7 +187,7 @@ jobs:
             usable "$out"
           }
 
-          usable() {  # a zip we can open, or an mp4 we can probe
+          usable() {  # a zip we can open, or a media file we can probe
             [ -s "$1" ] || return 1
             if unzip -tq "$1" >/dev/null 2>&1; then return 0; fi
             ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" 2>/dev/null | grep -qE '^[0-9]' && return 0
@@ -191,7 +197,6 @@ jobs:
           v_sig() { ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate -of csv=p=0 "$1"; }
           a_sig() { ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate,channels -of csv=p=0 "$1"; }
           v_fps() { ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$1" | awk -F/ '{printf "%.2f", $1/$2}'; }
-          v_wh()  { ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$1"; }
           v_pix() { ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$1"; }
           a_rate(){ ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 "$1"; }
           a_ch()  { ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 "$1"; }
@@ -215,7 +220,7 @@ jobs:
                 -movflags +faststart "$OUT" )
           }
 
-          reencode_to() {  # $1=in $2=out  - to the params of the pack that most of them use
+          reencode_to() {  # $1=in $2=out  - to the params of REF_IN
             local W H P F AR AC GOP MAP SHORT
             W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$REF_IN"); W=${W:-1920}
             H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$REF_IN"); H=${H:-1080}
@@ -238,58 +243,118 @@ jobs:
               -movflags +faststart "$2"
           }
 
-          parts=()
-          i=0
-          while IFS= read -r URL || [ -n "$URL" ]; do
-            i=$((i+1))
-            [ -z "$URL" ] && continue
-            echo "=== pack ${i}: $(printf '%s' "$URL" | cut -c1-70)..."
-            mkdir -p "work/p${i}"
-            GOT="work/p${i}/pack.bin"
-            ok=0; attempt=0
-            while [ "$attempt" -lt 3 ]; do
-              attempt=$((attempt+1))
-              rm -f "$GOT"
-              if fetch_pack "$URL" "$GOT"; then ok=1; break; fi
-              echo "pack ${i} attempt ${attempt}: nothing usable ($(stat -c%s "$GOT" 2>/dev/null || echo 0) bytes)"
-              [ "$attempt" -lt 3 ] && sleep 30
-            done
-            if [ "$ok" -ne 1 ]; then
-              echo "::error::pack ${i} did not arrive from ${SOURCE} after 3 attempts"
-              exit 1
-            fi
-            echo "pack ${i}: $(stat -c%s "$GOT") bytes, md5 $(md5sum "$GOT" | cut -d' ' -f1)"
+          join_files() {  # $1=list file  $2=out  - pure copy, and it says so
+            ffmpeg -hide_banner -nostdin -loglevel warning -stats -f concat -safe 0 -i "$1" \
+              -c copy -movflags +faststart "$2"
+          }
 
-            if unzip -tq "$GOT" >/dev/null 2>&1; then
-              rm -rf "work/p${i}/x"; mkdir -p "work/p${i}/x"
-              unzip -q "$GOT" -d "work/p${i}/x"
-              echo "--- pack ${i} contents"; find "work/p${i}/x" -type f -printf '%s %p\n' | sort -rn | head -8
-              MP4=$(find "work/p${i}/x" -type f -iname '*.mp4' -size +100k -printf '%s %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
-              if [ -n "$MP4" ]; then
-                echo "pack ${i} carries a finished mp4: $(basename "$MP4")"
-                cp "$MP4" "work/p${i}.mp4"
-              elif [ -f "work/p${i}/x/slides.txt" ] && [ -f "work/p${i}/x/narration.opus" ]; then
-                echo "pack ${i} is slides + narration - encoding it"
-                encode_slides "work/p${i}/x" "work/p${i}.mp4" || { echo "::error::encoding pack ${i} failed"; exit 1; }
-              else
-                echo "::error::pack ${i} has neither an mp4 nor slides.txt + narration.opus"
+          parts=()
+          p=0
+          while IFS= read -r LINE || [ -n "$LINE" ]; do
+            [ -z "$LINE" ] && continue
+            p=$((p+1))
+            IFS=',' read -r -a SEGS <<< "$LINE"
+            echo "=== pack ${p}: $(printf '%s' "$LINE" | awk -F, '{print NF}') piece(s) listed"
+            segs=()
+            k=0
+            for RAW in "${SEGS[@]}"; do
+              URL=$(printf '%s' "$RAW" | tr -d '[:space:]')
+              [ -z "$URL" ] && continue
+              k=$((k+1))
+              echo "--- pack ${p} piece ${k}: $(printf '%s' "$URL" | cut -c1-70)..."
+              mkdir -p "work/p${p}s${k}"
+              GOT="work/p${p}s${k}/piece.bin"
+              ok=0; attempt=0
+              while [ "$attempt" -lt 3 ]; do
+                attempt=$((attempt+1))
+                rm -f "$GOT"
+                if fetch_pack "$URL" "$GOT"; then ok=1; break; fi
+                echo "pack ${p} piece ${k} attempt ${attempt}: nothing usable ($(stat -c%s "$GOT" 2>/dev/null || echo 0) bytes)"
+                if [ "$attempt" -lt 3 ]; then sleep 30; fi
+              done
+              if [ "$ok" -ne 1 ]; then
+                echo "::error::pack ${p} piece ${k} did not arrive from ${SOURCE} after 3 attempts"
                 exit 1
               fi
-            else
-              echo "pack ${i} is a bare media file, not a zip"
-              cp "$GOT" "work/p${i}.mp4"
-            fi
+              echo "pack ${p} piece ${k}: $(stat -c%s "$GOT") bytes, md5 $(md5sum "$GOT" | cut -d' ' -f1)"
+              OUT="work/p${p}s${k}.mp4"
+              if unzip -tq "$GOT" >/dev/null 2>&1; then
+                rm -rf "work/p${p}s${k}/x"; mkdir -p "work/p${p}s${k}/x"
+                unzip -q "$GOT" -d "work/p${p}s${k}/x"
+                echo "--- pack ${p} piece ${k} contents"; find "work/p${p}s${k}/x" -type f -printf '%s %p\n' | sort -rn | head -6
+                MP4=$(find "work/p${p}s${k}/x" -type f -iname '*.mp4' -size +100k -printf '%s %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
+                if [ -n "$MP4" ]; then
+                  echo "pack ${p} piece ${k} carries a finished mp4: $(basename "$MP4")"
+                  cp "$MP4" "$OUT"
+                elif [ -f "work/p${p}s${k}/x/slides.txt" ] && [ -f "work/p${p}s${k}/x/narration.opus" ]; then
+                  echo "pack ${p} piece ${k} is slides + narration - encoding it"
+                  encode_slides "work/p${p}s${k}/x" "$OUT" || { echo "::error::encoding pack ${p} piece ${k} failed"; exit 1; }
+                else
+                  echo "::error::pack ${p} piece ${k} has neither an mp4 nor slides.txt + narration.opus"
+                  exit 1
+                fi
+              else
+                echo "pack ${p} piece ${k} is a bare media file, not a zip"
+                cp "$GOT" "$OUT"
+              fi
+              D=$(dur "$OUT")
+              if [ "${D:-0}" -lt "${MIN_PACK_SECONDS:-20}" ]; then echo "::error::pack ${p} piece ${k} is only ${D}s long"; exit 1; fi
+              echo "pack ${p} piece ${k}: ${D}s, video $(v_sig "$OUT" | tr '\n' ' '), audio $(a_sig "$OUT"), keyframes every $(kf_gap "$OUT")s"
+              segs+=("$OUT")
+            done
 
-            D=$(dur "work/p${i}.mp4")
-            if [ "${D:-0}" -lt "${MIN_PACK_SECONDS:-60}" ]; then echo "::error::pack ${i} is only ${D}s long"; exit 1; fi
-            echo "pack ${i}: ${D}s, video $(v_sig "work/p${i}.mp4" | tr '\n' ' '), audio $(a_sig "work/p${i}.mp4")"
-            parts+=("work/p${i}.mp4")
+            if [ "${#segs[@]}" -eq 0 ]; then echo "::error::pack ${p} had no usable piece"; exit 1; fi
+
+            # --- the pieces of one pack come from the same producer, so they must match
+            # exactly. A piece that does not is reported, never quietly repaired.
+            REF_IN="${segs[0]}"
+            REF_V=$(v_sig "$REF_IN"); REF_A=$(a_sig "$REF_IN"); REF_G=$(kf_gap "$REF_IN"); REF_G=${REF_G:-99}
+            for idx in "${!segs[@]}"; do
+              s="${segs[$idx]}"
+              V=$(v_sig "$s"); A=$(a_sig "$s"); G=$(kf_gap "$s"); G=${G:-99}
+              if [ "$V" = "$REF_V" ] && [ "$A" = "$REF_A" ] && [ "$G" -le 2 ]; then continue; fi
+              echo "::error::pack ${p} piece $((idx+1)) does not match piece 1 of the same pack"
+              echo "  piece 1:        ${REF_V} | ${REF_A} | keyframes every ${REF_G}s"
+              echo "  piece $((idx+1)): ${V:-no video} | ${A:-no audio} | keyframes every ${G}s"
+              if [ "${ALLOW_REENCODE:-0}" = "1" ]; then
+                echo "::warning::allow_reencode is on - re-encoding that piece instead of stopping"
+                reencode_to "$s" "work/p${p}s$((idx+1)).fix.mp4" || { echo "::error::re-encoding pack ${p} piece $((idx+1)) failed"; exit 1; }
+                segs[$idx]="work/p${p}s$((idx+1)).fix.mp4"
+                echo "  re-encoded to $(v_sig "${segs[$idx]}") | $(a_sig "${segs[$idx]}")"
+              else
+                echo "::error::stopping before anything is streamed: a piece from the producer must match the rest exactly. Re-run with allow_reencode=true only if you are told to."
+                exit 1
+              fi
+            done
+
+            # --- glue the pieces of this pack, then check the length against the parts
+            SUM=0
+            : > seglist.txt
+            for s in "${segs[@]}"; do
+              echo "file '$(pwd)/${s}'" >> seglist.txt
+              D=$(dur "$s"); SUM=$((SUM + ${D:-0}))
+              echo "  piece: ${D}s  ${s}"
+            done
+            if [ "${#segs[@]}" -eq 1 ]; then
+              cp "${segs[0]}" "work/p${p}.mp4"
+            else
+              START=$(date +%s)
+              join_files seglist.txt "work/p${p}.mp4" || { echo "::error::joining the pieces of pack ${p} failed"; exit 1; }
+              echo "pack ${p} pieces joined in $(( $(date +%s) - START ))s"
+            fi
+            PD=$(dur "work/p${p}.mp4")
+            echo "pack ${p}: ${#segs[@]} piece(s), ${SUM}s by the parts, ${PD}s joined"
+            if [ "${PD:-0}" -lt $((SUM - 2)) ] || [ "${PD:-0}" -gt $((SUM + 2)) ]; then
+              echo "::error::pack ${p} joined to ${PD}s but its pieces add up to ${SUM}s - the copy join lost or added time"
+              exit 1
+            fi
+            parts+=("work/p${p}.mp4")
           done < urls.txt
 
           NP=${#parts[@]}
           if [ "$NP" -eq 0 ]; then echo "::error::no packs were collected"; exit 1; fi
 
-          # --- make every pack match the one most of them already use
+          # --- across packs: join with the params most of them already use
           for idx in "${!parts[@]}"; do
             SIG[$idx]="$(v_sig "${parts[$idx]}") | $(a_sig "${parts[$idx]}")"
             GAP[$idx]=$(kf_gap "${parts[$idx]}"); GAP[$idx]=${GAP[$idx]:-99}
@@ -297,38 +362,37 @@ jobs:
           done
           MODAL=$(printf '%s\n' "${SIG[@]}" | sort | uniq -c | sort -rn | head -1 | sed 's/^ *[0-9]* //')
           REF_IDX=0
-          for idx in "${!parts[@]}"; do [ "${SIG[$idx]}" = "$MODAL" ] && { REF_IDX=$idx; break; }; done
+          for idx in "${!parts[@]}"; do
+            if [ "${SIG[$idx]}" = "$MODAL" ]; then REF_IDX=$idx; break; fi
+          done
           REF_IN="${parts[$REF_IDX]}"
           echo "=== target: ${MODAL} (pack $((REF_IDX+1)))"
           for idx in "${!parts[@]}"; do
-            p="${parts[$idx]}"
+            q="${parts[$idx]}"
             if [ "${SIG[$idx]}" = "$MODAL" ] && [ "${GAP[$idx]}" -le 2 ]; then
               echo "pack $((idx+1)) already matches - -c copy"
               continue
             fi
             echo "pack $((idx+1)) has to change"
             START=$(date +%s)
-            reencode_to "$p" "work/p$((idx+1)).fix.mp4" || { echo "::error::re-encoding pack $((idx+1)) failed"; exit 1; }
+            reencode_to "$q" "work/p$((idx+1)).fix.mp4" || { echo "::error::re-encoding pack $((idx+1)) failed"; exit 1; }
             echo "pack $((idx+1)) re-encoded in $(( $(date +%s) - START ))s, now $(dur "work/p$((idx+1)).fix.mp4")s, keyframes every $(kf_gap "work/p$((idx+1)).fix.mp4")s"
             parts[$idx]="work/p$((idx+1)).fix.mp4"
           done
 
-          # --- join them in order, pure copy
+          # --- join the packs in order, pure copy
           : > packlist.txt
           TOTAL=0
-          for p in "${parts[@]}"; do
-            echo "file '$(pwd)/${p}'" >> packlist.txt
-            D=$(dur "$p"); TOTAL=$((TOTAL + ${D:-0}))
-            echo "  ${D}s  ${p}"
+          for q in "${parts[@]}"; do
+            echo "file '$(pwd)/${q}'" >> packlist.txt
+            D=$(dur "$q"); TOTAL=$((TOTAL + ${D:-0}))
+            echo "  ${D}s  ${q}"
           done
           echo "packs total: ${TOTAL}s"
           cat packlist.txt
           START=$(date +%s)
-          ffmpeg -hide_banner -nostdin -loglevel warning -stats -f concat -safe 0 -i packlist.txt \
-            -c copy -movflags +faststart bulletin.mp4
-          RC=$?
-          echo "join rc=${RC} in $(( $(date +%s) - START ))s"
-          [ "$RC" -ne 0 ] && { echo "::error::joining the packs failed"; exit 1; }
+          join_files packlist.txt bulletin.mp4 || { echo "::error::joining the packs failed"; exit 1; }
+          echo "join finished in $(( $(date +%s) - START ))s"
           BD=$(dur bulletin.mp4)
           echo "bulletin: ${BD}s, $(stat -c%s bulletin.mp4) bytes"
           if [ "${BD:-0}" -lt $((TOTAL - 5)) ]; then echo "::error::the joined bulletin is ${BD}s but the packs add up to ${TOTAL}s"; exit 1; fi
