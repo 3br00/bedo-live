@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# ---------------------------------------------------------------------------
+# push-with-overlay.sh
+#
+# Drop-in replacement for the "Push (reconnects until 20:10 Cairo...)" step of
+# .github/workflows/daily-show.yml. Same reconnect behaviour, same Cairo
+# deadline, plus the live overlay (viewer chat + subscriber counter) burned in.
+#
+# In the workflow step, replace the inline `run: |` body with:
+#
+#   - name: Push (reconnects until 20:10 Cairo, then fails loudly)
+#     env:
+#       STREAM_KEY: ${{ secrets.STREAM_KEY }}
+#       SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
+#       DO_PUSH: ${{ github.event.inputs.push || 'true' }}
+#     run: bash overlay/push-with-overlay.sh
+#
+# and add, before it, one step that puts this directory on the runner:
+#
+#   - name: Install the overlay component
+#     run: |
+#       sudo apt-get install -y -qq python3-pip fonts-dejavu-core
+#       python3 -m pip install -q --break-system-packages pillow
+#
+# Nothing else in the workflow changes. The overlay needs no credentials.
+# ---------------------------------------------------------------------------
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+MASTER="${MASTER:-master.mp4}"
+SECONDS_TO_PUSH="${SECONDS_TO_PUSH:-7200}"
+DO_PUSH="${DO_PUSH:-true}"
+STREAM_KEY="${STREAM_KEY:-}"
+OVERLAY="${OVERLAY:-1}"                 # 0 = original behaviour, -c copy, no overlay
+CHANNEL="${CHANNEL:-@3brrhman}"
+PIPE="${PIPE:-/tmp/overlay.pipe}"
+BITRATE="${BITRATE:-6000k}"
+TARGET="${TARGET:-1080}"                # 1080 or 720
+PRESET="${PRESET:-veryfast}"            # veryfast | ultrafast
+MIN_SPEED="${MIN_SPEED:-1.2}"           # below this the script downgrades itself
+
+if [ "$DO_PUSH" != "false" ] && [ -z "$STREAM_KEY" ]; then
+  echo "::error::STREAM_KEY secret is empty - nothing was sent to YouTube"; exit 1
+fi
+OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
+[ "$DO_PUSH" = "false" ] && OUT="/tmp/show-test.flv"
+
+WANT="${SECONDS_TO_PUSH:-7200}"
+
+# --- geometry: the overlay region is 560x830 on a 1080p frame --------------
+set_geometry() {
+  if [ "$TARGET" = "720" ]; then
+    BW=1280; BH=720; OV_W=373; OV_H=553; OV_X=893; OV_Y=40
+  else
+    BW=1920; BH=1080; OV_W=560; OV_H=830; OV_X=1340; OV_Y=60
+  fi
+  GRAPH="[0:v]scale=${BW}:${BH}:force_original_aspect_ratio=decrease,pad=${BW}:${BH}:(ow-iw)/2:(oh-ih)/2,setsar=1[base];[1:v]scale=${OV_W}:${OV_H}[ov];[base][ov]overlay=${OV_X}:${OV_Y}[v]"
+  GRAPH_PRE="[0:v]scale=${BW}:${BH}:force_original_aspect_ratio=decrease,pad=${BW}:${BH}:(ow-iw)/2:(oh-ih)/2,setsar=1[base];[1:v]scale=${OV_W}:${OV_H}[ov];[base][ov]overlay=${OV_X}:${OV_Y}[v]"
+}
+set_geometry
+
+# --- preflight: measure real encode speed, downgrade on its own ------------
+# The overlay forces a re-encode, so the push is no longer `-c copy`. Measure
+# the actual graph with a synthetic overlay (no pipe needed) and step down
+# preset, then resolution, if the runner cannot hold 1.0x with headroom.
+measure() {
+  ffmpeg -hide_banner -nostdin -loglevel info -stats -i "$MASTER" \
+    -f lavfi -i "color=c=black@0.0:s=560x830:r=10,format=rgba" \
+    -filter_complex "$GRAPH_PRE" -map "[v]" \
+    -c:v libx264 -preset "$PRESET" -b:v "$BITRATE" -maxrate "$BITRATE" \
+    -bufsize "$(echo "$BITRATE" | sed 's/k//' | awk '{print $1*2}')k" -g 60 -pix_fmt yuv420p \
+    -t 20 -f null - 2>&1 | tr '\r' '\n' | grep -o 'speed=[0-9.]*x' | tail -1 | tr -d 'speed=x'
+}
+
+SPEED=0
+if [ "$OVERLAY" = "1" ]; then
+SPEED="$(measure)"; SPEED="${SPEED:-0}"
+echo "preflight: ${TARGET}p preset=${PRESET} speed=${SPEED}x (need >= ${MIN_SPEED}x)"
+if awk -v s="$SPEED" -v m="$MIN_SPEED" 'BEGIN{exit !(s<m)}'; then
+  PRESET=ultrafast
+  SPEED="$(measure)"; SPEED="${SPEED:-0}"
+  echo "::warning::too slow - dropped to preset=ultrafast, speed=${SPEED}x"
+  if awk -v s="$SPEED" -v m="$MIN_SPEED" 'BEGIN{exit !(s<m)}'; then
+    TARGET=720; set_geometry
+    SPEED="$(measure)"; SPEED="${SPEED:-0}"
+    echo "::warning::still slow - dropped to 720p ultrafast, speed=${SPEED}x"
+  fi
+fi
+echo "preflight done: ${TARGET}p preset=${PRESET} speed=${SPEED}x"
+else
+  echo "overlay disabled - preflight skipped"
+fi
+
+# --- overlay writer, restarted if it ever exits ---------------------------
+start_overlay() {
+  ( while :; do
+      python3 "$HERE/live_overlay.py" --pipe "$PIPE" --channel "$CHANNEL" --fps 10
+      echo "overlay exited rc=$? - restarting in 2s"
+      sleep 2
+    done ) >> /tmp/overlay.log 2>&1 &
+  OV_LOOP=$!
+  trap 'kill "$OV_LOOP" 2>/dev/null; pkill -P "$OV_LOOP" 2>/dev/null' EXIT
+  for _ in $(seq 1 40); do [ -p "$PIPE" ] && break; sleep 0.5; done
+  if [ -p "$PIPE" ]; then echo "overlay pipe ready: $PIPE"; else echo "::warning::overlay pipe missing - pushing without overlay"; OVERLAY=0; fi
+}
+
+if [ "$OVERLAY" = "1" ]; then
+  start_overlay
+  INPUTS=(-re -stream_loop -1 -i "$MASTER"
+          -f rawvideo -pix_fmt rgba -s 560x830 -r 10 -thread_queue_size 512 -i "$PIPE")
+  VIDEO=(-filter_complex "$GRAPH" -map "[v]" -map 0:a
+         -c:v libx264 -preset "$PRESET" -b:v "$BITRATE" -maxrate "$BITRATE"
+         -bufsize "$(echo "$BITRATE" | sed 's/k//' | awk '{print $1*2}')k"
+         -g 60 -pix_fmt yuv420p -c:a copy)
+else
+  echo "overlay disabled - pushing the master untouched (-c copy)"
+  INPUTS=(-re -stream_loop -1 -i "$MASTER")
+  VIDEO=(-c copy)
+fi
+
+DEADLINE=$(python3 -c "
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+now = datetime.now(timezone.utc)
+print(int(now.astimezone(ZoneInfo('Africa/Cairo')).replace(hour=20, minute=10, second=0, microsecond=0).timestamp()))
+")
+
+attempt=0
+while :; do
+  attempt=$((attempt+1))
+  START=$(date +%s)
+  timeout $((WANT + 200)) ffmpeg -hide_banner -nostdin -loglevel info -stats \
+    "${INPUTS[@]}" "${VIDEO[@]}" -t "$WANT" -f flv "$OUT" > /tmp/push.log 2>&1
+  RC=$?
+  RAN=$(( $(date +%s) - START ))
+  echo "attempt $attempt: encoder exited rc=$RC after ${RAN}s"
+  if [ "$RC" -eq 0 ] && [ "$RAN" -ge $((WANT - 60)) ]; then
+    echo "held the full ${RAN}s"; exit 0
+  fi
+  if [ "$RAN" -ge 120 ]; then
+    echo "::warning::the push ran ${RAN}s then stopped (rc=$RC); reconnecting"
+  else
+    echo "::warning::the connection did not hold (rc=$RC after ${RAN}s)"
+  fi
+  if [ "$(date +%s)" -ge "$DEADLINE" ]; then
+    echo "::error::could not hold the connection by 20:10 Cairo after $attempt attempts"
+    echo "--- last encoder output"; tail -40 /tmp/push.log || true
+    echo "--- overlay log"; tail -30 /tmp/overlay.log || true
+    exit 1
+  fi
+  sleep 20
+done
