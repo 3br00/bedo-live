@@ -264,6 +264,15 @@ jobs:
           ffprobe -v error -show_entries stream=index,codec_type,codec_name,sample_rate,channels,duration -of default=nw=1 master.mp4
           echo "--- audio level of the master"
           ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" || echo "::warning::no audio stream in the master"
+          echo "=== loudness in vs out: the bulletin as fetched, the master as pushed"
+          for f in bulletin.mp4 master.mp4; do
+            if [ -f "$f" ]; then
+              echo "--- $f ($(stat -c%s "$f") bytes)"
+              ffmpeg -hide_banner -nostats -i "$f" -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure $f"
+            else
+              echo "--- $f is not present in the workspace"
+            fi
+          done
           echo "--- loudness of the master (EBU R128)"
           ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the master loudness"
 
