@@ -651,6 +651,7 @@ jobs:
         run: |
           set -uo pipefail
           if [ -z "${STREAM_KEY:-}" ]; then echo "::error::STREAM_KEY secret is empty - nothing was sent to YouTube"; exit 1; fi
+          echo "stream key fingerprint: $(printf %s "$STREAM_KEY" | sha256sum | cut -c1-12)"
           OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
           [ "${DO_PUSH}" = "false" ] && OUT="/tmp/show-test.flv"
           WANT="${SECONDS_TO_PUSH:-7200}"
@@ -687,4 +688,66 @@ jobs:
             sleep 20
           done
 
+      - name: Verify the saved stream is public
+        if: always()
+        env:
+          CHANNEL_ID: UCQHUuUnJsJB2SOp0mOL45gw
+          PUSHED: ${{ (github.event_name == 'schedule' || github.event.inputs.push == 'true') && 'yes' || 'no' }}
+        run: |
+          set -uo pipefail
+          if [ "$PUSHED" != "yes" ]; then
+            echo "archive check skipped: this run did not push to YouTube"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import datetime, os, sys, time, urllib.request
+          import xml.etree.ElementTree as ET
 
+          ch = os.environ["CHANNEL_ID"]
+          url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + ch
+          ns = {"a": "http://www.w3.org/2005/Atom"}
+          deadline = time.time() + 20 * 60
+
+          def entries():
+              with urllib.request.urlopen(url, timeout=30) as r:
+                  root = ET.fromstring(r.read())
+              out = []
+              for e in root.findall("a:entry", ns):
+                  vid = e.findtext("a:id", default="", namespaces=ns).split(":")[-1]
+                  pub = e.findtext("a:published", default="", namespaces=ns)
+                  ttl = e.findtext("a:title", default="", namespaces=ns)
+                  out.append((pub, vid, ttl))
+              return out
+
+          while True:
+              try:
+                  rows = entries()
+              except Exception as exc:
+                  print("feed error: %r" % (exc,), flush=True)
+                  rows = []
+              now = datetime.datetime.now(datetime.timezone.utc)
+              fresh = []
+              for pub, vid, ttl in rows[:8]:
+                  try:
+                      t = datetime.datetime.fromisoformat(pub.replace("Z", "+00:00"))
+                  except Exception:
+                      continue
+                  age = (now - t).total_seconds()
+                  print("feed: %s  %s  (%ds ago)  %s" % (vid, pub, int(age), ttl), flush=True)
+                  if age < 4 * 3600:
+                      fresh.append((vid, ttl))
+              if fresh:
+                  vid, ttl = fresh[0]
+                  link = "https://www.youtube.com/watch?v=" + vid
+                  print("ARCHIVE CHECK: PASS - public video %s" % link, flush=True)
+                  print("::notice::ARCHIVE CHECK: PASS - %s" % link, flush=True)
+                  if "ÙØ´Ø±Ø©" not in ttl:
+                      print("::warning::the newest public video is titled %r - check it is the show" % ttl, flush=True)
+                  sys.exit(0)
+              if time.time() >= deadline:
+                  print("ARCHIVE CHECK: FAIL - no public video in the channel feed in the last 4 hours", flush=True)
+                  print("look at https://studio.youtube.com/channel/%s/videos/live" % ch, flush=True)
+                  print("::error::ARCHIVE CHECK: FAIL - the stream archive is not public (or the feed is lagging)", flush=True)
+                  sys.exit(1)
+              time.sleep(60)
+          PY
