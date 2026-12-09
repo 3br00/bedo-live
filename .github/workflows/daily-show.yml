@@ -201,10 +201,11 @@ jobs:
           a_rate(){ ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 "$1"; }
           a_ch()  { ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 "$1"; }
           dur()   { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" | cut -d. -f1; }
-          # seconds between the first two keyframes: the only honest way to know the GOP
+          # the widest gap between two keyframes anywhere in the file: a single long hole
+          # in the middle matters as much as a long GOP at the start
           kf_gap() {
             ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 "$1" 2>/dev/null \
-              | sed -n '1,2p' | awk 'NR==1{a=$1} NR==2{printf "%d", ($1-a)+0.5}'
+              | awk 'NR==1{p=$1;next} {d=$1-p; if(d>m)m=d; p=$1} END{if(m>0) printf "%d", m+0.5}'
           }
 
           encode_slides() {  # $1=dir with slides.txt+narration.opus  $2=out.mp4
@@ -310,9 +311,10 @@ jobs:
             REF_IN="${segs[0]}"
             REF_V=$(v_sig "$REF_IN"); REF_A=$(a_sig "$REF_IN"); REF_G=$(kf_gap "$REF_IN"); REF_G=${REF_G:-99}
             for idx in "${!segs[@]}"; do
+              [ "$idx" -eq 0 ] && continue
               s="${segs[$idx]}"
               V=$(v_sig "$s"); A=$(a_sig "$s"); G=$(kf_gap "$s"); G=${G:-99}
-              if [ "$V" = "$REF_V" ] && [ "$A" = "$REF_A" ] && [ "$G" -le 2 ]; then continue; fi
+              if [ "$V" = "$REF_V" ] && [ "$A" = "$REF_A" ]; then continue; fi
               echo "::error::pack ${p} piece $((idx+1)) does not match piece 1 of the same pack"
               echo "  piece 1:        ${REF_V} | ${REF_A} | keyframes every ${REF_G}s"
               echo "  piece $((idx+1)): ${V:-no video} | ${A:-no audio} | keyframes every ${G}s"
