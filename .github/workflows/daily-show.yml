@@ -53,20 +53,31 @@ jobs:
           WANT_DUR: ${{ github.event.inputs.bulletin_seconds || '391' }}
         run: |
           set -uo pipefail
+          FORM=""
+          FINAL=""
           case "$MP4" in
             *drive.google.com*)
               ID=$(printf '%s' "$MP4" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
               if [ -z "$ID" ]; then ID=$(printf '%s' "$MP4" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
-              curl -sSL --fail --max-time 900 -D /tmp/hdr.txt -o bulletin.mp4 "https://drive.google.com/uc?export=download&id=${ID}" || true
+              FORM="drive direct"
+              FINAL=$(curl -sSL --fail --max-time 900 -D /tmp/hdr.txt -o bulletin.mp4 -w '%{url_effective}' "https://drive.google.com/uc?export=download&id=${ID}" || true)
               if [ ! -s bulletin.mp4 ]; then
                 python3 -m pip install -q gdown >/dev/null 2>&1 || true
                 python3 -m gdown "https://drive.google.com/uc?id=${ID}" -O bulletin.mp4 || true
+                FORM="gdown"
               fi ;;
             *)
-              curl -sSL --fail --max-time 900 -D /tmp/hdr.txt -o bulletin.mp4 "$MP4" || true ;;
+              FORM="plain http"
+              FINAL=$(curl -sSL --fail --max-time 900 -D /tmp/hdr.txt -o bulletin.mp4 -w '%{url_effective}' "$MP4" || true) ;;
           esac
           SZ=$(stat -c%s bulletin.mp4 2>/dev/null || echo 0)
+          echo "link form: ${FORM:-unknown}"
+          echo "final url after redirects: ${FINAL:-none}"
           echo "downloaded ${SZ} bytes"
+          if head -c 200 bulletin.mp4 | grep -qi '<!doctype html\|<html'; then
+            echo "::error::the link served an HTML page instead of video bytes (link form ${FORM:-unknown}, final url ${FINAL:-none})"
+            exit 1
+          fi
           if [ "$SZ" -lt 1000000 ]; then echo "::error::the bulletin mp4 did not download (${SZ} bytes)"; exit 1; fi
           GOT=$(md5sum bulletin.mp4 | cut -d' ' -f1)
           echo "md5: ${GOT}"
