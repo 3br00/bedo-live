@@ -35,6 +35,9 @@ on:
       intro_url:
         description: 'direct link to the 6s intro card (blank = no intro)'
         default: ''
+      wait_for_start:
+        description: 'true makes a manual run wait for 19:59 Cairo before pushing'
+        default: 'false'
 
 concurrency:
   group: daily-show
@@ -340,7 +343,7 @@ jobs:
           retention-days: 2
           compression-level: 0
       - name: Wait for 19:59:00 Africa/Cairo
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event.inputs.wait_for_start == 'true'
         run: |
           python3 - <<'PY'
           import time
