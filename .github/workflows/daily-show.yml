@@ -111,17 +111,34 @@ jobs:
           ffmpeg -hide_banner -nostats -i bulletin.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the bulletin loudness"
           echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
 
-      - name: Fetch the bulletin zip (retries until 19:40 Cairo)
+      - name: Fetch the bulletin zip (3 attempts, fails fast)
         if: github.event.inputs.bulletin_mp4 == ''
         env:
-          URL: ${{ github.event.inputs.url || secrets.BULLETIN_URL }}
+          INPUT_URL: ${{ github.event.inputs.url }}
+          SECRET_URL: ${{ secrets.BULLETIN_URL }}
         run: |
           set -uo pipefail
-          if [ -z "${URL:-}" ]; then echo "::error::BULLETIN_URL secret is empty"; exit 1; fi
-          echo "source: $(echo "$URL" | cut -c1-60)..."
-          END=$(( $(date -u +%s) + 3000 ))
+          # Order: the run's own input, then bulletin_url.txt in the repo, then the
+          # secret as a last resort. The secret is only used when the file is missing
+          # or empty, and the log always says which one supplied the link.
+          URL="${INPUT_URL:-}"
+          SOURCE="workflow input"
+          if [ -z "$URL" ] && [ -f bulletin_url.txt ]; then
+            URL=$(head -1 bulletin_url.txt | tr -d '\r' | tr -d '[:space:]')
+            SOURCE="bulletin_url.txt in the repo"
+          fi
+          if [ -z "$URL" ]; then
+            URL="${SECRET_URL:-}"
+            SOURCE="secrets.BULLETIN_URL"
+          fi
+          if [ -z "$URL" ]; then
+            echo "::error::bulletin_url.txt is empty or missing and BULLETIN_URL is not set - no bulletin link"
+            exit 1
+          fi
+          echo "bulletin source: ${SOURCE}"
+          echo "bulletin link: $(echo "$URL" | cut -c1-70)..."
           attempt=0
-          while :; do
+          while [ "$attempt" -lt 3 ]; do
             attempt=$((attempt+1))
             rm -rf work bulletin.zip; mkdir -p work
             case "$URL" in
@@ -145,11 +162,14 @@ jobs:
             fi
             echo "attempt $attempt: not a usable zip (size=$SZ)"
             tail -3 /tmp/dl.log 2>/dev/null || true
-            if [ "$(date -u +%s)" -ge "$END" ]; then
-              echo "::error::no usable zip by 19:40 Cairo - refusing to push anything"; exit 1
-            fi
-            sleep 60
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
           done
+          if [ ! -s bulletin.zip ] || ! unzip -tq bulletin.zip >/dev/null 2>&1; then
+            echo "::error::bulletin_url.txt is empty or the link is not working - no usable zip from ${SOURCE} after 3 attempts"
+            exit 1
+          fi
+          echo "zip bytes: $(stat -c%s bulletin.zip)"
+          echo "zip md5: $(md5sum bulletin.zip | cut -d' ' -f1)"
           unzip -q bulletin.zip -d work
           echo "--- contents"; ls -la work | head -20
           if [ ! -f work/slides.txt ]; then echo "::error::slides.txt missing from the zip"; exit 1; fi
