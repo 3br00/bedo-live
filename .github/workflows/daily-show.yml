@@ -330,12 +330,13 @@ jobs:
             done
 
             # --- glue the pieces of this pack, then check the length against the parts
-            SUM=0
+            SUM="0.00"
             : > seglist.txt
             for s in "${segs[@]}"; do
               echo "file '$(pwd)/${s}'" >> seglist.txt
-              D=$(dur "$s"); SUM=$((SUM + ${D:-0}))
-              echo "  piece: ${D}s  ${s}"
+              D=$(dur "$s"); PFD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$s" 2>/dev/null || echo 0)
+              SUM=$(awk -v a="$SUM" -v b="${PFD:-0}" 'BEGIN{printf "%.2f", a+b}')
+              echo "  piece: ${D}s (${PFD})  ${s}"
             done
             if [ "${#segs[@]}" -eq 1 ]; then
               cp "${segs[0]}" "work/p${p}.mp4"
@@ -344,9 +345,9 @@ jobs:
               join_files seglist.txt "work/p${p}.mp4" || { echo "::error::joining the pieces of pack ${p} failed"; exit 1; }
               echo "pack ${p} pieces joined in $(( $(date +%s) - START ))s"
             fi
-            PD=$(dur "work/p${p}.mp4")
+            PD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "work/p${p}.mp4" 2>/dev/null || echo 0)
             echo "pack ${p}: ${#segs[@]} piece(s), ${SUM}s by the parts, ${PD}s joined"
-            if [ "${PD:-0}" -lt $((SUM - 2)) ] || [ "${PD:-0}" -gt $((SUM + 2)) ]; then
+            if ! awk -v a="$PD" -v b="$SUM" 'BEGIN{d=a-b; if(d<0)d=-d; exit !(d<=2)}'; then
               echo "::error::pack ${p} joined to ${PD}s but its pieces add up to ${SUM}s - the copy join lost or added time"
               exit 1
             fi
