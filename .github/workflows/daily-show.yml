@@ -150,7 +150,9 @@ jobs:
             echo "::error::no pack link: bulletin_urls.txt and bulletin_url.txt are empty and BULLETIN_URL is not set"
             exit 1
           fi
-          NP=$(grep -c . urls.txt)
+          # a file written without a trailing newline would otherwise lose its last line
+          awk 'NF' urls.txt | sed 's/\r$//' > urls.clean && mv urls.clean urls.txt
+          NP=$(grep -c . urls.txt || true); NP=${NP:-0}
           echo "pack source: ${SOURCE}"
           echo "pack count: ${NP}"
           if [ "$NP" -gt 8 ]; then echo "::error::${NP} packs listed - that is more than the show can hold"; exit 1; fi
@@ -238,7 +240,7 @@ jobs:
 
           parts=()
           i=0
-          while IFS= read -r URL; do
+          while IFS= read -r URL || [ -n "$URL" ]; do
             i=$((i+1))
             [ -z "$URL" ] && continue
             echo "=== pack ${i}: $(printf '%s' "$URL" | cut -c1-70)..."
