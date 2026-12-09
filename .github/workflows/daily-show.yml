@@ -275,14 +275,13 @@ jobs:
           : > list.txt
           total=0
           ID=${INTRO_DUR:-0}
-          if [ "$ID" -gt 0 ] && [ -f intro.mp4 ]; then
-            echo "file 'intro.mp4'" >> list.txt
-            total=$((total + ID))
-            echo "the intro opens the show: ${ID}s"
-          fi
-          # The bulletin opens, the film sits between two bulletin passes, and the
-          # cycle repeats until the target is covered. Pure copy, no re-encode.
+          # Every bulletin pass opens with the intro card, the film sits between two
+          # passes, and the cycle repeats until the target is covered. Pure copy.
           while [ "$total" -lt "$TARGET" ]; do
+            if [ "$ID" -gt 0 ] && [ -f intro.mp4 ]; then
+              echo "file 'intro.mp4'" >> list.txt
+              total=$((total + ID))
+            fi
             echo "file 'bulletin.mp4'" >> list.txt; total=$((total + BD))
             if [ "$FD" -gt 0 ] && [ "$total" -lt "$TARGET" ]; then
               echo "file 'film.mp4'" >> list.txt; total=$((total + FD))
