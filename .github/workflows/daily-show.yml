@@ -1,10 +1,14 @@
 name: daily-show
 
 # Pushes the 20:00-22:00 Africa/Cairo show to YouTube: two hours, 7200 seconds.
-# The bulletin (30 minutes, stills already carrying the overlay + narration) is
-# encoded once. The long film is probed and joined with -c copy when it already
-# matches the bulletin, and normalised only when it does not. The two-hour
-# master is assembled with -c copy only: no second pass over the cards.
+# The bulletin is built from one or more packs listed in bulletin_urls.txt (one
+# link per line, played in that order). A pack is either a finished mp4 with the
+# graphics already burned in, or the old slides + narration.opus shape. Packs
+# that already agree on 1080p30 / aac 48k / a 2s keyframe interval are joined
+# with -c copy and nothing is re-encoded; only the odd one out is normalised.
+# With no bulletin_urls.txt the single link in bulletin_url.txt is used, so the
+# old one-pack day still works. The long film is probed and joined with -c copy
+# when it already matches, and the two-hour master is assembled by copy only.
 on:
   schedule:
     - cron: '50 16 * * *'   # 16:50 UTC = 18:50 Cairo; the job waits for 19:59
@@ -48,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - name: Check out the repo (bulletin_url.txt and the overlay live here)
+      - name: Check out the repo (the pack links and the overlay live here)
         uses: actions/checkout@v4
 
       - name: Install ffmpeg
@@ -114,97 +118,220 @@ jobs:
           ffmpeg -hide_banner -nostats -i bulletin.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the bulletin loudness"
           echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
 
-      - name: Fetch the bulletin zip (3 attempts, fails fast)
+      - name: Fetch and join the packs (1..N, in the order they are listed)
         if: github.event.inputs.bulletin_mp4 == ''
         env:
           INPUT_URL: ${{ github.event.inputs.url }}
           SECRET_URL: ${{ secrets.BULLETIN_URL }}
         run: |
           set -uo pipefail
-          # Order: the run's own input, then bulletin_url.txt in the repo, then the
-          # secret as a last resort. The secret is only used when the file is missing
-          # or empty, and the log always says which one supplied the link.
-          URL="${INPUT_URL:-}"
-          SOURCE="workflow input"
-          if [ -z "$URL" ] && [ -f bulletin_url.txt ]; then
-            URL=$(head -1 bulletin_url.txt | tr -d '\r' | tr -d '[:space:]')
+
+          # ---------------------------------------------------------------------------
+          # Build the bulletin from one or more packs.
+          #   A pack is either a finished mp4 (graphics already burned in) or the old
+          #   slides + narration.opus shape. Each link may point at a zip or straight at
+          #   the file. The packs are played in the order they are listed.
+          # ---------------------------------------------------------------------------
+
+          : > urls.txt
+          if [ -n "${INPUT_URL:-}" ]; then
+            printf '%s\n' "$INPUT_URL" >> urls.txt
+            SOURCE="workflow input"
+          elif [ -f bulletin_urls.txt ] && grep -qv '^[[:space:]]*$' bulletin_urls.txt; then
+            grep -v '^[[:space:]]*$' bulletin_urls.txt | tr -d '\r' >> urls.txt
+            SOURCE="bulletin_urls.txt in the repo"
+          elif [ -f bulletin_url.txt ] && [ -n "$(tr -d '[:space:]' < bulletin_url.txt)" ]; then
+            tr -d '[:space:]' < bulletin_url.txt >> urls.txt
             SOURCE="bulletin_url.txt in the repo"
-          fi
-          if [ -z "$URL" ]; then
-            URL="${SECRET_URL:-}"
+          elif [ -n "${SECRET_URL:-}" ]; then
+            printf '%s\n' "$SECRET_URL" >> urls.txt
             SOURCE="secrets.BULLETIN_URL"
-          fi
-          if [ -z "$URL" ]; then
-            echo "::error::bulletin_url.txt is empty or missing and BULLETIN_URL is not set - no bulletin link"
+          else
+            echo "::error::no pack link: bulletin_urls.txt and bulletin_url.txt are empty and BULLETIN_URL is not set"
             exit 1
           fi
-          echo "bulletin source: ${SOURCE}"
-          echo "bulletin link: $(echo "$URL" | cut -c1-70)..."
-          attempt=0
-          while [ "$attempt" -lt 3 ]; do
-            attempt=$((attempt+1))
-            rm -rf work bulletin.zip; mkdir -p work
-            case "$URL" in
-              *drive.google.com*)
-                ID=$(printf '%s' "$URL" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
-                if [ -z "$ID" ]; then ID=$(printf '%s' "$URL" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
-                echo "drive file id: $ID"
-                curl -sSL --fail --max-time 900 -o bulletin.zip \
-                  "https://drive.google.com/uc?export=download&id=${ID}" >/tmp/dl.log 2>&1 || true
-                if [ ! -s bulletin.zip ] || ! unzip -tq bulletin.zip >/dev/null 2>&1; then
-                  echo "direct download did not give a zip, trying gdown"
-                  python3 -m pip install -q gdown >/dev/null 2>&1 || true
-                  python3 -m gdown "https://drive.google.com/uc?id=${ID}" -O bulletin.zip >>/tmp/dl.log 2>&1 || true
-                fi ;;
+          NP=$(grep -c . urls.txt)
+          echo "pack source: ${SOURCE}"
+          echo "pack count: ${NP}"
+          if [ "$NP" -gt 8 ]; then echo "::error::${NP} packs listed - that is more than the show can hold"; exit 1; fi
+
+          fetch_pack() {   # $1=url  $2=output path. 0 = a usable zip or media file landed
+            local url="$1" out="$2" id form
+            case "$url" in
+              *drive.google.com*|*drive.usercontent.google.com*)
+                id=$(printf '%s' "$url" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+                if [ -z "$id" ]; then id=$(printf '%s' "$url" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p'); fi
+                echo "drive file id: ${id}"
+                # usercontent first: uc?export=download hands back an HTML page for files
+                # over ~100 MB, which is exactly what a two-hour pack is.
+                for form in "https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t" \
+                            "https://drive.google.com/uc?export=download&id=${id}"; do
+                  curl -sSL --fail --max-time 1800 -o "$out" "$form" >/dev/null 2>&1 || true
+                  if usable "$out"; then return 0; fi
+                  echo "  that form did not give a pack ($(stat -c%s "$out" 2>/dev/null || echo 0) bytes)"
+                done
+                python3 -m pip install -q gdown >/dev/null 2>&1 || true
+                python3 -m gdown "https://drive.google.com/uc?id=${id}" -O "$out" >/dev/null 2>&1 || true
+                ;;
               *)
-                curl -sSL --fail --max-time 900 -o bulletin.zip "$URL" >/tmp/dl.log 2>&1 || true ;;
+                curl -sSL --fail --max-time 1800 -o "$out" "$url" >/dev/null 2>&1 || true ;;
             esac
-            SZ=$(stat -c%s bulletin.zip 2>/dev/null || echo 0)
-            if [ "$SZ" -ge 1000000 ] && unzip -tq bulletin.zip >/dev/null 2>&1; then
-              echo "got it on attempt $attempt: $SZ bytes"; break
+            usable "$out"
+          }
+
+          usable() {  # a zip we can open, or an mp4 we can probe
+            [ -s "$1" ] || return 1
+            if unzip -tq "$1" >/dev/null 2>&1; then return 0; fi
+            ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" 2>/dev/null | grep -qE '^[0-9]' && return 0
+            return 1
+          }
+
+          v_sig() { ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate -of csv=p=0 "$1"; }
+          a_sig() { ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate,channels -of csv=p=0 "$1"; }
+          v_fps() { ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$1" | awk -F/ '{printf "%.2f", $1/$2}'; }
+          v_wh()  { ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$1"; }
+          v_pix() { ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$1"; }
+          a_rate(){ ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 "$1"; }
+          a_ch()  { ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 "$1"; }
+          dur()   { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" | cut -d. -f1; }
+          # seconds between the first two keyframes: the only honest way to know the GOP
+          kf_gap() {
+            ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 "$1" 2>/dev/null \
+              | sed -n '1,2p' | awk 'NR==1{a=$1} NR==2{printf "%d", ($1-a)+0.5}'
+          }
+
+          encode_slides() {  # $1=dir with slides.txt+narration.opus  $2=out.mp4
+            local OUT="$2"
+            case "$OUT" in /*) ;; *) OUT="$(pwd)/$OUT" ;; esac
+            ( cd "$1" && ffmpeg -hide_banner -nostdin -loglevel warning -stats \
+                -f concat -safe 0 -i slides.txt -i narration.opus \
+                -map 0:v -map 1:a -fps_mode cfr -r 30 \
+                -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
+                -profile:v high -level 4.1 -pix_fmt yuv420p \
+                -g 60 -keyint_min 60 -sc_threshold 0 -x264-params open-gop=0 \
+                -c:a aac -b:a 128k -ar 48000 -ac 2 -shortest \
+                -movflags +faststart "$OUT" )
+          }
+
+          reencode_to() {  # $1=in $2=out  - to the params of the pack that most of them use
+            local W H P F AR AC GOP MAP SHORT
+            W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$REF_IN"); W=${W:-1920}
+            H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$REF_IN"); H=${H:-1080}
+            P=$(v_pix "$REF_IN"); P=${P:-yuv420p}
+            F=$(v_fps "$REF_IN"); F=${F:-30.00}
+            AR=$(a_rate "$REF_IN"); AR=${AR:-48000}
+            AC=$(a_ch "$REF_IN"); AC=${AC:-2}
+            GOP=$(awk -v f="$F" 'BEGIN{printf "%d", f*2+0.5}')
+            if [ "$AC" = "1" ]; then LAYOUT=mono; else LAYOUT=stereo; fi
+            if [ -n "$(a_sig "$1")" ]; then MAP=(-map 0:v:0 -map 0:a:0); SHORT=(); else MAP=(-map 0:v:0 -map 1:a:0); SHORT=(-shortest); fi
+            echo "  re-encoding to ${W}x${H} ${P} @ ${F} fps, aac ${AR} Hz ${AC} ch, keyframes every ${GOP} frames"
+            ffmpeg -hide_banner -nostdin -loglevel warning -stats -i "$1" \
+              -f lavfi -i "anullsrc=r=${AR}:cl=${LAYOUT}" \
+              "${MAP[@]}" "${SHORT[@]}" -fps_mode cfr -r "$F" \
+              -vf "scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=${P}" \
+              -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
+              -profile:v high -level 4.1 -pix_fmt "$P" \
+              -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 -x264-params open-gop=0 \
+              -c:a aac -b:a 128k -ar "$AR" -ac "$AC" \
+              -movflags +faststart "$2"
+          }
+
+          parts=()
+          i=0
+          while IFS= read -r URL; do
+            i=$((i+1))
+            [ -z "$URL" ] && continue
+            echo "=== pack ${i}: $(printf '%s' "$URL" | cut -c1-70)..."
+            mkdir -p "work/p${i}"
+            GOT="work/p${i}/pack.bin"
+            ok=0; attempt=0
+            while [ "$attempt" -lt 3 ]; do
+              attempt=$((attempt+1))
+              rm -f "$GOT"
+              if fetch_pack "$URL" "$GOT"; then ok=1; break; fi
+              echo "pack ${i} attempt ${attempt}: nothing usable ($(stat -c%s "$GOT" 2>/dev/null || echo 0) bytes)"
+              [ "$attempt" -lt 3 ] && sleep 30
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "::error::pack ${i} did not arrive from ${SOURCE} after 3 attempts"
+              exit 1
             fi
-            echo "attempt $attempt: not a usable zip (size=$SZ)"
-            tail -3 /tmp/dl.log 2>/dev/null || true
-            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+            echo "pack ${i}: $(stat -c%s "$GOT") bytes, md5 $(md5sum "$GOT" | cut -d' ' -f1)"
+
+            if unzip -tq "$GOT" >/dev/null 2>&1; then
+              rm -rf "work/p${i}/x"; mkdir -p "work/p${i}/x"
+              unzip -q "$GOT" -d "work/p${i}/x"
+              echo "--- pack ${i} contents"; find "work/p${i}/x" -type f -printf '%s %p\n' | sort -rn | head -8
+              MP4=$(find "work/p${i}/x" -type f -iname '*.mp4' -size +100k -printf '%s %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
+              if [ -n "$MP4" ]; then
+                echo "pack ${i} carries a finished mp4: $(basename "$MP4")"
+                cp "$MP4" "work/p${i}.mp4"
+              elif [ -f "work/p${i}/x/slides.txt" ] && [ -f "work/p${i}/x/narration.opus" ]; then
+                echo "pack ${i} is slides + narration - encoding it"
+                encode_slides "work/p${i}/x" "work/p${i}.mp4" || { echo "::error::encoding pack ${i} failed"; exit 1; }
+              else
+                echo "::error::pack ${i} has neither an mp4 nor slides.txt + narration.opus"
+                exit 1
+              fi
+            else
+              echo "pack ${i} is a bare media file, not a zip"
+              cp "$GOT" "work/p${i}.mp4"
+            fi
+
+            D=$(dur "work/p${i}.mp4")
+            if [ "${D:-0}" -lt "${MIN_PACK_SECONDS:-60}" ]; then echo "::error::pack ${i} is only ${D}s long"; exit 1; fi
+            echo "pack ${i}: ${D}s, video $(v_sig "work/p${i}.mp4" | tr '\n' ' '), audio $(a_sig "work/p${i}.mp4")"
+            parts+=("work/p${i}.mp4")
+          done < urls.txt
+
+          NP=${#parts[@]}
+          if [ "$NP" -eq 0 ]; then echo "::error::no packs were collected"; exit 1; fi
+
+          # --- make every pack match the one most of them already use
+          for idx in "${!parts[@]}"; do
+            SIG[$idx]="$(v_sig "${parts[$idx]}") | $(a_sig "${parts[$idx]}")"
+            GAP[$idx]=$(kf_gap "${parts[$idx]}"); GAP[$idx]=${GAP[$idx]:-99}
+            echo "pack $((idx+1)): ${SIG[$idx]} | keyframes every ${GAP[$idx]}s"
           done
-          if [ ! -s bulletin.zip ] || ! unzip -tq bulletin.zip >/dev/null 2>&1; then
-            echo "::error::bulletin_url.txt is empty or the link is not working - no usable zip from ${SOURCE} after 3 attempts"
-            exit 1
-          fi
-          echo "zip bytes: $(stat -c%s bulletin.zip)"
-          echo "zip md5: $(md5sum bulletin.zip | cut -d' ' -f1)"
-          unzip -q bulletin.zip -d work
-          echo "--- contents"; ls -la work | head -20
-          if [ ! -f work/slides.txt ]; then echo "::error::slides.txt missing from the zip"; exit 1; fi
-          if [ ! -f work/narration.opus ]; then echo "::error::narration.opus missing from the zip"; exit 1; fi
-          NDUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 work/narration.opus | cut -d. -f1)
-          echo "narration: ${NDUR}s"
-          if [ "${NDUR:-0}" -lt 300 ]; then echo "::error::narration is shorter than 5 minutes"; exit 1; fi
-          echo "NARR_DUR=$NDUR" >> "${GITHUB_ENV:-/dev/null}"
+          MODAL=$(printf '%s\n' "${SIG[@]}" | sort | uniq -c | sort -rn | head -1 | sed 's/^ *[0-9]* //')
+          REF_IDX=0
+          for idx in "${!parts[@]}"; do [ "${SIG[$idx]}" = "$MODAL" ] && { REF_IDX=$idx; break; }; done
+          REF_IN="${parts[$REF_IDX]}"
+          echo "=== target: ${MODAL} (pack $((REF_IDX+1)))"
+          for idx in "${!parts[@]}"; do
+            p="${parts[$idx]}"
+            if [ "${SIG[$idx]}" = "$MODAL" ] && [ "${GAP[$idx]}" -le 2 ]; then
+              echo "pack $((idx+1)) already matches - -c copy"
+              continue
+            fi
+            echo "pack $((idx+1)) has to change"
+            START=$(date +%s)
+            reencode_to "$p" "work/p$((idx+1)).fix.mp4" || { echo "::error::re-encoding pack $((idx+1)) failed"; exit 1; }
+            echo "pack $((idx+1)) re-encoded in $(( $(date +%s) - START ))s, now $(dur "work/p$((idx+1)).fix.mp4")s, keyframes every $(kf_gap "work/p$((idx+1)).fix.mp4")s"
+            parts[$idx]="work/p$((idx+1)).fix.mp4"
+          done
 
-      - name: Encode the bulletin once
-        if: github.event.inputs.bulletin_mp4 == ''
-        run: |
-          set -uo pipefail
-          cd work
+          # --- join them in order, pure copy
+          : > packlist.txt
+          TOTAL=0
+          for p in "${parts[@]}"; do
+            echo "file '$(pwd)/${p}'" >> packlist.txt
+            D=$(dur "$p"); TOTAL=$((TOTAL + ${D:-0}))
+            echo "  ${D}s  ${p}"
+          done
+          echo "packs total: ${TOTAL}s"
+          cat packlist.txt
           START=$(date +%s)
-          ffmpeg -hide_banner -nostdin -loglevel warning -stats \
-            -f concat -safe 0 -i slides.txt \
-            -i narration.opus \
-            -map 0:v -map 1:a -fps_mode cfr -r 30 \
-            -c:v libx264 -preset veryfast -crf 20 -maxrate 3000k -bufsize 6000k \
-            -profile:v high -level 4.1 -pix_fmt yuv420p \
-            -g 60 -keyint_min 60 -sc_threshold 0 -x264-params open-gop=0 \
-            -c:a aac -b:a 128k -ar 44100 -ac 2 -shortest \
-            -movflags +faststart ../bulletin.mp4
+          ffmpeg -hide_banner -nostdin -loglevel warning -stats -f concat -safe 0 -i packlist.txt \
+            -c copy -movflags +faststart bulletin.mp4
           RC=$?
-          echo "bulletin encode finished rc=$RC in $(( $(date +%s) - START ))s"
-          [ "$RC" -ne 0 ] && { echo "::error::the bulletin encode failed"; exit 1; }
-          ffprobe -v error -show_entries format=duration,size,bit_rate -of default=nw=1 ../bulletin.mp4
-          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 ../bulletin.mp4 | cut -d. -f1)
-          if [ "${D:-0}" -lt 300 ]; then echo "::error::the encoded bulletin is under 5 minutes"; exit 1; fi
-          echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
-
+          echo "join rc=${RC} in $(( $(date +%s) - START ))s"
+          [ "$RC" -ne 0 ] && { echo "::error::joining the packs failed"; exit 1; }
+          BD=$(dur bulletin.mp4)
+          echo "bulletin: ${BD}s, $(stat -c%s bulletin.mp4) bytes"
+          if [ "${BD:-0}" -lt $((TOTAL - 5)) ]; then echo "::error::the joined bulletin is ${BD}s but the packs add up to ${TOTAL}s"; exit 1; fi
+          echo "BULLETIN_DUR=${BD}" >> "${GITHUB_ENV:-/dev/null}"
+          echo "BULLETIN_PARTS=${NP}" >> "${GITHUB_ENV:-/dev/null}"
       - name: Normalise the intro to match the bulletin
         env:
           INTRO: ${{ github.event.inputs.intro_url || secrets.INTRO_URL }}
