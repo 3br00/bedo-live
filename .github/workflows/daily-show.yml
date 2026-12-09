@@ -185,6 +185,22 @@ jobs:
           echo "master is ${MD}s"
           if [ "${MD:-0}" -lt $((TARGET - 5)) ]; then echo "::error::master is only ${MD}s, expected ${TARGET}s"; exit 1; fi
 
+      - name: Measure the master that will be pushed
+        run: |
+          set -uo pipefail
+          echo "--- streams in the master"
+          ffprobe -v error -show_entries stream=index,codec_type,codec_name,sample_rate,channels,duration -of default=nw=1 master.mp4
+          echo "--- audio level of the master"
+          ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" || echo "::warning::no audio stream in the master"
+
+      - name: Keep the exact file that was pushed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-pushed
+          path: master.mp4
+          retention-days: 2
+          compression-level: 0
       - name: Wait for 19:59:00 Africa/Cairo
         if: github.event_name == 'schedule'
         run: |
