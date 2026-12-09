@@ -101,6 +101,8 @@ jobs:
             echo "::error::the bulletin is ${D}s, expected ${WANT_DUR}s - refusing to stream it"
             exit 1
           fi
+          echo "--- loudness of the bulletin (EBU R128)"
+          ffmpeg -hide_banner -nostats -i bulletin.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the bulletin loudness"
           echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
 
       - name: Fetch the bulletin zip (retries until 19:40 Cairo)
@@ -262,6 +264,8 @@ jobs:
           ffprobe -v error -show_entries stream=index,codec_type,codec_name,sample_rate,channels,duration -of default=nw=1 master.mp4
           echo "--- audio level of the master"
           ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" || echo "::warning::no audio stream in the master"
+          echo "--- loudness of the master (EBU R128)"
+          ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the master loudness"
 
       - name: Keep the exact file that was pushed
         if: always()
