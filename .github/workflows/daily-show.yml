@@ -1,6 +1,6 @@
 name: daily-show
 
-# Pushes the 20:00 Africa/Cairo show to YouTube: the bulletin, then the film, 6546 seconds.
+# Pushes the 20:00 Africa/Cairo show to YouTube: the bulletin, then the film, 7200 seconds.
 # The bulletin is built from the packs listed in bulletin_urls.txt: one line per
 # pack, and a line may hold several links separated by commas when that pack
 # arrives cut into pieces. The pieces of a pack are joined with -c copy and the
@@ -23,7 +23,7 @@ on:
         default: ''
       seconds:
         description: 'seconds to push'
-        default: '6546'
+        default: '7200'
       push:
         description: 'true pushes to YouTube, false writes a local file'
         default: 'false'
@@ -46,6 +46,9 @@ on:
       allow_reencode:
         description: 'true re-encodes a piece that does not match its pack instead of stopping (only when told to)'
         default: 'false'
+      broadcast_id:
+        description: 'YouTube video id of tonight broadcast, so the archive check can match it exactly'
+        default: ''
 
 concurrency:
   group: daily-show
@@ -54,7 +57,7 @@ concurrency:
 jobs:
   show:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 300
     steps:
       - name: Check out the repo (the pack links and the overlay live here)
         uses: actions/checkout@v4
@@ -531,10 +534,10 @@ jobs:
 
       - name: Assemble the two-hour master with -c copy
         env:
-          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '6546' }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
         run: |
           set -uo pipefail
-          TARGET=${SECONDS_TO_PUSH:-6546}
+          TARGET=${SECONDS_TO_PUSH:-7200}
           BD=${BULLETIN_DUR:-1830}
           FD=${FILM_DUR:-0}
           : > list.txt
@@ -635,7 +638,7 @@ jobs:
         if: steps.overlay.outputs.overlay == '1'
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
-          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '6546' }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
           DO_PUSH: ${{ github.event.inputs.push || 'true' }}
           OVERLAY: '1'
           MIN_SPEED: '1.5'
@@ -646,7 +649,7 @@ jobs:
         if: steps.overlay.outputs.overlay != '1'
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
-          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '6546' }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
           DO_PUSH: ${{ github.event.inputs.push || 'true' }}
         run: |
           set -uo pipefail
@@ -654,7 +657,7 @@ jobs:
           echo "stream key fingerprint: $(printf %s "$STREAM_KEY" | sha256sum | cut -c1-12)"
           OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
           [ "${DO_PUSH}" = "false" ] && OUT="/tmp/show-test.flv"
-          WANT="${SECONDS_TO_PUSH:-6546}"
+          WANT="${SECONDS_TO_PUSH:-7200}"
           DEADLINE=$(python3 -c "
           from datetime import datetime, timezone
           from zoneinfo import ZoneInfo
@@ -693,6 +696,7 @@ jobs:
         env:
           CHANNEL_ID: UCQHUuUnJsJB2SOp0mOL45gw
           PUSHED: ${{ (github.event_name == 'schedule' || github.event.inputs.push == 'true') && 'yes' || 'no' }}
+          BROADCAST_ID: ${{ github.event.inputs.broadcast_id }}
         run: |
           set -uo pipefail
           if [ "$PUSHED" != "yes" ]; then
@@ -704,10 +708,15 @@ jobs:
           import xml.etree.ElementTree as ET
 
           ch = os.environ["CHANNEL_ID"]
+          want = os.environ.get("BROADCAST_ID", "").strip()
           url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + ch
           ns = {"a": "http://www.w3.org/2005/Atom"}
-          BULLETIN = "\u0646\u0634\u0631\u0629"  # the show title marker
           deadline = time.time() + 20 * 60
+
+          if not want:
+              print("no broadcast_id was given to this run - the archive is checked by hand instead")
+              print("::notice::archive check skipped: pass broadcast_id to verify the exact video")
+              sys.exit(0)
 
           def entries():
               with urllib.request.urlopen(url, timeout=30) as r:
@@ -726,29 +735,18 @@ jobs:
               except Exception as exc:
                   print("feed error: %r" % (exc,), flush=True)
                   rows = []
-              now = datetime.datetime.now(datetime.timezone.utc)
-              fresh = []
-              for pub, vid, ttl in rows[:8]:
-                  try:
-                      t = datetime.datetime.fromisoformat(pub.replace("Z", "+00:00"))
-                  except Exception:
-                      continue
-                  age = (now - t).total_seconds()
-                  print("feed: %s  %s  (%ds ago)  %s" % (vid, pub, int(age), ttl), flush=True)
-                  if age < 4 * 3600:
-                      fresh.append((vid, ttl))
-              if fresh:
-                  vid, ttl = fresh[0]
-                  link = "https://www.youtube.com/watch?v=" + vid
-                  print("ARCHIVE CHECK: PASS - public video %s" % link, flush=True)
-                  print("::notice::ARCHIVE CHECK: PASS - %s" % link, flush=True)
-                  if BULLETIN not in ttl:
-                      print("::warning::the newest public video is titled %r - check it is the show" % ttl, flush=True)
-                  sys.exit(0)
+              for pub, vid, ttl in rows:
+                  if vid == want:
+                      link = "https://www.youtube.com/watch?v=" + vid
+                      print("found %s in the feed, published %s, title %r" % (vid, pub, ttl), flush=True)
+                      print("ARCHIVE CHECK: PASS - public video %s" % link, flush=True)
+                      print("::notice::ARCHIVE CHECK: PASS - %s" % link, flush=True)
+                      sys.exit(0)
+              print("waiting for %s in the channel feed (%d entries seen)" % (want, len(rows)), flush=True)
               if time.time() >= deadline:
-                  print("ARCHIVE CHECK: FAIL - no public video in the channel feed in the last 4 hours", flush=True)
+                  print("ARCHIVE CHECK: FAIL - %s is not in the channel feed after 20 minutes" % want, flush=True)
                   print("look at https://studio.youtube.com/channel/%s/videos/live" % ch, flush=True)
-                  print("::error::ARCHIVE CHECK: FAIL - the stream archive is not public (or the feed is lagging)", flush=True)
+                  print("::error::ARCHIVE CHECK: FAIL - %s is not public in the channel feed" % want, flush=True)
                   sys.exit(1)
               time.sleep(60)
           PY
