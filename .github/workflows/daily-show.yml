@@ -1,6 +1,6 @@
 name: daily-show
 
-# Pushes the 20:00-22:00 Africa/Cairo show to YouTube: two hours, 7200 seconds.
+# Pushes the 20:00 Africa/Cairo show to YouTube: the bulletin, then the film, 6546 seconds.
 # The bulletin is built from the packs listed in bulletin_urls.txt: one line per
 # pack, and a line may hold several links separated by commas when that pack
 # arrives cut into pieces. The pieces of a pack are joined with -c copy and the
@@ -23,7 +23,7 @@ on:
         default: ''
       seconds:
         description: 'seconds to push'
-        default: '7200'
+        default: '6546'
       push:
         description: 'true pushes to YouTube, false writes a local file'
         default: 'false'
@@ -531,10 +531,10 @@ jobs:
 
       - name: Assemble the two-hour master with -c copy
         env:
-          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '6546' }}
         run: |
           set -uo pipefail
-          TARGET=${SECONDS_TO_PUSH:-7200}
+          TARGET=${SECONDS_TO_PUSH:-6546}
           BD=${BULLETIN_DUR:-1830}
           FD=${FILM_DUR:-0}
           : > list.txt
@@ -635,7 +635,7 @@ jobs:
         if: steps.overlay.outputs.overlay == '1'
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
-          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '6546' }}
           DO_PUSH: ${{ github.event.inputs.push || 'true' }}
           OVERLAY: '1'
           MIN_SPEED: '1.5'
@@ -646,7 +646,7 @@ jobs:
         if: steps.overlay.outputs.overlay != '1'
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
-          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '6546' }}
           DO_PUSH: ${{ github.event.inputs.push || 'true' }}
         run: |
           set -uo pipefail
@@ -654,7 +654,7 @@ jobs:
           echo "stream key fingerprint: $(printf %s "$STREAM_KEY" | sha256sum | cut -c1-12)"
           OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
           [ "${DO_PUSH}" = "false" ] && OUT="/tmp/show-test.flv"
-          WANT="${SECONDS_TO_PUSH:-7200}"
+          WANT="${SECONDS_TO_PUSH:-6546}"
           DEADLINE=$(python3 -c "
           from datetime import datetime, timezone
           from zoneinfo import ZoneInfo
