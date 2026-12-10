@@ -135,6 +135,30 @@ while :; do
   RC=$?
   RAN=$(( $(date +%s) - START ))
   echo "attempt $attempt: encoder exited rc=$RC after ${RAN}s"
+
+  # Dry runs only: prove what was actually burned by pulling two frames out of
+  # the file the encoder just wrote, and printing them in the log as base64.
+  # Never runs on the live push (DO_PUSH is true there).
+  if [ "$DO_PUSH" = "false" ] && [ -s "$OUT" ]; then
+    echo "--- burned output proof (dry run only)"
+    DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT" 2>/dev/null | cut -d. -f1)
+    echo "burned file: $(stat -c%s "$OUT") bytes, duration ${DUR:-unknown}s, target ${WANT}s"
+    T=90
+    if [ -n "${DUR:-}" ] && [ "$DUR" -lt 120 ]; then T=5; fi
+    echo "extracting a frame at ${T}s"
+    ffmpeg -hide_banner -nostdin -loglevel error -ss "$T" -i "$OUT" -frames:v 1 -vf scale=1280:720 -q:v 6 /tmp/frame_full.jpg || true
+    ffmpeg -hide_banner -nostdin -loglevel error -ss "$T" -i "$OUT" -frames:v 1 -vf "crop=${OV_W}:${OV_H}:${OV_X}:${OV_Y}" -q:v 6 /tmp/frame_ov.jpg || true
+    for f in /tmp/frame_full.jpg /tmp/frame_ov.jpg; do
+      if [ -s "$f" ]; then
+        echo "=== begin $(basename "$f") $(stat -c%s "$f") bytes"
+        base64 -w 0 "$f"
+        echo
+        echo "=== end $(basename "$f")"
+      else
+        echo "=== $f was not produced"
+      fi
+    done
+  fi
   if [ "$RC" -eq 0 ] && [ "$RAN" -ge $((WANT - 60)) ]; then
     echo "held the full ${RAN}s"; exit 0
   fi
