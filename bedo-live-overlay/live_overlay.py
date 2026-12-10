@@ -46,7 +46,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 
 W, H = 560, 830          # overlay region, composited at 1340:60 on 1080p
 SUBS_H = 150
-CHAT_Y = 162
+CHAT_Y = 140
 
 LATIN = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -398,37 +398,9 @@ class Renderer:
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
 
-        # ---- subscriber card --------------------------------------------- #
-        d.rounded_rectangle([0, 0, W - 1, SUBS_H - 1], radius=16,
-                            fill=(8, 10, 16, 205), outline=(90, 100, 120, 140), width=2)
-        label = "المشتركين"
-        lw = self.wrap(label.split(" "), W - 40, 16)[0]
-        self.draw_line(d, lw[0], lw[1], 12, 16, (160, 170, 190, 255), 20, W - 20)
-        val = "--" if subs is None else f"{subs:,}"
-        age = now - changed if changed else 99
-        flash = age < 3.0
-        col = ((80, 235, 130, 255) if delta > 0 else (255, 90, 90, 255)) if flash \
-            else (245, 247, 250, 255)
-        scale = 1.0 + 0.10 * (1 - age / 0.5) if (flash and age < 0.5) else 1.0
-        tmp = Image.new("RGBA", (W - 40, 90), (0, 0, 0, 0))
-        ImageDraw.Draw(tmp).text((0, 0), val, font=self.f(64, False), fill=col)
-        if scale != 1.0:
-            tmp = tmp.resize((int((W - 40) * scale), int(90 * scale)), Image.LANCZOS)
-            img.alpha_composite(tmp, (20, 38 - int(90 * (scale - 1) / 2)))
-        else:
-            img.alpha_composite(tmp, (20, 38))
-        if flash and delta:
-            d.text((W - 104, 62), "▲ +1" if delta > 0 else "▼ -1",
-                   font=self.f(26, False), fill=col)
-        # age of the number, stated plainly
-        if not subs_ok:
-            foot, fcol = "الرقم مش متاح دلوقتي", (255, 190, 60, 255)
-        else:
-            secs = int(max(0, now - subs_ok))
-            foot = f"آخر تحديث: قبل {secs} ثانية"
-            fcol = (140, 150, 170, 255)
-        fl = self.wrap(foot.split(" "), W - 40, 16)[0]
-        self.draw_line(d, fl[0], fl[1], SUBS_H - 30, 16, fcol, 20, W - 20)
+        # The subscriber card is off: the baked packs already burn a subscriber
+        # line and a clock in this corner, and the card stacked on top of them.
+        # The overlay draws the chat panel only, below the baked clock card.
 
         # ---- chat panel --------------------------------------------------- #
         top = CHAT_Y
