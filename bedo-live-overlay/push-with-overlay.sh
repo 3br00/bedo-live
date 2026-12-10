@@ -136,6 +136,36 @@ fi
     sheet 620:1080:1300:0 0    5957 proof/sheet_right_bulletin.jpg
     sheet 620:1080:0:0    5957 589  proof/sheet_left_film.jpg
     sheet 620:1080:1300:0 5957 589  proof/sheet_right_film.jpg
+    python3 - <<'PY' | tee -a proof/report.txt
+import subprocess
+def frames(ss,t,crop,extra):
+    vf='crop=%s,scale=155:270,format=gray'%crop
+    if extra: vf=extra+','+vf
+    p=subprocess.run(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-ss',ss,'-t',t,
+        '-skip_frame','nokey','-i','master.mp4','-vsync','0','-vf',vf,'-f','rawvideo','-'],capture_output=True)
+    d=p.stdout; n=155*270
+    return [d[i:i+n] for i in range(0,len(d)-n+1,n)]
+def bright(buf):
+    tot=0; hit=0
+    for y in range(50,222):
+        base=y*155; row=buf[base:base+155]
+        tot+=155
+        for v in row:
+            if v>70: hit+=1
+    return hit/max(tot,1)
+for name,crop,ss,t,extra,step in [
+    ('left_bulletin','620:1080:0:0','0','5957','fps=1/10',10),
+    ('right_bulletin','620:1080:1300:0','0','5957','fps=1/10',10),
+    ('left_film','620:1080:0:0','5957','589','',2),
+    ('right_film','620:1080:1300:0','5957','589','',2)]:
+    fr=frames(ss,t,crop,extra)
+    fl=[1 if bright(b)>0.02 else 0 for b in fr]
+    best=cur=0
+    for f in fl:
+        cur=cur+1 if f else 0
+        best=max(best,cur)
+    print('REGION %s frames=%d flagged=%d pct=%.1f longest=%ds'%(name,len(fr),sum(fl),100*sum(fl)/max(len(fr),1),best*step))
+PY
     ls -l proof >> proof/report.txt 2>&1 || true
     if git rev-parse --git-dir >/dev/null 2>&1; then
       git config user.email runner@localhost
