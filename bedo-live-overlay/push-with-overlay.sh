@@ -130,7 +130,7 @@ fi
       echo "master $(ffprobe -v error -show_entries format=duration -of csv=p=0 master.mp4 2>/dev/null)"
     } > proof/report.txt 2>/dev/null || true
     sheet() {
-      ffmpeg -hide_banner -nostdin -loglevel error -ss "$2" -t "$3" -skip_frame nokey -i master.mp4 -vsync 0 -vf "crop=$1,scale=62:108,tile=20x15:padding=0:margin=0" -frames:v 1 -q:v 4 "proof/$4" || true
+      ffmpeg -hide_banner -nostdin -loglevel error -ss "$2" -t "$3" -skip_frame nokey -i master.mp4 -vsync 0 -vf "crop=$1,scale=62:108,tile=20x15:padding=0:margin=0" -frames:v 1 -q:v 4 "$4" || true
     }
     sheet 620:1080:0:0    0    5957 proof/sheet_left_bulletin.jpg
     sheet 620:1080:1300:0 0    5957 proof/sheet_right_bulletin.jpg
@@ -234,7 +234,7 @@ while :; do
       echo "burned $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT" 2>/dev/null)"
     } > proof/report.txt 2>/dev/null || true
     sheet() {
-      ffmpeg -hide_banner -nostdin -loglevel error -ss "$2" -t "$3" -skip_frame nokey -i master.mp4 -vsync 0 -vf "crop=$1,scale=62:108,tile=20x15:padding=0:margin=0" -frames:v 1 -q:v 4 "proof/$4" || true
+      ffmpeg -hide_banner -nostdin -loglevel error -ss "$2" -t "$3" -skip_frame nokey -i master.mp4 -vsync 0 -vf "crop=$1,scale=62:108,tile=20x15:padding=0:margin=0" -frames:v 1 -q:v 4 "$4" || true
     }
     sheet 620:1080:0:0    0    5957 proof/sheet_left_bulletin.jpg
     sheet 620:1080:1300:0 0    5957 proof/sheet_right_bulletin.jpg
