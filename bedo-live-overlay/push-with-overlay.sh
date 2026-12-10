@@ -119,6 +119,37 @@ else
   VIDEO=(-c copy)
 fi
 
+  # Dry runs only: publish the master's contact sheets before the long encode,
+  # so the left and right thirds of the bulletin and of the film can be measured
+  # as soon as the master exists instead of after the whole push.
+  if [ "$DO_PUSH" = "false" ]; then
+    mkdir -p proof
+    {
+      echo "run ${GITHUB_RUN_ID:-local}"
+      echo "want ${WANT}s target ${TARGET}p preset ${PRESET} preflight_speed ${SPEED}x"
+      echo "master $(ffprobe -v error -show_entries format=duration -of csv=p=0 master.mp4 2>/dev/null)"
+    } > proof/report.txt 2>/dev/null || true
+    sheet() {
+      ffmpeg -hide_banner -nostdin -loglevel error -ss "$2" -t "$3" -skip_frame nokey -i master.mp4 -vsync 0 -vf "crop=$1,scale=62:108,tile=20x15:padding=0:margin=0" -frames:v 1 -q:v 4 "proof/$4" || true
+    }
+    sheet 620:1080:0:0    0    5957 proof/sheet_left_bulletin.jpg
+    sheet 620:1080:1300:0 0    5957 proof/sheet_right_bulletin.jpg
+    sheet 620:1080:0:0    5957 589  proof/sheet_left_film.jpg
+    sheet 620:1080:1300:0 5957 589  proof/sheet_right_film.jpg
+    ls -l proof >> proof/report.txt 2>&1 || true
+    if git rev-parse --git-dir >/dev/null 2>&1; then
+      git config user.email runner@localhost
+      git config user.name runner
+      git add -f proof >/dev/null 2>&1 || true
+      git commit -q -m "dry-run proof: contact sheets of the master (run ${GITHUB_RUN_ID:-local})" >/dev/null 2>&1 || true
+      if git push -q origin HEAD:refs/heads/proof-artifacts >/dev/null 2>&1; then
+        echo "contact sheets pushed to the proof-artifacts branch"
+      else
+        echo "::warning::could not push the proof branch"
+      fi
+    fi
+  fi
+
 DEADLINE=$(python3 -c "
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
