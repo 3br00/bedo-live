@@ -158,6 +158,40 @@ while :; do
         echo "=== $f was not produced"
       fi
     done
+  # Dry runs only: publish the proof so it can be read from outside the run.
+  # Frames of the burned output, contact sheets of the master's left and right
+  # thirds (bulletin and film separately), and the numbers that describe them.
+  # Pushed to the proof-artifacts branch so main is never touched.
+  if [ "$DO_PUSH" = "false" ]; then
+    mkdir -p proof
+    cp -f /tmp/frame_full.jpg proof/ 2>/dev/null || true
+    cp -f /tmp/frame_ov.jpg proof/ 2>/dev/null || true
+    {
+      echo "run ${GITHUB_RUN_ID:-local}"
+      echo "want ${WANT}s target ${TARGET}p preset ${PRESET} preflight_speed ${SPEED}x"
+      echo "master $(ffprobe -v error -show_entries format=duration -of csv=p=0 master.mp4 2>/dev/null)"
+      echo "burned $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT" 2>/dev/null)"
+    } > proof/report.txt 2>/dev/null || true
+    sheet() {
+      ffmpeg -hide_banner -nostdin -loglevel error -ss "$2" -t "$3" -skip_frame nokey -i master.mp4 -vsync 0 -vf "crop=$1,scale=62:108,tile=20x15:padding=0:margin=0" -frames:v 1 -q:v 4 "proof/$4" || true
+    }
+    sheet 620:1080:0:0    0    5957 proof/sheet_left_bulletin.jpg
+    sheet 620:1080:1300:0 0    5957 proof/sheet_right_bulletin.jpg
+    sheet 620:1080:0:0    5957 589  proof/sheet_left_film.jpg
+    sheet 620:1080:1300:0 5957 589  proof/sheet_right_film.jpg
+    ls -l proof >> proof/report.txt 2>&1 || true
+    if git rev-parse --git-dir >/dev/null 2>&1; then
+      git config user.email runner@localhost
+      git config user.name runner
+      git add -f proof >/dev/null 2>&1 || true
+      git commit -q -m "dry-run proof: frames, contact sheets, numbers (run ${GITHUB_RUN_ID:-local})" >/dev/null 2>&1 || true
+      if git push -q origin HEAD:refs/heads/proof-artifacts >/dev/null 2>&1; then
+        echo "proof pushed to the proof-artifacts branch"
+      else
+        echo "::warning::could not push the proof branch; the frames are only in this log"
+      fi
+    fi
+  fi
   fi
   if [ "$RC" -eq 0 ] && [ "$RAN" -ge $((WANT - 60)) ]; then
     echo "held the full ${RAN}s"; exit 0
