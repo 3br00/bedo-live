@@ -634,7 +634,7 @@ jobs:
           python3 -m pip install -q --break-system-packages pillow
           ls -l bedo-live-overlay/
 
-      - name: Push with the live overlay (reconnects until 20:10 Cairo)
+      - name: Push with the live overlay (reconnects for up to 3h)
         if: steps.overlay.outputs.overlay == '1'
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
@@ -645,7 +645,7 @@ jobs:
           CHANNEL: '@3brrhman'
         run: bash bedo-live-overlay/push-with-overlay.sh
 
-      - name: Push (reconnects until 20:10 Cairo, then fails loudly)
+      - name: Push (reconnects for up to 3h, then fails loudly)
         if: steps.overlay.outputs.overlay != '1'
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
@@ -658,12 +658,8 @@ jobs:
           OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
           [ "${DO_PUSH}" = "false" ] && OUT="/tmp/show-test.flv"
           WANT="${SECONDS_TO_PUSH:-7200}"
-          DEADLINE=$(python3 -c "
-          from datetime import datetime, timezone
-          from zoneinfo import ZoneInfo
-          now = datetime.now(timezone.utc)
-          print(int(now.astimezone(ZoneInfo('Africa/Cairo')).replace(hour=20, minute=10, second=0, microsecond=0).timestamp()))
-          ")
+          # relative deadline: never a fixed clock time, so a late show still reconnects
+          DEADLINE=$(( $(date +%s) + 10800 ))
           attempt=0
           while :; do
             attempt=$((attempt+1))
@@ -683,7 +679,7 @@ jobs:
               echo "::warning::the connection did not hold (rc=$RC after ${RAN}s)"
             fi
             if [ "$(date +%s)" -ge "$DEADLINE" ]; then
-              echo "::error::could not hold the connection by 20:10 Cairo after $attempt attempts"
+              echo "::error::could not hold the connection within 3h of the push start after $attempt attempts"
               echo "--- last encoder output"
               tail -40 /tmp/push.log || true
               exit 1
