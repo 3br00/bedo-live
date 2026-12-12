@@ -660,23 +660,45 @@ jobs:
           WANT="${SECONDS_TO_PUSH:-7200}"
           # relative deadline: never a fixed clock time, so a late show still reconnects
           DEADLINE=$(( $(date +%s) + 10800 ))
+          PUSHED=0          # media seconds that actually reached YouTube
           attempt=0
           while :; do
             attempt=$((attempt+1))
+            LEFT=$(( WANT - PUSHED ))
+            if [ "$LEFT" -le 0 ]; then echo "held the full ${PUSHED}s"; exit 0; fi
+            # resume at the last whole keyframe at or before what was already pushed,
+            # so a reconnect continues the programme instead of restarting it
+            SS=$(( PUSHED - PUSHED % 2 ))
             START=$(date +%s)
-            timeout $((WANT + 200)) ffmpeg -hide_banner -nostdin -loglevel info -stats \
-              -re -stream_loop -1 -i master.mp4 \
-              -c copy -t "$WANT" -f flv "$OUT" > /tmp/push.log 2>&1
+            : > /tmp/push.log
+            if [ "$SS" -gt 0 ]; then
+              echo "resuming at ${SS}s, ${LEFT}s still to push"
+              timeout $((LEFT + 200)) ffmpeg -hide_banner -nostdin -loglevel info -stats \
+                -ss "$SS" -re -i master.mp4 \
+                -c copy -t "$LEFT" -f flv "$OUT" > /tmp/push.log 2>&1
+            else
+              timeout $((WANT + 200)) ffmpeg -hide_banner -nostdin -loglevel info -stats \
+                -re -stream_loop -1 -i master.mp4 \
+                -c copy -t "$WANT" -f flv "$OUT" > /tmp/push.log 2>&1
+            fi
             RC=$?
             RAN=$(( $(date +%s) - START ))
-            echo "attempt $attempt: encoder exited rc=$RC after ${RAN}s"
-            if [ "$RC" -eq 0 ] && [ "$RAN" -ge $((WANT - 60)) ]; then
-              echo "held the full ${RAN}s"; exit 0
+            # how far the encoder actually got, from ffmpeg's own progress line
+            GOT=$(grep -o 'time=[0-9][0-9]:[0-9][0-9]:[0-9][0-9]' /tmp/push.log | tail -1 | sed 's/time=//')
+            if [ -n "$GOT" ]; then
+              GOT=$(( $(printf '%s' "$GOT" | cut -d: -f1) * 3600 + $(printf '%s' "$GOT" | cut -d: -f2) * 60 + $(printf '%s' "$GOT" | cut -d: -f3) ))
+            else
+              GOT=$RAN
+            fi
+            PUSHED=$(( PUSHED + GOT ))
+            echo "attempt $attempt: encoder exited rc=$RC after ${RAN}s wall, ${GOT}s of media, ${PUSHED}s of ${WANT}s pushed"
+            if [ "$RC" -eq 0 ] && [ "$PUSHED" -ge $((WANT - 60)) ]; then
+              echo "held the full ${PUSHED}s"; exit 0
             fi
             if [ "$RAN" -ge 120 ]; then
-              echo "::warning::the push ran ${RAN}s then stopped (rc=$RC); reconnecting"
+              echo "::warning::the push ran ${RAN}s then stopped (rc=$RC); reconnecting at ${PUSHED}s"
             else
-              echo "::warning::the connection did not hold (rc=$RC after ${RAN}s)"
+              echo "::warning::the connection did not hold (rc=$RC after ${RAN}s); reconnecting at ${PUSHED}s"
             fi
             if [ "$(date +%s)" -ge "$DEADLINE" ]; then
               echo "::error::could not hold the connection within 3h of the push start after $attempt attempts"
