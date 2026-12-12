@@ -532,6 +532,137 @@ jobs:
           fi
           ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 bulletin.mp4 | head -3
 
+      - name: Build the closing block (bumper, his content, background loop)
+        run: |
+          set -uo pipefail
+          echo "BLOCK_DUR=0" >> "${GITHUB_ENV:-/dev/null}"
+          if [ ! -f block.json ]; then
+            echo "no block.json in the repo - the bulletin fills the whole master"
+            exit 0
+          fi
+          python3 - > block.env <<'PY'
+          import json
+          d = json.load(open('block.json'))
+          def q(k, default=''):
+              v = str(d.get(k, default)).replace("'", "")
+              return k.upper() + "='" + v + "'"
+          for k in ('bumper_url', 'loop_url', 'music_url'):
+              print(q(k))
+          print(q('dim', '0.40'))
+          print(q('loop_seconds', 700))
+          print("VIDEOS='" + " ".join(d.get('videos', [])) + "'")
+          PY
+          set -a; . ./block.env; set +a
+          DIM=${DIM:-0.40}; LOOP_SECONDS=${LOOP_SECONDS:-700}
+          TARGET=${SECONDS_TO_PUSH:-7200}
+          BD=${BULLETIN_DUR:-0}
+          NEED=$(( TARGET - BD ))
+          echo "the block must fill ${NEED}s after a ${BD}s bulletin"
+          if [ "$NEED" -lt 90 ]; then echo "nothing to fill - the bulletin already covers the target"; exit 0; fi
+
+          # the block has to carry the same signature as the bulletin, whatever it is
+          FPS=30; W=1920; H=1080; AR=48000; AC=2
+          if [ -f bulletin.mp4 ]; then
+            FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 bulletin.mp4 | cut -d/ -f1)
+            W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 bulletin.mp4)
+            H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 bulletin.mp4)
+            AR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 bulletin.mp4)
+            AC=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 bulletin.mp4)
+            FPS=${FPS:-30}; W=${W:-1920}; H=${H:-1080}; AR=${AR:-48000}; AC=${AC:-2}
+          fi
+          GOP=$(( FPS * 2 ))
+          echo "the block will be ${W}x${H} ${FPS}fps, audio ${AR}Hz ${AC}ch, keyframe every ${GOP} frames"
+
+          fetch() {  # url -> file, 0 only if a playable media file landed
+            local url="$1" out="$2" id
+            case "$url" in
+              *drive.google.com*|*drive.usercontent.google.com*)
+                id=$(printf '%s' "$url" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+                [ -z "$id" ] && id=$(printf '%s' "$url" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p')
+                curl -sSL --fail --max-time 900 -o "$out" "https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t" ;;
+              *) curl -sSL --fail --max-time 900 -o "$out" "$url" ;;
+            esac
+            [ -s "$out" ] && ffprobe -v error -show_entries format=duration -of csv=p=0 "$out" 2>/dev/null | grep -qE '^[0-9]'
+          }
+          dur() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" 2>/dev/null | cut -d. -f1; }
+
+          VENC=(-c:v libx264 -preset veryfast -profile:v high -level 4.1 -pix_fmt yuv420p -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 -x264-params open-gop=0 -crf 21 -maxrate 1600k -bufsize 3000k)
+          AENC=(-c:a aac -ar "$AR" -ac "$AC" -b:a 192k)
+          FIT="scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${FPS}"
+
+          : > blocklist.txt
+          TOTAL=0
+          BUMP=0
+          if [ -n "${BUMPER_URL:-}" ] && fetch "$BUMPER_URL" bumper.src.mp4; then
+            if ffmpeg -hide_banner -nostdin -loglevel error -i bumper.src.mp4 -vf "$FIT" "${VENC[@]}" "${AENC[@]}" -movflags +faststart bumper.norm.mp4; then
+              echo "file 'bumper.norm.mp4'" >> blocklist.txt
+              BUMP=$(dur bumper.norm.mp4); BUMP=${BUMP:-0}
+              TOTAL=$(( TOTAL + BUMP ))
+              echo "bumper: ${BUMP}s"
+            fi
+          else
+            echo "::warning::no bumper arrived - the block starts on his content"
+          fi
+
+          BLOCK_DEADLINE=$(( $(date +%s) + ${BLOCK_MINUTES:-25} * 60 ))
+          left_s() { local l=$(( BLOCK_DEADLINE - $(date +%s) )); [ "$l" -lt 5 ] && l=5; printf '%s' "$l"; }
+          if [ -n "${VIDEOS:-}" ]; then
+            python3 -m pip install -q --break-system-packages yt-dlp >/dev/null 2>&1 || true
+            N=0
+            for id in $VIDEOS; do
+              [ "$TOTAL" -ge $(( NEED - LOOP_SECONDS )) ] && break
+              if [ "$(date +%s)" -ge "$BLOCK_DEADLINE" ]; then
+                echo "::warning::the ${BLOCK_MINUTES:-25} minute budget for the content block is spent - stopping here and keeping what is built"
+                break
+              fi
+              N=$((N+1))
+              if ! timeout "$(left_s)" yt-dlp -q --no-warnings --no-progress -f 'bv*[height<=1080]+ba/b[height<=1080]' --merge-output-format mp4 -o "src_${N}.mp4" "https://www.youtube.com/watch?v=${id}"; then
+                echo "::warning::could not download ${id} - skipping it"
+                continue
+              fi
+              echo "downloaded ${id}: $(dur "src_${N}.mp4")s"
+              if ! timeout "$(left_s)" ffmpeg -hide_banner -nostdin -loglevel error -i "src_${N}.mp4" -vf "$FIT" "${VENC[@]}" -af "loudnorm=I=-16:TP=-1.5:LRA=11" "${AENC[@]}" -movflags +faststart "clip_${N}.mp4"; then
+                echo "::warning::could not normalise ${id} - skipping it"
+                continue
+              fi
+              echo "file 'clip_${N}.mp4'" >> blocklist.txt
+              TOTAL=$(( TOTAL + $(dur "clip_${N}.mp4") ))
+              echo "content so far: ${TOTAL}s"
+            done
+          fi
+          CONTENT=$(( TOTAL - BUMP ))
+          echo "his content in the block: ${CONTENT}s (plus a ${BUMP}s bumper)"
+
+          TAIL=$(( NEED - BUMP - CONTENT + 20 ))
+          [ "$TAIL" -lt 30 ] && TAIL=30
+          if [ -n "${LOOP_URL:-}" ] && fetch "$LOOP_URL" loop.src.mp4; then
+            if [ -n "${MUSIC_URL:-}" ] && fetch "$MUSIC_URL" music.src; then
+              timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -stream_loop -1 -i loop.src.mp4 -stream_loop -1 -i music.src                 -filter_complex "[0:v]${FIT},lutyuv=y=val*${DIM}[v];[1:a]loudnorm=I=-30:TP=-6:LRA=9,aresample=${AR}[a]"                 -map "[v]" -map "[a]" -t "$TAIL" "${VENC[@]}" "${AENC[@]}" -movflags +faststart tail.mp4 \
+                || echo "::warning::the loop with the music failed - retrying without the music"
+              if [ ! -s tail.mp4 ]; then
+                timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -stream_loop -1 -i loop.src.mp4 -vf "${FIT},lutyuv=y=val*${DIM}" -t "$TAIL" "${VENC[@]}" -an -movflags +faststart tail.mp4 || true
+              fi
+            else
+              timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -stream_loop -1 -i loop.src.mp4 -vf "${FIT},lutyuv=y=val*${DIM}" -t "$TAIL" "${VENC[@]}" -an -movflags +faststart tail.mp4 || true
+            fi
+            if [ -s tail.mp4 ]; then
+              echo "file 'tail.mp4'" >> blocklist.txt
+              echo "closing loop: $(dur tail.mp4)s"
+            fi
+          else
+            echo "::warning::the background loop did not download"
+          fi
+
+          if [ ! -s blocklist.txt ]; then echo "::warning::nothing could be built for the block"; exit 0; fi
+          if ! ffmpeg -hide_banner -nostdin -loglevel warning -f concat -safe 0 -i blocklist.txt -c copy -movflags +faststart block.mp4; then
+            echo "::warning::the block join failed - the bulletin will fill the master on its own"
+            rm -f block.mp4
+            exit 0
+          fi
+          KBD=$(dur block.mp4)
+          echo "block: ${KBD}s of the ${NEED}s that follow the bulletin"
+          echo "BLOCK_DUR=${KBD}" >> "${GITHUB_ENV:-/dev/null}"
+
       - name: Assemble the two-hour master with -c copy
         env:
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
@@ -543,6 +674,18 @@ jobs:
           : > list.txt
           total=0
           ID=${INTRO_DUR:-0}
+          KBD=${BLOCK_DUR:-0}
+          # When the closing block was built, the show is bulletin -> block and the
+          # repeat below never runs. Otherwise the old behaviour is unchanged.
+          if [ "$KBD" -gt 0 ] && [ -f block.mp4 ]; then
+            if [ "$ID" -gt 0 ] && [ -f intro.mp4 ]; then
+              echo "file 'intro.mp4'" >> list.txt
+              total=$((total + ID))
+            fi
+            echo "file 'bulletin.mp4'" >> list.txt; total=$((total + BD))
+            echo "file 'block.mp4'" >> list.txt; total=$((total + KBD))
+            echo "bulletin ${BD}s + block ${KBD}s = ${total}s, no repeat needed"
+          fi
           # Every bulletin pass opens with the intro card, the film sits between two
           # passes, and the cycle repeats until the target is covered. Pure copy.
           while [ "$total" -lt "$TARGET" ]; do
