@@ -1,4 +1,5 @@
 name: daily-show
+run-name: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.push != 'true') && 'daily-show dry run' || 'daily-show' }}
 
 # Pushes the 20:00 Africa/Cairo show to YouTube: the bulletin, then the film, 7200 seconds.
 # The bulletin is built from the packs listed in bulletin_urls.txt: one line per
@@ -63,6 +64,7 @@ jobs:
     timeout-minutes: 300
     steps:
       - name: Refuse a second push in the same window
+        if: github.event_name == 'schedule' || github.event.inputs.push == 'true'
         env:
           FORCE: ${{ github.event.inputs.force || '0' }}
           GH_TOKEN: ${{ github.token }}
@@ -93,7 +95,7 @@ jobs:
               if r.get("status") in ("in_progress", "queued"):
                   others.append((r["id"], r["status"]))
                   continue
-              if r.get("conclusion") == "success":
+              if r.get("conclusion") == "success" and r.get("display_title") != "daily-show dry run":
                   inputs = r.get("inputs") or {}
                   if str(inputs.get("push", "true")).lower() not in ("false", "0", "no"):
                       others.append((r["id"], "already pushed"))
@@ -109,8 +111,63 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version | head -1
 
+      - name: Select manifest mode
+        id: mode
+        run: echo 'finished=true' >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the verified Dec 13 finished master
+        env:
+          MASTER_MANIFEST: ${{ secrets.SHOW_MASTER_MANIFEST_20261213 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f .master-urls master-part.tmp master.mp4.tmp' EXIT
+          python3 - <<'PYCODE'
+          import json, os, re
+          try:
+              data = json.loads(os.environ['MASTER_MANIFEST'])
+              assert data['size'] == 1480556053
+              assert data['sha256'] == '9a1eb5fb7d04210d459eeaabf15b75a40bcdc1f74a5efc8025cfccb7f5799dbb'
+              urls = data['urls']
+              assert isinstance(urls, list) and len(urls) == len(set(urls)) == 60
+              assert all(re.fullmatch(r'https://drive\.usercontent\.google\.com/download\?id=[A-Za-z0-9_-]+&export=download&confirm=t', u) for u in urls)
+              with open('.master-urls', 'w') as f:
+                  f.write('\n'.join(urls) + '\n')
+          except Exception:
+              raise SystemExit('::error::Private master manifest missing or invalid; refusing to publish.') from None
+          PYCODE
+          unset MASTER_MANIFEST
+          : > master.mp4.tmp
+          i=0
+          while IFS= read -r url; do
+            expected=25000000
+            if [ "$i" -eq 59 ]; then expected=5556053; fi
+            if ! curl --fail --location --silent --retry 2 --max-time 180 --output master-part.tmp "$url" 2>/dev/null; then
+              echo "::error::Download gate failed for part $i"; exit 1
+            fi
+            got=$(stat -c%s master-part.tmp)
+            if [ "$got" -ne "$expected" ]; then echo "::error::Size gate failed for part $i"; exit 1; fi
+            cat master-part.tmp >> master.mp4.tmp
+            i=$((i+1))
+          done < .master-urls
+          [ "$i" -eq 60 ] && [ "$(stat -c%s master.mp4.tmp)" -eq 1480556053 ] || { echo '::error::Assembled byte-count gate failed'; exit 1; }
+          printf '%s  %s\n' '9a1eb5fb7d04210d459eeaabf15b75a40bcdc1f74a5efc8025cfccb7f5799dbb' master.mp4.tmp | sha256sum -c
+          mv master.mp4.tmp master.mp4
+          [ "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 master.mp4)" = 216000 ]
+          [ "$(ffprobe -v error -show_entries format=duration -of csv=p=0 master.mp4)" = 7200.000000 ]
+          echo 'Master verified: 1,480,556,053 bytes, 216,000 frames, 120:00.000'
+
+      - name: Play the entire master to a local FLV (no YouTube)
+        if: steps.mode.outputs.finished == 'true' && github.event_name == 'workflow_dispatch' && github.event.inputs.push != 'true'
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -nostdin -v error -xerror -i master.mp4 -map 0:v -map 0:a -c copy -t 7200 -f flv show-test.flv
+          [ "$(ffprobe -v error -show_entries format=duration -of csv=p=0 show-test.flv)" = 7200.000000 ]
+          ffmpeg -hide_banner -nostdin -v error -xerror -i show-test.flv -map 0:v -map 0:a -f null -
+          echo 'Local-only playback reached 120:00.000; both streams decoded without errors. No YouTube output.'
+
       - name: Fetch the finished bulletin mp4 and verify it
-        if: github.event.inputs.bulletin_mp4 != ''
+        if: steps.mode.outputs.finished != 'true' && (github.event.inputs.bulletin_mp4 != '')
         env:
           MP4: ${{ github.event.inputs.bulletin_mp4 }}
           WANT_MD5: ${{ github.event.inputs.bulletin_md5 }}
@@ -170,11 +227,11 @@ jobs:
           echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
 
       - name: Fetch the cards bulletin (27 byte parts, in order)
-        if: github.event.inputs.bulletin_mp4 == '' && github.event.inputs.use_packs != '1'
+        if: steps.mode.outputs.finished != 'true' && (github.event.inputs.bulletin_mp4 == '' && github.event.inputs.use_packs != '1')
         run: bash fetch-cards-bulletin.sh
 
       - name: Fetch and join the packs (1..N, in the order they are listed)
-        if: github.event.inputs.use_packs == '1'
+        if: steps.mode.outputs.finished != 'true' && (github.event.inputs.use_packs == '1')
         env:
           INPUT_URL: ${{ github.event.inputs.url }}
           SECRET_URL: ${{ secrets.BULLETIN_URL }}
@@ -453,6 +510,7 @@ jobs:
           echo "BULLETIN_DUR=${BD}" >> "${GITHUB_ENV:-/dev/null}"
           echo "BULLETIN_PARTS=${NP}" >> "${GITHUB_ENV:-/dev/null}"
       - name: Normalise the intro to match the bulletin
+        if: steps.mode.outputs.finished != 'true'
         env:
           INTRO: ${{ github.event.inputs.intro_url || secrets.INTRO_URL }}
         run: |
@@ -495,6 +553,7 @@ jobs:
           echo "intro ready: ${ID}s"
 
       - name: Fetch the long film (normalise only if it does not already match)
+        if: steps.mode.outputs.finished != 'true'
         env:
           FILM: ${{ github.event.inputs.film_url || secrets.FILM_URL }}
         run: |
@@ -553,6 +612,7 @@ jobs:
           echo "film ready: ${FD}s"
 
       - name: Force a 2s keyframe interval on the bulletin
+        if: steps.mode.outputs.finished != 'true'
         run: |
           set -uo pipefail
           K2=$(ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 bulletin.mp4 | sed -n '2p' | cut -d. -f1)
@@ -581,6 +641,7 @@ jobs:
           ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 bulletin.mp4 | head -3
 
       - name: Build the closing block (bumper, his content, background loop)
+        if: steps.mode.outputs.finished != 'true'
         run: |
           set -uo pipefail
           echo "BLOCK_DUR=0" >> "${GITHUB_ENV:-/dev/null}"
@@ -733,6 +794,7 @@ jobs:
           echo "BLOCK_DUR=${KBD}" >> "${GITHUB_ENV:-/dev/null}"
 
       - name: Assemble the two-hour master with -c copy
+        if: steps.mode.outputs.finished != 'true'
         env:
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
         run: |
@@ -801,7 +863,7 @@ jobs:
           ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the master loudness"
 
       - name: Keep the exact file that was pushed
-        if: always()
+        if: success() && steps.mode.outputs.finished != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: master-pushed
@@ -838,7 +900,7 @@ jobs:
           if [ "$ON" = "1" ]; then echo "overlay_on.txt says on - the push will burn in the live overlay"; else echo "overlay is off - the push stays -c copy"; fi
 
       - name: Install the overlay component
-        if: steps.overlay.outputs.overlay == '1'
+        if: steps.mode.outputs.finished != 'true' && steps.overlay.outputs.overlay == '1'
         run: |
           set -uo pipefail
           sudo apt-get update -qq
@@ -847,7 +909,7 @@ jobs:
           ls -l bedo-live-overlay/
 
       - name: Push with the live overlay (reconnects for up to 3h)
-        if: steps.overlay.outputs.overlay == '1'
+        if: steps.mode.outputs.finished != 'true' && steps.overlay.outputs.overlay == '1' && (github.event_name == 'schedule' || github.event.inputs.push == 'true')
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
@@ -858,7 +920,7 @@ jobs:
         run: bash bedo-live-overlay/push-with-overlay.sh
 
       - name: Push (reconnects for up to 3h, then fails loudly)
-        if: steps.overlay.outputs.overlay != '1'
+        if: (steps.mode.outputs.finished == 'true' || steps.overlay.outputs.overlay != '1') && (github.event_name == 'schedule' || github.event.inputs.push == 'true')
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
