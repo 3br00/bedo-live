@@ -169,8 +169,12 @@ jobs:
           ffmpeg -hide_banner -nostats -i bulletin.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | grep -E "^ *I:|^ *Peak:|^ *LRA:" | tail -6 || echo "::warning::could not measure the bulletin loudness"
           echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
 
+      - name: Fetch the cards bulletin (27 byte parts, in order)
+        if: github.event.inputs.bulletin_mp4 == '' && github.event.inputs.use_packs != '1'
+        run: bash fetch-cards-bulletin.sh
+
       - name: Fetch and join the packs (1..N, in the order they are listed)
-        if: github.event.inputs.bulletin_mp4 == ''
+        if: github.event.inputs.use_packs == '1'
         env:
           INPUT_URL: ${{ github.event.inputs.url }}
           SECRET_URL: ${{ secrets.BULLETIN_URL }}
