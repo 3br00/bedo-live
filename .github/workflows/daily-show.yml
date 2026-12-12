@@ -49,6 +49,9 @@ on:
       broadcast_id:
         description: 'YouTube video id of tonight broadcast, so the archive check can match it exactly'
         default: ''
+      force:
+        description: 'true skips the guard that refuses a second push in the same 8 hours'
+        default: 'false'
 
 concurrency:
   group: daily-show
@@ -59,6 +62,47 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
+      - name: Refuse a second push in the same window
+        env:
+          FORCE: ${{ github.event.inputs.force || '0' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          case "${FORCE}" in 1|true|yes) echo "force is on - the duplicate check is skipped"; exit 0 ;; esac
+          python3 - <<'PY' || echo "::warning::the duplicate check could not run - carrying on"
+          import json, os, sys, urllib.request, datetime
+          repo = os.environ.get("GITHUB_REPOSITORY", "")
+          me = int(os.environ.get("GITHUB_RUN_ID", "0"))
+          tok = os.environ.get("GH_TOKEN", "")
+          url = "https://api.github.com/repos/%s/actions/workflows/daily-show.yml/runs?per_page=40" % repo
+          req = urllib.request.Request(url, headers={"Authorization": "Bearer %s" % tok,
+                                                     "Accept": "application/vnd.github+json"})
+          try:
+              data = json.load(urllib.request.urlopen(req, timeout=30))
+          except Exception as e:
+              print("::warning::could not read the run list (%s) - carrying on" % e)
+              sys.exit(0)
+          now = datetime.datetime.now(datetime.timezone.utc)
+          others = []
+          for r in data.get("workflow_runs", []):
+              if int(r.get("id", 0)) == me:
+                  continue
+              created = datetime.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
+              if (now - created).total_seconds() > 8 * 3600:
+                  continue
+              if r.get("status") in ("in_progress", "queued"):
+                  others.append((r["id"], r["status"]))
+                  continue
+              if r.get("conclusion") == "success":
+                  inputs = r.get("inputs") or {}
+                  if str(inputs.get("push", "true")).lower() not in ("false", "0", "no"):
+                      others.append((r["id"], "already pushed"))
+          if others:
+              print("::error::another run of this workflow is in flight or already pushed in the last 8 hours: %s" % others)
+              print("::error::refusing to start a second stream. Re-run with force=true only if you mean it.")
+              sys.exit(1)
+          print("no other run of this workflow in the last 8 hours - clear to start")
+          PY
       - name: Check out the repo (the pack links and the overlay live here)
         uses: actions/checkout@v4
 
