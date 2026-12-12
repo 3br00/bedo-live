@@ -594,7 +594,7 @@ jobs:
           TOTAL=0
           BUMP=0
           if [ -n "${BUMPER_URL:-}" ] && fetch "$BUMPER_URL" bumper.src.mp4; then
-            if ffmpeg -hide_banner -nostdin -loglevel error -i bumper.src.mp4 -vf "$FIT" "${VENC[@]}" "${AENC[@]}" -movflags +faststart bumper.norm.mp4; then
+            if ffmpeg -hide_banner -nostdin -loglevel error -y -i bumper.src.mp4 -vf "$FIT" "${VENC[@]}" -an -movflags +faststart bumper.norm.mp4; then
               echo "file 'bumper.norm.mp4'" >> blocklist.txt
               BUMP=$(dur bumper.norm.mp4); BUMP=${BUMP:-0}
               TOTAL=$(( TOTAL + BUMP ))
@@ -636,35 +636,50 @@ jobs:
           TAIL=$(( NEED - BUMP - CONTENT + 20 ))
           [ "$TAIL" -lt 30 ] && TAIL=30
           if [ -n "${LOOP_URL:-}" ] && fetch "$LOOP_URL" loop.src.mp4; then
-            # one clean pass of the loop, then repeat it by copy, then lay the music over it
+            # one clean pass of the loop, then the tail is built by copy:
+            # a run of the loop, a bumper, repeat - so it reads as a produced block
             timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -stream_loop -1 -i loop.src.mp4 -t 30 -vf "${FIT},lutyuv=y=val*${DIM}" "${VENC[@]}" -an -movflags +faststart loop1.mp4 \
               || echo "::warning::the first pass of the loop failed"
             if [ -s loop1.mp4 ]; then
               LP=$(dur loop1.mp4); LP=${LP:-30}; [ "$LP" -lt 5 ] && LP=30
-              N=$(( TAIL / LP + 2 ))
-              : > looplist.txt
-              for i in $(seq 1 "$N"); do echo "file 'loop1.mp4'" >> looplist.txt; done
-              timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -f concat -safe 0 -i looplist.txt -c copy -t "$TAIL" tail_v.mp4 || true
+              RUN_MAX=${RUN_MINUTES:-15}; RUN_MAX=$(( RUN_MAX * 60 / LP ))
+              [ "$RUN_MAX" -lt 1 ] && RUN_MAX=1
+              : > tlist.txt
+              ACC=0
+              while [ "$ACC" -lt "$TAIL" ]; do
+                RUN=0
+                while [ "$RUN" -lt "$RUN_MAX" ] && [ "$ACC" -lt "$TAIL" ]; do
+                  echo "file 'loop1.mp4'" >> tlist.txt
+                  ACC=$(( ACC + LP )); RUN=$(( RUN + 1 ))
+                done
+                if [ -s bumper.norm.mp4 ] && [ "$ACC" -lt "$TAIL" ]; then
+                  echo "file 'bumper.norm.mp4'" >> tlist.txt
+                  ACC=$(( ACC + BUMP ))
+                fi
+              done
+              echo "tail plan: $(grep -c 'loop1' tlist.txt) loop passes and $(grep -c 'bumper' tlist.txt) bumpers, ${ACC}s planned for ${TAIL}s"
+              timeout 900 ffmpeg -hide_banner -nostdin -loglevel error -f concat -safe 0 -i tlist.txt -c copy -t "$TAIL" tail_v.mp4 || true
             fi
             if [ -s tail_v.mp4 ]; then
-              if [ -n "${MUSIC_URL:-}" ] && fetch "$MUSIC_URL" music.src; then
-                timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -i tail_v.mp4 -stream_loop -1 -i music.src -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -ar "$AR" -ac "$AC" -b:a 192k -t "$TAIL" -movflags +faststart tail.mp4 \
-                  || echo "::warning::laying the music over the loop failed"
-              fi
-              if [ ! -s tail.mp4 ]; then cp tail_v.mp4 tail.mp4; fi
-              echo "file 'tail.mp4'" >> blocklist.txt
-              echo "closing loop: $(dur tail.mp4)s"
+              echo "file 'tail_v.mp4'" >> blocklist.txt
+              echo "closing run: $(dur tail_v.mp4)s, a bumper every ${RUN_MINUTES:-15} min"
             fi
           else
             echo "::warning::the background loop did not download"
           fi
 
           if [ ! -s blocklist.txt ]; then echo "::warning::nothing could be built for the block"; exit 0; fi
-          if ! ffmpeg -hide_banner -nostdin -loglevel warning -f concat -safe 0 -i blocklist.txt -c copy -movflags +faststart block.mp4; then
+          if ! ffmpeg -hide_banner -nostdin -loglevel warning -f concat -safe 0 -i blocklist.txt -c copy -movflags +faststart block_v.mp4; then
             echo "::warning::the block join failed - the bulletin will fill the master on its own"
-            rm -f block.mp4
             exit 0
           fi
+          KBD=$(dur block_v.mp4); KBD=${KBD:-0}
+          if [ -n "${MUSIC_URL:-}" ] && fetch "$MUSIC_URL" music.src; then
+            timeout 900 ffmpeg -hide_banner -nostdin -loglevel error -i block_v.mp4 -stream_loop -1 -i music.src \
+              -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -ar "$AR" -ac "$AC" -b:a 192k -t "$KBD" -movflags +faststart block.mp4 \
+              || echo "::warning::laying the music over the block failed"
+          fi
+          if [ ! -s block.mp4 ]; then echo "::warning::no music bed - the block stays silent"; cp block_v.mp4 block.mp4; fi
           KBD=$(dur block.mp4)
           echo "block: ${KBD}s of the ${NEED}s that follow the bulletin"
           echo "BLOCK_DUR=${KBD}" >> "${GITHUB_ENV:-/dev/null}"
