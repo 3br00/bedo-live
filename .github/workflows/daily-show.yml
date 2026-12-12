@@ -636,16 +636,22 @@ jobs:
           TAIL=$(( NEED - BUMP - CONTENT + 20 ))
           [ "$TAIL" -lt 30 ] && TAIL=30
           if [ -n "${LOOP_URL:-}" ] && fetch "$LOOP_URL" loop.src.mp4; then
-            if [ -n "${MUSIC_URL:-}" ] && fetch "$MUSIC_URL" music.src; then
-              timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -stream_loop -1 -i loop.src.mp4 -stream_loop -1 -i music.src                 -filter_complex "[0:v]${FIT},lutyuv=y=val*${DIM}[v];[1:a]loudnorm=I=-30:TP=-6:LRA=9,aresample=${AR}[a]"                 -map "[v]" -map "[a]" -t "$TAIL" "${VENC[@]}" "${AENC[@]}" -movflags +faststart tail.mp4 \
-                || echo "::warning::the loop with the music failed - retrying without the music"
-              if [ ! -s tail.mp4 ]; then
-                timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -stream_loop -1 -i loop.src.mp4 -vf "${FIT},lutyuv=y=val*${DIM}" -t "$TAIL" "${VENC[@]}" -an -movflags +faststart tail.mp4 || true
-              fi
-            else
-              timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -stream_loop -1 -i loop.src.mp4 -vf "${FIT},lutyuv=y=val*${DIM}" -t "$TAIL" "${VENC[@]}" -an -movflags +faststart tail.mp4 || true
+            # one clean pass of the loop, then repeat it by copy, then lay the music over it
+            timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -stream_loop -1 -i loop.src.mp4 -t 30 -vf "${FIT},lutyuv=y=val*${DIM}" "${VENC[@]}" -an -movflags +faststart loop1.mp4 \
+              || echo "::warning::the first pass of the loop failed"
+            if [ -s loop1.mp4 ]; then
+              LP=$(dur loop1.mp4); LP=${LP:-30}; [ "$LP" -lt 5 ] && LP=30
+              N=$(( TAIL / LP + 2 ))
+              : > looplist.txt
+              for i in $(seq 1 "$N"); do echo "file 'loop1.mp4'" >> looplist.txt; done
+              timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -f concat -safe 0 -i looplist.txt -c copy -t "$TAIL" tail_v.mp4 || true
             fi
-            if [ -s tail.mp4 ]; then
+            if [ -s tail_v.mp4 ]; then
+              if [ -n "${MUSIC_URL:-}" ] && fetch "$MUSIC_URL" music.src; then
+                timeout 600 ffmpeg -hide_banner -nostdin -loglevel error -i tail_v.mp4 -stream_loop -1 -i music.src -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -ar "$AR" -ac "$AC" -b:a 192k -t "$TAIL" -movflags +faststart tail.mp4 \
+                  || echo "::warning::laying the music over the loop failed"
+              fi
+              if [ ! -s tail.mp4 ]; then cp tail_v.mp4 tail.mp4; fi
               echo "file 'tail.mp4'" >> blocklist.txt
               echo "closing loop: $(dur tail.mp4)s"
             fi
