@@ -624,7 +624,7 @@ jobs:
           echo "intro ready: ${ID}s"
 
       - name: Fetch the long film (normalise only if it does not already match)
-        if: steps.mode.outputs.finished != 'true'
+        if: steps.mode.outputs.finished != 'true' && github.event.inputs.use_show != '1'
         env:
           FILM: ${{ github.event.inputs.film_url || secrets.FILM_URL }}
         run: |
