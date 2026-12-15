@@ -713,6 +713,8 @@ jobs:
 
       - name: Build the show block from show.json
         if: steps.mode.outputs.finished != 'true'
+        env:
+          USE_SHOW: ${{ github.event.inputs.use_show || '0' }}
         run: |
           set -uo pipefail
           echo "BLOCK_DUR=0" >> "${GITHUB_ENV:-/dev/null}"
@@ -731,6 +733,10 @@ jobs:
 
           # the block has to carry the same signature as the bulletin
           FPS=25; W=1920; H=1080; AR=48000; AC=2
+          # In show mode the manifest items are already the finished master at
+          # its own frame rate; normalising them to 25 would re-encode the whole
+          # two hours and break the expected hash.
+          if [ "${USE_SHOW:-0}" = "1" ]; then FPS=30; fi
           if [ -f bulletin.mp4 ]; then
             FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 bulletin.mp4 | cut -d/ -f1)
             W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 bulletin.mp4)
