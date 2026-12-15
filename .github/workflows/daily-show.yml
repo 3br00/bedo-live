@@ -67,6 +67,8 @@ on:
         default: '0'
       use_finished:
         description: '1 re-airs a finished master from the private manifest; only when asked for by name'
+      use_show:
+        description: '1 builds the show from the committed show.json; only when asked for by name'
         default: '0'
 
 concurrency:
@@ -141,6 +143,7 @@ jobs:
           BULLETIN_MD5: ${{ github.event.inputs.bulletin_md5 }}
           USE_PACKS: ${{ github.event.inputs.use_packs || '0' }}
           USE_FINISHED: ${{ github.event.inputs.use_finished || '0' }}
+          USE_SHOW: ${{ github.event.inputs.use_show || '0' }}
         run: |
           set -uo pipefail
           # A run must name its master. There is no default and no fallback to
@@ -166,6 +169,15 @@ jobs:
           if [ "${USE_FINISHED}" = "1" ]; then
             echo 'finished=true' >> "$GITHUB_OUTPUT"
             echo "mode: finished master, asked for by name with use_finished=1"
+            exit 0
+          fi
+          if [ "${USE_SHOW}" = "1" ]; then
+            if [ ! -f show.json ]; then
+              echo "::error::use_show=1 was given but there is no show.json in the repo"
+              exit 1
+            fi
+            echo 'finished=false' >> "$GITHUB_OUTPUT"
+            echo "mode: show.json, asked for by name with use_show=1"
             exit 0
           fi
           echo "::error::no master named for this run."
@@ -286,7 +298,7 @@ jobs:
           echo "BULLETIN_DUR=$D" >> "${GITHUB_ENV:-/dev/null}"
 
       - name: Fetch the cards bulletin (27 byte parts, in order)
-        if: steps.mode.outputs.finished != 'true' && (github.event.inputs.bulletin_mp4 == '' && github.event.inputs.use_packs != '1')
+        if: steps.mode.outputs.finished != 'true' && (github.event.inputs.bulletin_mp4 == '' && github.event.inputs.use_packs != '1' && github.event.inputs.use_show != '1')
         run: bash fetch-cards-bulletin.sh
 
       - name: Fetch and join the packs (1..N, in the order they are listed)
@@ -832,7 +844,9 @@ jobs:
               echo "file 'intro.mp4'" >> list.txt
               total=$((total + ID))
             fi
-            echo "file 'bulletin.mp4'" >> list.txt; total=$((total + BD))
+            if [ -f bulletin.mp4 ] && [ "$BD" -gt 0 ]; then
+              echo "file 'bulletin.mp4'" >> list.txt; total=$((total + BD))
+            fi
             echo "file 'block.mp4'" >> list.txt; total=$((total + KBD))
             echo "bulletin ${BD}s + block ${KBD}s = ${total}s, no repeat needed"
           fi
