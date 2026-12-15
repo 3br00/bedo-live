@@ -781,6 +781,35 @@ jobs:
           echo "block: ${KBD}s from ${i} items (pieces add up to ${TOTAL}s)"
           if [ "${KBD:-0}" -lt $(( TOTAL - 5 )) ]; then echo "::error::the joined block is ${KBD}s but its pieces add up to ${TOTAL}s"; exit 1; fi
           echo "BLOCK_DUR=${KBD}" >> "${GITHUB_ENV:-/dev/null}"
+          # ---- what goes on air must be the file that was measured ----------
+          WANT=$(python3 -c "import json;print(json.load(open('show.json')).get('expected_md5',''))" 2>/dev/null || true)
+          NPARTS=$(python3 -c "import json;print(len(json.load(open('show.json')).get('items',[])))" 2>/dev/null || echo 0)
+          BAD=0
+          for k in $(seq 1 "$i"); do
+            W=$(python3 -c "import json;print(json.load(open('show.json'))['items'][$k-1].get('md5',''))" 2>/dev/null || true)
+            [ -z "$W" ] && continue
+            G=$(md5sum "src$k.bin" | cut -d' ' -f1)
+            if [ "$G" != "$W" ]; then
+              echo "part $k md5 $G does not match $W - re-fetching once"
+              U=$(python3 -c "import json;print(json.load(open('show.json'))['items'][$k-1]['url'])" 2>/dev/null || true)
+              if [ -n "$U" ] && fetch "$U" "src$k.bin"; then G=$(md5sum "src$k.bin" | cut -d' ' -f1); fi
+              [ "$G" != "$W" ] && { echo "::error::part $k still does not match after a re-fetch"; BAD=1; }
+            fi
+          done
+          [ "$BAD" -ne 0 ] && exit 1
+          GOT=$(md5sum block.mp4 | cut -d' ' -f1)
+          VB=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 block.mp4 2>/dev/null)
+          AB=$(ffprobe -v error -select_streams a:0 -show_entries stream=duration -of csv=p=0 block.mp4 2>/dev/null)
+          echo "--- air verification"
+          echo "parts:            $NPARTS (downloaded $i)"
+          echo "assembled bytes:  $(wc -c < block.mp4)"
+          echo "assembled md5:    $GOT"
+          echo "expected md5:     $WANT"
+          echo "video seconds:    $VB"
+          echo "audio seconds:    $AB"
+          if [ -z "$WANT" ]; then echo "::error::show.json carries no expected_md5 - refusing to air an unverified block"; exit 1; fi
+          if [ "$GOT" != "$WANT" ]; then echo "::error::assembled md5 $GOT does not match expected $WANT - nothing will be pushed"; exit 1; fi
+          echo "ok - the assembled block is the file that was measured"
           echo "--- the timeline that goes on air (kind, start, seconds)"
           cat timeline.txt
       - name: Assemble the two-hour master with -c copy
