@@ -113,6 +113,16 @@ jobs:
                       out += 1
                       print("CHECK\t%s\tMISSING=%s\tTITLE=%s" % (v["id"], "|".join(miss)[:60], t[:70]))
               print("CHECK DONE", out)
+          if mode == "show":
+              want = [x.strip() for x in (os.environ.get("TAGS_JSON") or "").replace("{", "").replace("}", "").replace('"', "").split(",") if x.strip()]
+              for vid in want:
+                  it = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid).get("items", [])
+                  if not it:
+                      print("SHOW\t%s\tNOT FOUND" % vid)
+                      continue
+                  sn = it[0]["snippet"]
+                  print("SHOW\t%s\tTITLE=%s" % (vid, sn["title"]))
+                  print("DESC\t" + (sn.get("description", "") or "").replace("\n", " / ")[:600])
 
           print("MODE:", mode)
           if mode == "apply":
