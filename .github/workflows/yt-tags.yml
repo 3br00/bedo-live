@@ -109,14 +109,19 @@ jobs:
               except Exception:
                   import ast
                   plan = ast.literal_eval(raw)
-              for vid, tags in plan.items():
+              for vid, spec in plan.items():
                   cur = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"]
                   before = cur.get("tags", [])
                   body = {}
                   for k in ("title", "description", "categoryId", "defaultLanguage", "defaultAudioLanguage"):
                       if k in cur:
                           body[k] = cur[k]
-                  body["tags"] = tags
+                  if isinstance(spec, dict):
+                      for k in ("title", "description", "tags"):
+                          if k in spec:
+                              body[k] = spec[k]
+                  else:
+                      body["tags"] = spec
                   payload = json.dumps({"id": vid, "snippet": body}).encode("utf-8")
                   req = urllib.request.Request(
                       "https://www.googleapis.com/youtube/v3/videos?part=snippet",
