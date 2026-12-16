@@ -143,6 +143,9 @@ jobs:
                       for k in ("title", "description", "tags"):
                           if k in spec:
                               body[k] = spec[k]
+                      if "prepend_desc" in spec:
+                          cur_d = cur.get("description", "") or ""
+                          body["description"] = spec["prepend_desc"] + ("\n" + cur_d if cur_d else "")
                   else:
                       body["tags"] = spec
                   payload = json.dumps({"id": vid, "snippet": body}).encode("utf-8")
