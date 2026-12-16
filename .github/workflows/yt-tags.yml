@@ -113,6 +113,35 @@ jobs:
                       out += 1
                       print("CHECK\t%s\tMISSING=%s\tTITLE=%s" % (v["id"], "|".join(miss)[:60], t[:70]))
               print("CHECK DONE", out)
+          if mode == "dupes":
+              want = [x.strip() for x in (os.environ.get("TAGS_JSON") or "").replace("{", "").replace("}", "").replace('"', "").split(",") if x.strip()]
+              for vid in want:
+                  it = get("https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=" + vid).get("items", [])
+                  if not it:
+                      print("DUPE\t%s\tNOT FOUND" % vid)
+                      continue
+                  sn = it[0]["snippet"]; st = it[0]["statistics"]; sta = it[0]["status"]
+                  print("DUPE\t%s\tviews=%s\t%s\t%s\t%s" % (vid, st.get("viewCount", "?"), sta.get("privacyStatus", "?"), sn["publishedAt"][:19], sn["title"][:50]))
+          if mode == "setstatus":
+              plan2 = json.loads(os.environ.get("TAGS_JSON") or "{}")
+              for vid, spec in plan2.items():
+                  cur = get("https://www.googleapis.com/youtube/v3/videos?part=status&id=" + vid)["items"][0]["status"]
+                  body = {"privacyStatus": cur.get("privacyStatus"), "embedabble": None}
+                  body = {}
+                  for k in ("privacyStatus", "embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "madeForKids", "uploadStatus"):
+                      if k in cur:
+                          body[k] = cur[k]
+                  before = body.get("privacyStatus")
+                  body["privacyStatus"] = spec
+                  payload = json.dumps({"id": vid, "status": body}).encode("utf-8")
+                  req = urllib.request.Request(
+                      "https://www.googleapis.com/youtube/v3/videos?part=status",
+                      data=payload,
+                      headers={"Authorization": "Bearer " + TOK, "Content-Type": "application/json"},
+                      method="PUT")
+                  urllib.request.urlopen(req).read()
+                  after = get("https://www.googleapis.com/youtube/v3/videos?part=status&id=" + vid)["items"][0]["status"]
+                  print("STATUS\t%s\tBEFORE=%s\tAFTER=%s\tembed=%s\tlicense=%s" % (vid, before, after.get("privacyStatus"), after.get("embeddable"), after.get("license")))
           if mode == "show":
               want = [x.strip() for x in (os.environ.get("TAGS_JSON") or "").replace("{", "").replace("}", "").replace('"', "").split(",") if x.strip()]
               for vid in want:
