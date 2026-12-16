@@ -100,6 +100,19 @@ jobs:
                   if f:
                       print("FLAG\t%s\t%s\t%s\t%ds" % (v["id"], ",".join(f), t[:60], len(d)))
               print("AUDIT DONE")
+          if mode == "check":
+              import re as _re
+              tr = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+              out = 0
+              for v in sorted(vids, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
+                  sn = v["snippet"]; t = sn["title"]; d = (sn.get("description", "") or "")
+                  tn = t.translate(tr); dn = d.translate(tr)
+                  nums = [x for x in _re.findall(r"\d[\d,\.]*", tn) if len(x.replace(",", "").replace(".", "")) >= 2]
+                  miss = [x for x in nums if x not in dn]
+                  if miss:
+                      out += 1
+                      print("CHECK\t%s\tMISSING=%s\tTITLE=%s" % (v["id"], "|".join(miss)[:60], t[:70]))
+              print("CHECK DONE", out)
 
           print("MODE:", mode)
           if mode == "apply":
