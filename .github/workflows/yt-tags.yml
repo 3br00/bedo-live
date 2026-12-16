@@ -53,7 +53,7 @@ jobs:
 
           ids, page = [], ""
           while True:
-              u = ("https://www.googleapis.com/youtube/v3/playlistItems?part=content&maxResults=50&playlistId=" + uploads
+              u = ("https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=50&playlistId=" + uploads
                    + (("&pageToken=" + page) if page else ""))
               d = get(u)
               ids += [i["contentDetails"]["videoId"] for i in d["items"]]
