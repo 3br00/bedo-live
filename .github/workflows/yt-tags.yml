@@ -1,0 +1,99 @@
+name: yt-tags
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "discover or apply"
+        required: true
+        default: "discover"
+      tags_json:
+        description: "JSON map videoId -> comma separated tags (apply mode only)"
+        required: false
+        default: "{}"
+jobs:
+  tags:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          TAGS_JSON: ${{ inputs.tags_json }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.parse
+
+          def token():
+              data = urllib.parse.urlencode({
+                  "client_id": os.environ["YT_CLIENT_ID"],
+                  "client_secret": os.environ["YT_CLIENT_SECRET"],
+                  "refresh_token": os.environ["YT_REFRESH_TOKEN"],
+                  "grant_type": "refresh_token",
+              }).encode()
+              req = urllib.request.Request("https://oauth2.googleapis.com/token", data=data, method="POST")
+              return json.load(urllib.request.urlopen(req))["access_token"]
+
+          TOK = token()
+
+          def get(url):
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + TOK})
+              return json.load(urllib.request.urlopen(req))
+
+          def dur(s):
+              m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", s)
+              h = int(m.group(1) or 0); mi = int(m.group(2) or 0); se = int(m.group(3) or 0)
+              return h * 3600 + mi * 60 + se
+
+          ch = get("https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&mine=true")
+          me = ch["items"][0]
+          print("CHANNEL:", me["snippet"]["title"], me["id"])
+          uploads = me["contentDetails"]["relatedPlaylists"]["uploads"]
+
+          ids, page = [], ""
+          while True:
+              u = ("https://www.googleapis.com/youtube/v3/playlistItems?part=content&maxResults=50&playlistId=" + uploads
+                   + (("&pageToken=" + page) if page else ""))
+              d = get(u)
+              ids += [i["contentDetails"]["videoId"] for i in d["items"]]
+              page = d.get("nextPageToken")
+              if not page:
+                  break
+          print("TOTAL UPLOADS:", len(ids))
+
+          vids = []
+          for i in range(0, len(ids), 50):
+              d = get("https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=" + ",".join(ids[i:i+50]))
+              vids += d["items"]
+
+          zero = [v for v in vids if not v["snippet"].get("tags")]
+          print("VIDEOS WITH NO TAGS:", len(zero))
+          for v in sorted(zero, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
+              print("NOTAGS\t%s\t%ds\t%s\t%s" % (v["id"], dur(v["contentDetails"]["duration"]),
+                                                v["snippet"]["publishedAt"][:10],
+                                                v["snippet"]["title"][:70]))
+
+          mode = os.environ.get("MODE", "discover")
+          print("MODE:", mode)
+          if mode == "apply":
+              plan = json.loads(os.environ.get("TAGS_JSON") or "{}")
+              for vid, tags in plan.items():
+                  cur = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"]
+                  before = cur.get("tags", [])
+                  body = {}
+                  for k in ("title", "description", "categoryId", "defaultLanguage", "defaultAudioLanguage"):
+                      if k in cur:
+                          body[k] = cur[k]
+                  body["tags"] = tags
+                  payload = json.dumps({"id": vid, "snippet": body}).encode("utf-8")
+                  req = urllib.request.Request(
+                      "https://www.googleapis.com/youtube/v3/videos?part=snippet",
+                      data=payload,
+                      headers={"Authorization": "Bearer " + TOK, "Content-Type": "application/json"},
+                      method="PUT")
+                  urllib.request.urlopen(req).read()
+                  after = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"].get("tags", [])
+                  print("UPDATE\t%s\tBEFORE=%s\tAFTER=%s" % (vid, before, after))
+                  print("KEPT\ttitle=%s\tlen_desc=%d\tcategory=%s" % (body["title"][:40], len(body["description"]), body["categoryId"]))
+          PY
