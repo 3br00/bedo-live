@@ -79,7 +79,12 @@ jobs:
           mode = os.environ.get("MODE", "discover")
           print("MODE:", mode)
           if mode == "apply":
-              plan = json.loads(os.environ.get("TAGS_JSON") or "{}")
+              raw = os.environ.get("TAGS_JSON") or "{}"
+              try:
+                  plan = json.loads(raw)
+              except Exception:
+                  import ast
+                  plan = ast.literal_eval(raw)
               for vid, tags in plan.items():
                   cur = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"]
                   before = cur.get("tags", [])
