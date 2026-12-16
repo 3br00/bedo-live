@@ -1,0 +1,112 @@
+import json, os, sys, urllib.parse, urllib.request
+
+CID = os.environ["YT_CLIENT_ID"]; SEC = os.environ["YT_CLIENT_SECRET"]; RT = os.environ["YT_REFRESH_TOKEN"]
+TASK = os.environ.get("TASK", "audit")
+PAYLOAD = json.loads(os.environ.get("PAYLOAD") or "{}")
+
+def token():
+    d = urllib.parse.urlencode({"client_id": CID, "client_secret": SEC, "refresh_token": RT, "grant_type": "refresh_token"}).encode()
+    return json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", data=d, timeout=30).read())["access_token"]
+
+TOK = token()
+
+def call(method, path, params=None, body=None):
+    url = "https://www.googleapis.com/youtube/v3/" + path
+    if params: url += "?" + urllib.parse.urlencode(params)
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Authorization", "Bearer " + TOK)
+    if data: req.add_header("Content-Type", "application/json")
+    try:
+        return json.loads(urllib.request.urlopen(req, timeout=60).read())
+    except urllib.error.HTTPError as e:
+        return {"__error": e.code, "body": e.read().decode("utf-8", "replace")[:800]}
+
+def paged(path, params):
+    out = []; tok = None
+    while True:
+        p = dict(params)
+        if tok: p["pageToken"] = tok
+        r = call("GET", path, p)
+        if "__error" in r: return r
+        out.extend(r.get("items", []))
+        tok = r.get("nextPageToken")
+        if not tok: return out
+
+def audit():
+    ch = call("GET", "channels", {"part": "snippet,brandingSettings,contentDetails", "mine": "true"})
+    c = ch["items"][0]
+    print("CHANNEL", c["id"], "|", c["snippet"]["title"])
+    bs = c.get("brandingSettings", {})
+    print("CH_DESC_LEN", len(c["snippet"].get("description", "")))
+    print("CH_DESC:", json.dumps(c["snippet"].get("description", ""), ensure_ascii=False))
+    print("CH_KEYWORDS:", json.dumps(bs.get("channel", {}).get("keywords", ""), ensure_ascii=False))
+    print("CH_COUNTRY:", bs.get("channel", {}).get("country"))
+    print("RELATED:", [p.get("title") for p in c["snippet"].get("localized", {}) and [] or []])
+    pls = paged("playlists", {"part": "snippet,contentDetails,status", "mine": "true", "maxResults": 50})
+    if isinstance(pls, dict): print("PLAYLIST_ERR", pls); return
+    print("PLAYLISTS", len(pls))
+    for p in pls:
+        sn = p["snippet"]
+        print("PL", p["id"], "| items:", p["contentDetails"]["itemCount"], "| title:", json.dumps(sn["title"], ensure_ascii=False), "| status:", p.get("status", {}).get("privacyStatus"), "| desc:", json.dumps(sn.get("description", ""), ensure_ascii=False)[:400])
+    secs = paged("channelSections", {"part": "snippet,contentDetails", "mine": "true"})
+    if isinstance(secs, dict): print("SECTION_ERR", secs)
+    else:
+        print("SECTIONS", len(secs))
+        for s in secs:
+            sn = s["snippet"]; cd = s.get("contentDetails", {})
+            print("SEC", s["id"], "| type:", sn.get("type"), "| style:", sn.get("style"), "| title:", json.dumps(sn.get("title", ""), ensure_ascii=False), "| pos:", sn.get("position"), "| playlists:", cd.get("playlists"), "| channels:", cd.get("channels"))
+    if PAYLOAD.get("with_items"):
+        for p in pls:
+            items = paged("playlistItems", {"part": "snippet,contentDetails", "playlistId": p["id"], "maxResults": 50})
+            if isinstance(items, dict): print("ITEMS_ERR", p["id"], items); continue
+            print("ITEMS", p["id"], len(items))
+            for it in items:
+                print("  PI", it["id"], "| pos:", it["snippet"].get("position"), "|", it["contentDetails"]["videoId"], "|", json.dumps(it["snippet"]["title"], ensure_ascii=False)[:90])
+
+def apply_ops(ops):
+    for op in ops:
+        kind = op["op"]
+        if kind == "playlist_update":
+            body = {"id": op["id"]}
+            if "snippet" in op: body["snippet"] = op["snippet"]
+            if "status" in op: body["status"] = op["status"]
+            r = call("PUT", "playlists", {"part": op.get("part", "snippet")}, body)
+            print("WROTE playlist_update", op["id"], "err" if "__error" in r else "ok")
+            if "__error" in r: print("  ", r)
+        elif kind == "section_update":
+            body = {"id": op["id"]}
+            if "snippet" in op: body["snippet"] = op["snippet"]
+            if "contentDetails" in op: body["contentDetails"] = op["contentDetails"]
+            r = call("PUT", "channelSections", {"part": ",".join(op.get("part", ["snippet", "contentDetails"]))}, body)
+            print("WROTE section_update", op["id"], "err" if "__error" in r else "ok")
+            if "__error" in r: print("  ", r)
+        elif kind == "section_insert":
+            body = {"snippet": op["snippet"]}
+            if "contentDetails" in op: body["contentDetails"] = op["contentDetails"]
+            r = call("POST", "channelSections", {"part": ",".join(op.get("part", ["snippet", "contentDetails"]))}, body)
+            print("WROTE section_insert", "err" if "__error" in r else "ok", r.get("id", "") if "__error" not in r else r)
+        elif kind == "playlist_item_insert":
+            body = {"snippet": {"playlistId": op["playlistId"], "resourceId": {"kind": "youtube#video", "videoId": op["videoId"]}}}
+            if "position" in op: body["snippet"]["position"] = op["position"]
+            r = call("POST", "playlistItems", {"part": "snippet"}, body)
+            print("WROTE playlist_item_insert", op["playlistId"], op["videoId"], "err" if "__error" in r else "ok")
+            if "__error" in r: print("  ", r)
+        elif kind == "playlist_item_move":
+            r = call("PUT", "playlistItems", {"part": "snippet"}, {"id": op["id"], "snippet": {"playlistId": op["playlistId"], "resourceId": {"kind": "youtube#video", "videoId": op["videoId"]}, "position": op["position"]}})
+            print("WROTE playlist_item_move", op["id"], "->", op["position"], "err" if "__error" in r else "ok")
+            if "__error" in r: print("  ", r)
+        elif kind == "channel_update":
+            r = call("PUT", "channels", {"part": op.get("part", "brandingSettings")}, {"id": op["id"], "brandingSettings": op["brandingSettings"]})
+            print("WROTE channel_update", "err" if "__error" in r else "ok")
+            if "__error" in r: print("  ", r)
+        else:
+            print("SKIP unknown op", kind)
+
+if TASK == "audit":
+    audit()
+elif TASK == "apply":
+    apply_ops(PAYLOAD.get("ops", []))
+    print("APPLIED", len(PAYLOAD.get("ops", [])))
+else:
+    print("unknown task", TASK)
