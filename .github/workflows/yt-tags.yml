@@ -113,7 +113,7 @@ jobs:
                   cur = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"]
                   before = cur.get("tags", [])
                   body = {}
-                  for k in ("title", "description", "categoryId", "defaultLanguage", "defaultAudioLanguage"):
+                  for k in ("title", "description", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage"):
                       if k in cur:
                           body[k] = cur[k]
                   if isinstance(spec, dict):
