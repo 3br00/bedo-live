@@ -1,190 +1,212 @@
 name: yt-tags
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: "discover or apply"
-        required: true
-        default: "discover"
-      tags_json:
-        description: "JSON map videoId -> comma separated tags (apply mode only)"
-        required: false
-        default: "{}"
+ workflow_dispatch:
+ inputs:
+ mode:
+ description: "discover or apply"
+ required: true
+ default: "discover"
+ tags_json:
+ description: "JSON map videoId -> comma separated tags (apply mode only)"
+ required: false
+ default: "{}"
 jobs:
-  tags:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Run
-        env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          MODE: ${{ inputs.mode }}
-          TAGS_JSON: ${{ inputs.tags_json }}
-        run: |
-          python3 - <<'PY'
-          import json, os, re, urllib.request, urllib.parse
+ tags:
+ runs-on: ubuntu-latest
+ steps:
+ - name: Run
+ env:
+ YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+ YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+ YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+ MODE: ${{ inputs.mode }}
+ TAGS_JSON: ${{ inputs.tags_json }}
+ run: |
+ python3 - <<'PY'
+ import json, os, re, urllib.request, urllib.parse
 
-          def token():
-              data = urllib.parse.urlencode({
-                  "client_id": os.environ["YT_CLIENT_ID"],
-                  "client_secret": os.environ["YT_CLIENT_SECRET"],
-                  "refresh_token": os.environ["YT_REFRESH_TOKEN"],
-                  "grant_type": "refresh_token",
-              }).encode()
-              req = urllib.request.Request("https://oauth2.googleapis.com/token", data=data, method="POST")
-              return json.load(urllib.request.urlopen(req))["access_token"]
+ def token():
+ data = urllib.parse.urlencode({
+ "client_id": os.environ["YT_CLIENT_ID"],
+ "client_secret": os.environ["YT_CLIENT_SECRET"],
+ "refresh_token": os.environ["YT_REFRESH_TOKEN"],
+ "grant_type": "refresh_token",
+ }).encode()
+ req = urllib.request.Request("https://oauth2.googleapis.com/token", data=data, method="POST")
+ return json.load(urllib.request.urlopen(req))["access_token"]
 
-          TOK = token()
+ TOK = token()
 
-          def get(url):
-              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + TOK})
-              return json.load(urllib.request.urlopen(req))
+ def get(url):
+ req = urllib.request.Request(url, headers={"Authorization": "Bearer " + TOK})
+ return json.load(urllib.request.urlopen(req))
 
-          def dur(s):
-              m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", s)
-              if not m:
-                  return -1
-              h = int(m.group(1) or 0); mi = int(m.group(2) or 0); se = int(m.group(3) or 0)
-              return h * 3600 + mi * 60 + se
+ def dur(s):
+ m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", s)
+ if not m:
+ return -1
+ h = int(m.group(1) or 0); mi = int(m.group(2) or 0); se = int(m.group(3) or 0)
+ return h * 3600 + mi * 60 + se
 
-          ch = get("https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&mine=true")
-          me = ch["items"][0]
-          print("CHANNEL:", me["snippet"]["title"], me["id"])
-          uploads = me["contentDetails"]["relatedPlaylists"]["uploads"]
+ ch = get("https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&mine=true")
+ me = ch["items"][0]
+ print("CHANNEL:", me["snippet"]["title"], me["id"])
+ uploads = me["contentDetails"]["relatedPlaylists"]["uploads"]
 
-          ids, page = [], ""
-          while True:
-              u = ("https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=50&playlistId=" + uploads
-                   + (("&pageToken=" + page) if page else ""))
-              d = get(u)
-              ids += [i["contentDetails"]["videoId"] for i in d["items"]]
-              page = d.get("nextPageToken")
-              if not page:
-                  break
-          print("TOTAL UPLOADS:", len(ids))
+ ids, page = [], ""
+ while True:
+ u = ("https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=50&playlistId=" + uploads
+ + (("&pageToken=" + page) if page else ""))
+ d = get(u)
+ ids += [i["contentDetails"]["videoId"] for i in d["items"]]
+ page = d.get("nextPageToken")
+ if not page:
+ break
+ print("TOTAL UPLOADS:", len(ids))
 
-          vids = []
-          for i in range(0, len(ids), 50):
-              d = get("https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=" + ",".join(ids[i:i+50]))
-              vids += d["items"]
+ vids = []
+ for i in range(0, len(ids), 50):
+ d = get("https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=" + ",".join(ids[i:i+50]))
+ vids += d["items"]
 
-          zero = [v for v in vids if not v["snippet"].get("tags")]
-          print("VIDEOS WITH NO TAGS:", len(zero))
-          for v in sorted(zero, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
-              print("NOTAGS\t%s\t%ds\t%s\t%s" % (v["id"], dur(v["contentDetails"]["duration"]),
-                                                v["snippet"]["publishedAt"][:10],
-                                                v["snippet"]["title"][:70]))
+ zero = [v for v in vids if not v["snippet"].get("tags")]
+ print("VIDEOS WITH NO TAGS:", len(zero))
+ for v in sorted(zero, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
+ print("NOTAGS\t%s\t%ds\t%s\t%s" % (v["id"], dur(v["contentDetails"]["duration"]),
+ v["snippet"]["publishedAt"][:10],
+ v["snippet"]["title"][:70]))
 
-          mode = os.environ.get("MODE", "discover")
-          if mode == "audit":
-              import collections
-              norm = lambda s: " ".join(s.split()).strip().lower()
-              dupes = collections.Counter(norm(v["snippet"]["title"]) for v in vids)
-              for v in sorted(vids, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
-                  sn = v["snippet"]; t = sn["title"]; d = sn.get("description", "") or ""
-                  f = []
-                  if len(d.strip()) < 40:
-                      f.append("EMPTYDESC")
-                  if "http" not in d:
-                      f.append("NOLINK")
-                  import re as _re
-                  if not _re.search(r"[\u0600-\u06FF]", t):
-                      f.append("NOARABIC_TITLE")
-                  for m in _re.finditer(r"@([A-Za-z0-9_.]+)", d):
-                      if m.group(1) != "3brrhman":
-                          f.append("HANDLE:" + m.group(1))
-                          break
-                  if dupes[norm(t)] > 1:
-                      f.append("DUPTITLE")
-                  if f:
-                      print("FLAG\t%s\t%s\t%s\t%ds" % (v["id"], ",".join(f), t[:60], len(d)))
-              print("AUDIT DONE")
-          if mode == "check":
-              import re as _re
-              tr = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
-              out = 0
-              for v in sorted(vids, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
-                  sn = v["snippet"]; t = sn["title"]; d = (sn.get("description", "") or "")
-                  tn = t.translate(tr); dn = d.translate(tr)
-                  nums = [x for x in _re.findall(r"\d[\d,\.]*", tn) if len(x.replace(",", "").replace(".", "")) >= 2]
-                  miss = [x for x in nums if x not in dn]
-                  if miss:
-                      out += 1
-                      print("CHECK\t%s\tMISSING=%s\tTITLE=%s" % (v["id"], "|".join(miss)[:60], t[:70]))
-              print("CHECK DONE", out)
-          if mode == "dupes":
-              want = [x.strip() for x in (os.environ.get("TAGS_JSON") or "").replace("{", "").replace("}", "").replace('"', "").split(",") if x.strip()]
-              for vid in want:
-                  it = get("https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=" + vid).get("items", [])
-                  if not it:
-                      print("DUPE\t%s\tNOT FOUND" % vid)
-                      continue
-                  sn = it[0]["snippet"]; st = it[0]["statistics"]; sta = it[0]["status"]
-                  print("DUPE\t%s\tviews=%s\t%s\t%s\t%s" % (vid, st.get("viewCount", "?"), sta.get("privacyStatus", "?"), sn["publishedAt"][:19], sn["title"][:50]))
-          if mode == "setstatus":
-              plan2 = json.loads(os.environ.get("TAGS_JSON") or "{}")
-              for vid, spec in plan2.items():
-                  cur = get("https://www.googleapis.com/youtube/v3/videos?part=status&id=" + vid)["items"][0]["status"]
-                  body = {"privacyStatus": cur.get("privacyStatus"), "embedabble": None}
-                  body = {}
-                  for k in ("privacyStatus", "embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "madeForKids", "uploadStatus"):
-                      if k in cur:
-                          body[k] = cur[k]
-                  before = body.get("privacyStatus")
-                  body["privacyStatus"] = spec
-                  payload = json.dumps({"id": vid, "status": body}).encode("utf-8")
-                  req = urllib.request.Request(
-                      "https://www.googleapis.com/youtube/v3/videos?part=status",
-                      data=payload,
-                      headers={"Authorization": "Bearer " + TOK, "Content-Type": "application/json"},
-                      method="PUT")
-                  urllib.request.urlopen(req).read()
-                  after = get("https://www.googleapis.com/youtube/v3/videos?part=status&id=" + vid)["items"][0]["status"]
-                  print("STATUS\t%s\tBEFORE=%s\tAFTER=%s\tembed=%s\tlicense=%s" % (vid, before, after.get("privacyStatus"), after.get("embeddable"), after.get("license")))
-          if mode == "show":
-              want = [x.strip() for x in (os.environ.get("TAGS_JSON") or "").replace("{", "").replace("}", "").replace('"', "").split(",") if x.strip()]
-              for vid in want:
-                  it = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid).get("items", [])
-                  if not it:
-                      print("SHOW\t%s\tNOT FOUND" % vid)
-                      continue
-                  sn = it[0]["snippet"]
-                  print("SHOW\t%s\tTITLE=%s" % (vid, sn["title"]))
-                  print("DESC\t" + (sn.get("description", "") or "").replace("\n", " / ")[:600])
+ mode = os.environ.get("MODE", "discover")
+ if mode == "audit":
+ import collections
+ norm = lambda s: " ".join(s.split()).strip().lower()
+ dupes = collections.Counter(norm(v["snippet"]["title"]) for v in vids)
+ for v in sorted(vids, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
+ sn = v["snippet"]; t = sn["title"]; d = sn.get("description", "") or ""
+ f = []
+ if len(d.strip()) < 40:
+ f.append("EMPTYDESC")
+ if "http" not in d:
+ f.append("NOLINK")
+ import re as _re
+ if not _re.search(r"[\u0600-\u06FF]", t):
+ f.append("NOARABIC_TITLE")
+ for m in _re.finditer(r"@([A-Za-z0-9_.]+)", d):
+ if m.group(1) != "3brrhman":
+ f.append("HANDLE:" + m.group(1))
+ break
+ if dupes[norm(t)] > 1:
+ f.append("DUPTITLE")
+ if f:
+ print("FLAG\t%s\t%s\t%s\t%ds" % (v["id"], ",".join(f), t[:60], len(d)))
+ print("AUDIT DONE")
+ if mode == "check":
+ import re as _re
+ tr = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+ out = 0
+ for v in sorted(vids, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
+ sn = v["snippet"]; t = sn["title"]; d = (sn.get("description", "") or "")
+ tn = t.translate(tr); dn = d.translate(tr)
+ nums = [x for x in _re.findall(r"\d[\d,\.]*", tn) if len(x.replace(",", "").replace(".", "")) >= 2]
+ miss = [x for x in nums if x not in dn]
+ if miss:
+ out += 1
+ print("CHECK\t%s\tMISSING=%s\tTITLE=%s" % (v["id"], "|".join(miss)[:60], t[:70]))
+ print("CHECK DONE", out)
+ if mode == "dupes":
+ want = [x.strip() for x in (os.environ.get("TAGS_JSON") or "").replace("{", "").replace("}", "").replace('"', "").split(",") if x.strip()]
+ for vid in want:
+ it = get("https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=" + vid).get("items", [])
+ if not it:
+ print("DUPE\t%s\tNOT FOUND" % vid)
+ continue
+ sn = it[0]["snippet"]; st = it[0]["statistics"]; sta = it[0]["status"]
+ print("DUPE\t%s\tviews=%s\t%s\t%s\t%s" % (vid, st.get("viewCount", "?"), sta.get("privacyStatus", "?"), sn["publishedAt"][:19], sn["title"][:50]))
+ if mode == "setstatus":
+ plan2 = json.loads(os.environ.get("TAGS_JSON") or "{}")
+ for vid, spec in plan2.items():
+ cur = get("https://www.googleapis.com/youtube/v3/videos?part=status&id=" + vid)["items"][0]["status"]
+ body = {"privacyStatus": cur.get("privacyStatus"), "embedabble": None}
+ body = {}
+ for k in ("privacyStatus", "embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "madeForKids", "uploadStatus"):
+ if k in cur:
+ body[k] = cur[k]
+ before = body.get("privacyStatus")
+ body["privacyStatus"] = spec
+ payload = json.dumps({"id": vid, "status": body}).encode("utf-8")
+ req = urllib.request.Request(
+ "https://www.googleapis.com/youtube/v3/videos?part=status",
+ data=payload,
+ headers={"Authorization": "Bearer " + TOK, "Content-Type": "application/json"},
+ method="PUT")
+ urllib.request.urlopen(req).read()
+ after = get("https://www.googleapis.com/youtube/v3/videos?part=status&id=" + vid)["items"][0]["status"]
+ print("STATUS\t%s\tBEFORE=%s\tAFTER=%s\tembed=%s\tlicense=%s" % (vid, before, after.get("privacyStatus"), after.get("embeddable"), after.get("license")))
+ if mode == "show":
+ want = [x.strip() for x in (os.environ.get("TAGS_JSON") or "").replace("{", "").replace("}", "").replace('"', "").split(",") if x.strip()]
+ for vid in want:
+ it = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid).get("items", [])
+ if not it:
+ print("SHOW\t%s\tNOT FOUND" % vid)
+ continue
+ sn = it[0]["snippet"]
+ print("SHOW\t%s\tTITLE=%s" % (vid, sn["title"]))
+ print("DESC\t" + (sn.get("description", "") or "").replace("\n", " / ")[:600])
 
-          print("MODE:", mode)
-          if mode == "apply":
-              raw = os.environ.get("TAGS_JSON") or "{}"
-              try:
-                  plan = json.loads(raw)
-              except Exception:
-                  import ast
-                  plan = ast.literal_eval(raw)
-              for vid, spec in plan.items():
-                  cur = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"]
-                  before = cur.get("tags", [])
-                  body = {}
-                  for k in ("title", "description", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage"):
-                      if k in cur:
-                          body[k] = cur[k]
-                  if isinstance(spec, dict):
-                      for k in ("title", "description", "tags"):
-                          if k in spec:
-                              body[k] = spec[k]
-                      if "prepend_desc" in spec:
-                          cur_d = cur.get("description", "") or ""
-                          body["description"] = spec["prepend_desc"] + ("\n" + cur_d if cur_d else "")
-                  else:
-                      body["tags"] = spec
-                  payload = json.dumps({"id": vid, "snippet": body}).encode("utf-8")
-                  req = urllib.request.Request(
-                      "https://www.googleapis.com/youtube/v3/videos?part=snippet",
-                      data=payload,
-                      headers={"Authorization": "Bearer " + TOK, "Content-Type": "application/json"},
-                      method="PUT")
-                  urllib.request.urlopen(req).read()
-                  after = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"].get("tags", [])
-                  print("UPDATE\t%s\tBEFORE=%s\tAFTER=%s" % (vid, before, after))
-                  print("KEPT\ttitle=%s\tlen_desc=%d\tcategory=%s" % (body["title"][:40], len(body["description"]), body["categoryId"]))
-          PY
+ print("MODE:", mode)
+ if mode == "stats":
+ want = (os.environ.get("TAGS_JSON") or "").strip()
+ st = get("https://www.googleapis.com/youtube/v3/channels?part=statistics&mine=true")["items"][0]["statistics"]
+ print("CHANNEL\tviews=%s\tsubs=%s\tvideos=%s" % (st.get("viewCount"), st.get("subscriberCount"), st.get("videoCount")))
+ toks = [x.strip() for x in want.replace("{", "").replace("}", "").replace('"', "").split(",") if x.strip()]
+ ids2 = []
+ for t in toks:
+ if re.match(r"^\d{4}-\d{2}-\d{2}$", t):
+ ids2 += [v["id"] for v in vids if v["snippet"]["publishedAt"][:10] == t]
+ else:
+ ids2.append(t)
+ seen = []
+ for i in ids2:
+ if i not in seen:
+ seen.append(i)
+ for vid in seen:
+ it = get("https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=" + vid).get("items", [])
+ if not it:
+ print("STAT\t%s\tNOT FOUND" % vid)
+ continue
+ sn = it[0]["snippet"]; s = it[0].get("statistics", {}); sta = it[0].get("status", {})
+ print("STAT\t%s\t%s\t%s\tviews=%s\tlikes=%s\tcomments=%s\t%s" % (vid, sn["publishedAt"][:19], sta.get("privacyStatus", "?"), s.get("viewCount", "?"), s.get("likeCount", "?"), s.get("commentCount", "?"), sn["title"][:60]))
+ if mode == "apply":
+ raw = os.environ.get("TAGS_JSON") or "{}"
+ try:
+ plan = json.loads(raw)
+ except Exception:
+ import ast
+ plan = ast.literal_eval(raw)
+ for vid, spec in plan.items():
+ cur = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"]
+ before = cur.get("tags", [])
+ body = {}
+ for k in ("title", "description", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage"):
+ if k in cur:
+ body[k] = cur[k]
+ if isinstance(spec, dict):
+ for k in ("title", "description", "tags"):
+ if k in spec:
+ body[k] = spec[k]
+ if "prepend_desc" in spec:
+ cur_d = cur.get("description", "") or ""
+ body["description"] = spec["prepend_desc"] + ("\n" + cur_d if cur_d else "")
+ else:
+ body["tags"] = spec
+ payload = json.dumps({"id": vid, "snippet": body}).encode("utf-8")
+ req = urllib.request.Request(
+ "https://www.googleapis.com/youtube/v3/videos?part=snippet",
+ data=payload,
+ headers={"Authorization": "Bearer " + TOK, "Content-Type": "application/json"},
+ method="PUT")
+ urllib.request.urlopen(req).read()
+ after = get("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + vid)["items"][0]["snippet"].get("tags", [])
+ print("UPDATE\t%s\tBEFORE=%s\tAFTER=%s" % (vid, before, after))
+ print("KEPT\ttitle=%s\tlen_desc=%d\tcategory=%s" % (body["title"][:40], len(body["description"]), body["categoryId"]))
+ PY
