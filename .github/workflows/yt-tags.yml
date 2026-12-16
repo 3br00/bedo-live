@@ -77,6 +77,30 @@ jobs:
                                                 v["snippet"]["title"][:70]))
 
           mode = os.environ.get("MODE", "discover")
+          if mode == "audit":
+              import collections
+              norm = lambda s: " ".join(s.split()).strip().lower()
+              dupes = collections.Counter(norm(v["snippet"]["title"]) for v in vids)
+              for v in sorted(vids, key=lambda x: x["snippet"]["publishedAt"], reverse=True):
+                  sn = v["snippet"]; t = sn["title"]; d = sn.get("description", "") or ""
+                  f = []
+                  if len(d.strip()) < 40:
+                      f.append("EMPTYDESC")
+                  if "http" not in d:
+                      f.append("NOLINK")
+                  import re as _re
+                  if not _re.search(r"[\u0600-\u06FF]", t):
+                      f.append("NOARABIC_TITLE")
+                  for m in _re.finditer(r"@([A-Za-z0-9_.]+)", d):
+                      if m.group(1) != "3brrhman":
+                          f.append("HANDLE:" + m.group(1))
+                          break
+                  if dupes[norm(t)] > 1:
+                      f.append("DUPTITLE")
+                  if f:
+                      print("FLAG\t%s\t%s\t%s\t%ds" % (v["id"], ",".join(f), t[:60], len(d)))
+              print("AUDIT DONE")
+
           print("MODE:", mode)
           if mode == "apply":
               raw = os.environ.get("TAGS_JSON") or "{}"
