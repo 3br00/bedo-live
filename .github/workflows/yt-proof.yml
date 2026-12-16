@@ -1,0 +1,16 @@
+name: yt-readonly-proof
+on:
+  workflow_dispatch:
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read channel
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          ACCESS=$(curl -s -X POST https://oauth2.googleapis.com/token -d client_id="$YT_CLIENT_ID" -d client_secret="$YT_CLIENT_SECRET" -d refresh_token="$YT_REFRESH_TOKEN" -d grant_type=refresh_token | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
+          curl -s "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true" -H "Authorization: Bearer $ACCESS" | python3 -c 'import sys,json;d=json.load(sys.stdin);i=d["items"][0];print("TITLE:",i["snippet"]["title"]);print("ID:",i["id"])'
