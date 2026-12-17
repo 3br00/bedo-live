@@ -1,0 +1,25 @@
+name: yt-admin13
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: audit or apply
+        required: true
+        default: audit
+      payload:
+        description: JSON payload
+        required: false
+        default: "{}"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run admin task
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TASK: ${{ inputs.task }}
+          PAYLOAD: ${{ inputs.payload }}
+        run: python3 scripts/yt_admin_v13.py
