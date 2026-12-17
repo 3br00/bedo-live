@@ -748,17 +748,31 @@ jobs:
           GOP=$(( FPS * 2 ))
           echo "the block will be ${W}x${H} ${FPS}fps, audio ${AR}Hz ${AC}ch, keyframe every ${GOP} frames"
 
+          # Bounded retries: a single transient Drive failure killed a whole
+          # run on 16 and again on 17 Dec (item 53, item 72), so every item is
+          # fetched up to four times with backoff before the step gives up.
           fetch () {
-            local url="$1" out="$2" id
+            local url="$1" out="$2" id attempt ok
             case "$url" in
               *drive.google.com*|*drive.usercontent.google.com*)
                 id=$(printf '%s' "$url" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
                 [ -z "$id" ] && id=$(printf '%s' "$url" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p')
-                curl -sSL --fail --max-time 900 -o "$out" "https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t" ;;
-              *)
-                curl -sSL --fail --max-time 900 -o "$out" "$url" ;;
+                url="https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t" ;;
             esac
-            [ -s "$out" ] && ffprobe -v error -show_entries format=duration -of csv=p=0 "$out" 2>/dev/null | grep -qE '^[0-9]'
+            ok=0
+            for attempt in 1 2 3 4; do
+              rm -f "$out"
+              if curl -sSL --fail --retry 2 --retry-delay 3 --max-time 900 -o "$out" "$url" \
+                 && [ -s "$out" ] \
+                 && ffprobe -v error -show_entries format=duration -of csv=p=0 "$out" 2>/dev/null | grep -qE '^[0-9]'; then
+                ok=1
+                [ "$attempt" -gt 1 ] && echo "  fetch recovered on attempt ${attempt}"
+                break
+              fi
+              echo "  fetch attempt ${attempt} of 4 failed, retrying"
+              sleep $(( attempt * 4 ))
+            done
+            [ "$ok" = "1" ]
           }
           dur () { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" 2>/dev/null | cut -d. -f1; }
 
