@@ -1009,7 +1009,7 @@ jobs:
           if [ "$FAIL" -ne 0 ]; then echo "::error::pre-air gate failed - not dispatching"; exit 1; fi
           echo "pre-air gate passed"
 
-      - name: Wait for 20:00:00 Africa/Cairo
+      - name: Wait for 19:58:40 Africa/Cairo (60s preview, air at 20:00)
         if: github.event_name == 'schedule' || github.event.inputs.wait_for_start == 'true'
         run: |
           python3 - <<'PY'
@@ -1017,10 +1017,13 @@ jobs:
           from datetime import datetime, timezone
           from zoneinfo import ZoneInfo
           now = datetime.now(timezone.utc)
-          # 20:00:00 Cairo, not a minute early: the media is at zero when the
-          # broadcast starts, so the show runs 20:00 to 22:00 whether YouTube
-          # starts it on ingest or a person presses Go live at that moment.
-          target = now.astimezone(ZoneInfo("Africa/Cairo")).replace(hour=20, minute=0, second=0, microsecond=0)
+          # 19:58:40 Cairo, 80 seconds before the air time, because this channel
+          # forces a 60 second preview: data has to be flowing before Go live
+          # becomes active. Press Go live at 19:58:30, the preview runs a minute,
+          # press again and the broadcast is live at 20:00. Measured 20 Dec: a
+          # 20:00:00 push plus a Go live press at 20:04 went live at 20:06:20,
+          # which cost the live audience the first six minutes of the master.
+          target = now.astimezone(ZoneInfo("Africa/Cairo")).replace(hour=19, minute=58, second=40, microsecond=0)
           wait = (target - now).total_seconds()
           print(f"target {target.isoformat()}  waiting {wait:.0f}s", flush=True)
           if wait > 0:
