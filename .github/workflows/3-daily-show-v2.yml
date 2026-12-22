@@ -712,7 +712,7 @@ jobs:
           ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 bulletin.mp4 | head -3
 
       - name: Build the show block from show-v2.json
-        if: steps.mode.outputs.finished != 'true'
+        if: steps.mode.outputs.finished != 'true' && github.event.inputs.bulletin_mp4 == ''
         env:
           USE_SHOW: ${{ github.event.inputs.use_show || '0' }}
         run: |
@@ -944,6 +944,8 @@ jobs:
           retention-days: 2
           compression-level: 0
       - name: Pre-air gate
+        env:
+          FINISHED_MASTER: ${{ github.event.inputs.bulletin_mp4 }}
         run: |
           set -uo pipefail
           FAIL=0
@@ -967,7 +969,9 @@ jobs:
           [ "${last:-0}" -gt 8 ] && good "closing frame is lit (mean ${last})" || bad "closing frame looks black (mean ${last})"
 
           # no stretch longer than 10 minutes without content: every item is either news/explainer or under 700 s
-          if [ -f timeline.txt ]; then
+          if [ -n "${FINISHED_MASTER:-}" ]; then
+            echo "timeline check: NOT RUN - the master was built outside this workflow (finished master mode)"
+          elif [ -f timeline.txt ]; then
             awk -F'\t' '{ if ($1 != "news" && $1 != "explainer" && $3 > 700) { print "::error::" $1 " runs " $3 "s"; bad=1 } } END { exit bad }' timeline.txt \
               && good "no single filler item over 700s" || FAIL=1
             echo "--- timeline on air"
@@ -977,7 +981,9 @@ jobs:
           fi
 
           # the date: the manifest declares the day it is for and the date printed on every card
-          if [ -f show-v2.json ]; then
+          if [ -n "${FINISHED_MASTER:-}" ]; then
+            echo "date check: NOT RUN - no show manifest was used for this master"
+          elif [ -f show-v2.json ]; then
             if python3 - <<'PY' > datecheck.txt
           import json, datetime, sys
           from zoneinfo import ZoneInfo
@@ -1006,6 +1012,26 @@ jobs:
             bad "no show-v2.json to check the date against"
           fi
 
+          # finished-master mode: the two checks above cannot run, so these must.
+          # frame count, not duration: an encode can carry the right length in the container
+          # and the wrong number of frames, which is how a silent bad master gets aired.
+          if [ -n "${FINISHED_MASTER:-}" ]; then
+            FR=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 master.mp4 2>/dev/null | tr -dc '0-9')
+            if [ -z "${FR:-}" ] || [ "${FR:-0}" -eq 0 ]; then
+              FR=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 master.mp4 2>/dev/null | tr -dc '0-9')
+            fi
+            if [ "${FR:-0}" -ge 215999 ] && [ "${FR:-0}" -le 216001 ]; then good "frames ${FR}"; else bad "frames ${FR:-none}, expected 216000"; fi
+            SR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 master.mp4 2>/dev/null)
+            CH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 master.mp4 2>/dev/null)
+            [ "${SR:-}" = "48000" ] && good "audio ${SR} Hz" || bad "audio is ${SR:-unknown} Hz, expected 48000"
+            [ "${CH:-}" = "2" ] && good "audio ${CH} channels" || bad "audio is ${CH:-unknown} channels, expected 2"
+            LUF=$(ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | awk '/^ *I:/{v=$2} END{print v}')
+            if [ -n "${LUF:-}" ] && awk -v a="${LUF}" 'BEGIN{d=a+14.97; if(d<0)d=-d; exit !(d<=0.3)}'; then
+              good "loudness ${LUF} LUFS (target -14.97, tolerance 0.3)"
+            else
+              bad "loudness ${LUF:-unmeasured} LUFS, target -14.97 plus or minus 0.3"
+            fi
+          fi
           if [ "$FAIL" -ne 0 ]; then echo "::error::pre-air gate failed - not dispatching"; exit 1; fi
           echo "pre-air gate passed"
 
