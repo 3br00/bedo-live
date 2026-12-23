@@ -1143,11 +1143,11 @@ jobs:
               echo "resuming at ${SS}s, ${LEFT}s still to push"
               timeout $((LEFT + 200)) ffmpeg -hide_banner -nostdin -loglevel info -stats \
                 -ss "$SS" -re -i master.mp4 \
-                -c copy -t "$LEFT" -f flv "$OUT" > /tmp/push.log 2>&1
+                -c copy -t "$LEFT" -flush_packets 1 -f flv "$OUT" > /tmp/push.log 2>&1
             else
               timeout $((WANT + 200)) ffmpeg -hide_banner -nostdin -loglevel info -stats \
                 -re -stream_loop -1 -i master.mp4 \
-                -c copy -t "$WANT" -f flv "$OUT" > /tmp/push.log 2>&1
+                -c copy -t "$WANT" -flush_packets 1 -f flv "$OUT" > /tmp/push.log 2>&1
             fi
             RC=$?
             RAN=$(( $(date +%s) - START ))
