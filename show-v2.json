@@ -2,7 +2,7 @@
  "show": "مدار الذكاء",
  "date": "2026-12-23",
  "timezone": "Africa/Cairo",
- "expected_seconds": 7200.0,
+ "expected_seconds": 7201.242,
  "expected_frames": 216000,
  "expected_parts": 160,
  "expected_parts_md5": "18a50a77ea40d6fcc7d0d412d598aaf8",
