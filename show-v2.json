@@ -60,9 +60,9 @@
   {
    "kind": "master",
    "name": "part-008.mp4",
-   "url": "https://drive.google.com/file/d/1-R79FkFxdBPL7olNHhT9ItaD3mjDJ2hj/view",
-   "md5": "c78b713e9a1f79317cb1a1b244563a64",
-   "bytes": 17410513
+   "url": "https://drive.google.com/file/d/1KC09qIQS21KVTQWm7gbS-jNlBIJdb9yS/view",
+   "md5": "699ddaf01a9b1f3eba700f57f560e36b",
+   "bytes": 17226512
   },
   {
    "kind": "master",
@@ -1151,7 +1151,7 @@
   }
  ],
  "expected_seconds": 7200.021,
- "expected_parts_md5": "7c2665fd27ca489b72d34900843f12ec",
+ "expected_parts_md5": "581af39ef605e06cee37ae2d70654710",
  "master_parts": 164,
  "note": "assembled 7200.021s, parts sum 7200.000s, 164 parts"
 }
