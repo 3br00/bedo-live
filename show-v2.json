@@ -1,1366 +1,1157 @@
 {
- "show": "مدار الذكاء",
- "date": "2026-12-23",
- "timezone": "Africa/Cairo",
- "expected_seconds": 7201.242,
- "expected_frames": 216000,
- "expected_parts": 160,
- "expected_parts_md5": "18a50a77ea40d6fcc7d0d412d598aaf8",
- "expected_parts_bytes": 1580427359,
- "clock_anchor": "2026-12-23T19:58:40+02:00",
- "video": {
-  "codec": "h264",
-  "width": 1920,
-  "height": 1080,
-  "fps": 30,
-  "keyframe_seconds": 2.0,
-  "gop": 60,
-  "pix_fmt": "yuv420p"
- },
- "audio": {
-  "codec": "aac",
-  "sample_rate": 48000,
-  "channels": 2,
-  "bitrate_kbps": 192,
-  "music_bed": "Singularity - The Grey Room / Density & Time, YouTube Audio Library, no attribution required"
- },
- "part_seconds_target": 45,
- "folder_url": "https://drive.google.com/drive/folders/1g3QTWQaQsLmLABT_SUGDjQFIgYYXARb4",
+ "date": "2026-12-24",
  "items": [
   {
-   "name": "p000.mp4",
-   "bytes": 10982394,
-   "md5": "ed3e4976583bfb993dff39707f5e8f0b",
-   "url": "https://drive.google.com/file/d/1SIC1yJjbBOWhcGhzwiIk62EMSMlp-3Z8/view",
-   "drive_id": "1SIC1yJjbBOWhcGhzwiIk62EMSMlp-3Z8",
-   "kind": "master"
-  },
-  {
-   "name": "p001.mp4",
-   "bytes": 11554394,
-   "md5": "50e83f51765493614cd6d8350ca46868",
-   "url": "https://drive.google.com/file/d/1NjK8a8OSLEdqu669ZLiefiSYNMZfD7pN/view",
-   "drive_id": "1NjK8a8OSLEdqu669ZLiefiSYNMZfD7pN",
-   "kind": "master"
-  },
-  {
-   "name": "p002.mp4",
-   "bytes": 11068724,
-   "md5": "206e1be931c0cb920b57c327f81e4bf2",
-   "url": "https://drive.google.com/file/d/1J5FX2V8X76iZddt8x6uwzycxVtrlpjlu/view",
-   "drive_id": "1J5FX2V8X76iZddt8x6uwzycxVtrlpjlu",
-   "kind": "master"
-  },
-  {
-   "name": "p003.mp4",
-   "bytes": 8734786,
-   "md5": "fbe0c243baddb7c3afddc3b606e98c50",
-   "url": "https://drive.google.com/file/d/14-f34GF1LdJqMD6NGwH0kZ0anQiE3pkO/view",
-   "drive_id": "14-f34GF1LdJqMD6NGwH0kZ0anQiE3pkO",
-   "kind": "master"
-  },
-  {
-   "name": "p004.mp4",
-   "bytes": 10590869,
-   "md5": "f59704039b8f094285604f187f7a92a7",
-   "url": "https://drive.google.com/file/d/1y9phPfJ8iPqKWkceez-EmFTfSgX2EUHj/view",
-   "drive_id": "1y9phPfJ8iPqKWkceez-EmFTfSgX2EUHj",
-   "kind": "master"
-  },
-  {
-   "name": "p005.mp4",
-   "bytes": 10560148,
-   "md5": "a1b358213a0f865feeac2bd2e9390805",
-   "url": "https://drive.google.com/file/d/1xxDtKOCqLZsF_WHd_NOsWaBWgkfDy2W7/view",
-   "drive_id": "1xxDtKOCqLZsF_WHd_NOsWaBWgkfDy2W7",
-   "kind": "master"
-  },
-  {
-   "name": "p006.mp4",
-   "bytes": 9904174,
-   "md5": "5ce945d41d603e92ddc769455a1eb935",
-   "url": "https://drive.google.com/file/d/1h8hsuclFb1XtP-MNTwVEmaodwfqPY-mf/view",
-   "drive_id": "1h8hsuclFb1XtP-MNTwVEmaodwfqPY-mf",
-   "kind": "master"
-  },
-  {
-   "name": "p007.mp4",
-   "bytes": 11192852,
-   "md5": "06af6730baf455945c36defd26b14994",
-   "url": "https://drive.google.com/file/d/1K6Aq8z0KwiOIeDrCjDPb6g4YJyR69Jdm/view",
-   "drive_id": "1K6Aq8z0KwiOIeDrCjDPb6g4YJyR69Jdm",
-   "kind": "master"
-  },
-  {
-   "name": "p008.mp4",
-   "bytes": 9216952,
-   "md5": "598c2678668b4b9d0ce4bcecd53988cc",
-   "url": "https://drive.google.com/file/d/1STQ1RNsjs-9-oF7_xeh65gvd9p-iMuo-/view",
-   "drive_id": "1STQ1RNsjs-9-oF7_xeh65gvd9p-iMuo-",
-   "kind": "master"
-  },
-  {
-   "name": "p009.mp4",
-   "bytes": 11014829,
-   "md5": "bbb74f28777540aca8b12e9af4955f31",
-   "url": "https://drive.google.com/file/d/1deOxGjOC8ZHtkQOllZ2vCGfg_IKsZDBv/view",
-   "drive_id": "1deOxGjOC8ZHtkQOllZ2vCGfg_IKsZDBv",
-   "kind": "master"
-  },
-  {
-   "name": "p010.mp4",
-   "bytes": 10522949,
-   "md5": "8ade424deee932875453ee845dce0a6b",
-   "url": "https://drive.google.com/file/d/1cFW2VwY3oZgnEpzDAHac_cN6rEBylv_y/view",
-   "drive_id": "1cFW2VwY3oZgnEpzDAHac_cN6rEBylv_y",
-   "kind": "master"
-  },
-  {
-   "name": "p011.mp4",
-   "bytes": 10931333,
-   "md5": "958cacf2ec2fcea78878d2d2e7cba3cf",
-   "url": "https://drive.google.com/file/d/1hOtVnRlwMX4p-RAPj8rFbN78fQUTFUhZ/view",
-   "drive_id": "1hOtVnRlwMX4p-RAPj8rFbN78fQUTFUhZ",
-   "kind": "master"
-  },
-  {
-   "name": "p012.mp4",
-   "bytes": 9175320,
-   "md5": "c8f3ee659882815b8ff8f9d083bf125a",
-   "url": "https://drive.google.com/file/d/135WD9V9xRsaymkyDNRNDnl2_lcXy2-7b/view",
-   "drive_id": "135WD9V9xRsaymkyDNRNDnl2_lcXy2-7b",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-000.mp4",
+   "url": "https://drive.google.com/file/d/1fLYTW6sm1plFSSjMcSnQtKtHa_F9F_kp/view",
+   "md5": "8a3dddf1b5c6d01ca1065d5cf06ee276",
+   "bytes": 15402651
   },
   {
-   "name": "p013.mp4",
-   "bytes": 10246885,
-   "md5": "0b41f31f6fb8c36a8aa08235761d4a88",
-   "url": "https://drive.google.com/file/d/1U61_2CcJbFfzjTyXXFOrXSw6p7rDVHsZ/view",
-   "drive_id": "1U61_2CcJbFfzjTyXXFOrXSw6p7rDVHsZ",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-001.mp4",
+   "url": "https://drive.google.com/file/d/1S1GXwYuvrnHFOa7i4mowrtgMvSE8LV1h/view",
+   "md5": "d12233dc69144e36d5fcbcf551d247d2",
+   "bytes": 18190491
   },
   {
-   "name": "p014.mp4",
-   "bytes": 8679763,
-   "md5": "6f801ac6615db2b543f40233bc37aca9",
-   "url": "https://drive.google.com/file/d/1NRiDLUg-5ePk994OeFoYoZCEq59OPXoq/view",
-   "drive_id": "1NRiDLUg-5ePk994OeFoYoZCEq59OPXoq",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-002.mp4",
+   "url": "https://drive.google.com/file/d/19vxtXgD0opNIX8KJkhcDQBZ3tVgbx7pp/view",
+   "md5": "9b5f058353eb393d22653fba737ac74f",
+   "bytes": 17849067
   },
   {
-   "name": "p015.mp4",
-   "bytes": 12699631,
-   "md5": "fb8ac1a27ac0011ffc2afe9cd3378b18",
-   "url": "https://drive.google.com/file/d/11SPzfoHkktF-l_YutjXGDBIGhJoZVcGD/view",
-   "drive_id": "11SPzfoHkktF-l_YutjXGDBIGhJoZVcGD",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-003.mp4",
+   "url": "https://drive.google.com/file/d/1GkDvj8d4xYBGwHPHWL6dWGn2H40EMkJJ/view",
+   "md5": "0479c2ab26d5b2dffc05087d5f40397a",
+   "bytes": 17721239
   },
   {
-   "name": "p016.mp4",
-   "bytes": 11253742,
-   "md5": "0b044f0022186a5db0134413a7e69e32",
-   "url": "https://drive.google.com/file/d/1Gvyvei8Ik5nmnpKPtWAHDwLEL24eOGbM/view",
-   "drive_id": "1Gvyvei8Ik5nmnpKPtWAHDwLEL24eOGbM",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-004.mp4",
+   "url": "https://drive.google.com/file/d/1bGhJM53IvjDTTjRVv45BnpoAMJHc9DBq/view",
+   "md5": "c8c2eca70003f3f2cfef8bfbc0d3c9f9",
+   "bytes": 17315262
   },
   {
-   "name": "p017.mp4",
-   "bytes": 9911490,
-   "md5": "820b2a3a05effbdbd20aa28a3c563f9a",
-   "url": "https://drive.google.com/file/d/1ezjfWteSMxWvQBUJFB2TTun8sUZJjoKY/view",
-   "drive_id": "1ezjfWteSMxWvQBUJFB2TTun8sUZJjoKY",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-005.mp4",
+   "url": "https://drive.google.com/file/d/1PXEiQWONTIJ4IoePi-ROD09IY4UEwX5X/view",
+   "md5": "abe15e5a8c76b83f8ac5eea1c1821ca5",
+   "bytes": 17983333
   },
   {
-   "name": "p018.mp4",
-   "bytes": 11478655,
-   "md5": "8ae4ca79ba6342507f2308933cc0cd05",
-   "url": "https://drive.google.com/file/d/1dWwCF4iBADSc50JPj6vsj7i2uf7OkTfV/view",
-   "drive_id": "1dWwCF4iBADSc50JPj6vsj7i2uf7OkTfV",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-006.mp4",
+   "url": "https://drive.google.com/file/d/1hsbs1ROpgzptVicPZEYoTKD_aV61D_X-/view",
+   "md5": "7986f6a612036c9566a4105dce522a7d",
+   "bytes": 17294961
   },
   {
-   "name": "p019.mp4",
-   "bytes": 9375628,
-   "md5": "d99e60b8cb4be01600f1e729c03a9156",
-   "url": "https://drive.google.com/file/d/19j9H7D_Ph8EGml5JLdtPgGLXCbLkiZkv/view",
-   "drive_id": "19j9H7D_Ph8EGml5JLdtPgGLXCbLkiZkv",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-007.mp4",
+   "url": "https://drive.google.com/file/d/1E5JJMyjABiRYwNWBckbqFj0Ps7mIWac9/view",
+   "md5": "2f78867de883fdf9a4705bfd830aba3f",
+   "bytes": 17927202
   },
   {
-   "name": "p020.mp4",
-   "bytes": 9967606,
-   "md5": "31ed695ddbafac7fd23736a5fcc23933",
-   "url": "https://drive.google.com/file/d/1_ggmlcT6PUVsfXeeG8P70PHiE2b3Hfvt/view",
-   "drive_id": "1_ggmlcT6PUVsfXeeG8P70PHiE2b3Hfvt",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-008.mp4",
+   "url": "https://drive.google.com/file/d/1MU50xNsqCcZOA_uSzgSJ3Rk1sV0LsXv8/view",
+   "md5": "55d355e4b06d8fcdeb946973fb7698dd",
+   "bytes": 17409347
   },
   {
-   "name": "p021.mp4",
-   "bytes": 10650258,
-   "md5": "75199040938378a3df1d3e206d43f723",
-   "url": "https://drive.google.com/file/d/1znRm18cJeqrKrnsXVv1JLSImCPxI0g5-/view",
-   "drive_id": "1znRm18cJeqrKrnsXVv1JLSImCPxI0g5-",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-009.mp4",
+   "url": "https://drive.google.com/file/d/1gxwvMAE0QYqZoXCMmJiI7R71yNpEHJ8L/view",
+   "md5": "afefb04758eb2b381003910f06e620e8",
+   "bytes": 18086475
   },
   {
-   "name": "p022.mp4",
-   "bytes": 10802143,
-   "md5": "14172ebab4cf222ea232085bbc4d4da7",
-   "url": "https://drive.google.com/file/d/1jVtD-Oxc3usZM0WX0Ib8tE7hgmAQwsQN/view",
-   "drive_id": "1jVtD-Oxc3usZM0WX0Ib8tE7hgmAQwsQN",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-010.mp4",
+   "url": "https://drive.google.com/file/d/1Hrfsk3kWsJ2Ylp4EgJk9smmAgBW1tVam/view",
+   "md5": "074de50554fec9e5b4f8a4450f3323de",
+   "bytes": 17177527
   },
   {
-   "name": "p023.mp4",
-   "bytes": 11672154,
-   "md5": "cfeb2b9baab7965f1f1228cf3f2c5c0a",
-   "url": "https://drive.google.com/file/d/1-dTNv-mgHUUeLnK8XrHHcZQ-kjI16cHI/view",
-   "drive_id": "1-dTNv-mgHUUeLnK8XrHHcZQ-kjI16cHI",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-011.mp4",
+   "url": "https://drive.google.com/file/d/1KIht5meVu2u1ItYCLSXUrpTmG-o_Yw9a/view",
+   "md5": "3276ec522960e8969797d0ae6144db68",
+   "bytes": 17978319
   },
   {
-   "name": "p024.mp4",
-   "bytes": 13008992,
-   "md5": "12b12957ed1e7e35fc7bbfd303210704",
-   "url": "https://drive.google.com/file/d/1FJprfNq9H6TNtKs5k5ROgMxp-iJvZgcK/view",
-   "drive_id": "1FJprfNq9H6TNtKs5k5ROgMxp-iJvZgcK",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-012.mp4",
+   "url": "https://drive.google.com/file/d/1Uy-CTTbMHuAZA1ZRJA3ENdODQmsPgv5Z/view",
+   "md5": "a8ebed95f1902de7bfad8038397da189",
+   "bytes": 17274454
   },
   {
-   "name": "p025.mp4",
-   "bytes": 10992577,
-   "md5": "bb0d966100e7c0dd12ac176e9a4ccc43",
-   "url": "https://drive.google.com/file/d/1-zxNyWxYFtkmyJUcWQOWnVbKj0SVd145/view",
-   "drive_id": "1-zxNyWxYFtkmyJUcWQOWnVbKj0SVd145",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-013.mp4",
+   "url": "https://drive.google.com/file/d/144MbBrbAz9RYxKnF2rfmibryblVjGrac/view",
+   "md5": "ef9909c709a60a779c0ff5f3edd332d8",
+   "bytes": 17415652
   },
   {
-   "name": "p026.mp4",
-   "bytes": 10704641,
-   "md5": "abedb63ae6916553bc0420de6398a134",
-   "url": "https://drive.google.com/file/d/1zf2hF_TdSrFuMEDSzVgcuvEwP4nl7BYr/view",
-   "drive_id": "1zf2hF_TdSrFuMEDSzVgcuvEwP4nl7BYr",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-014.mp4",
+   "url": "https://drive.google.com/file/d/1gYZwVOpKXcjG0yt3yqklbtJ-a0A4AKFy/view",
+   "md5": "ef274a3a133837a76a267a7959fe507e",
+   "bytes": 17140348
   },
   {
-   "name": "p027.mp4",
-   "bytes": 10489686,
-   "md5": "db084c1af10bcef2a8c78706c45f4a48",
-   "url": "https://drive.google.com/file/d/179nDyyEa81vpi4ORni8q3epWMXYU9bop/view",
-   "drive_id": "179nDyyEa81vpi4ORni8q3epWMXYU9bop",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-015.mp4",
+   "url": "https://drive.google.com/file/d/1QKk8mYdMjosD55iDSBw0ZGW56xCBXcql/view",
+   "md5": "6a1179a0a64d3ec875e450a827d5d3cf",
+   "bytes": 17743678
   },
   {
-   "name": "p028.mp4",
-   "bytes": 10989828,
-   "md5": "b25bef2eee69daad4a91c5848a17c3a8",
-   "url": "https://drive.google.com/file/d/1gBle3h-FeeCstnP-RR-JGHjh0zKEwr9F/view",
-   "drive_id": "1gBle3h-FeeCstnP-RR-JGHjh0zKEwr9F",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-016.mp4",
+   "url": "https://drive.google.com/file/d/1VVoJjBx7Ggv65qErYAXm7-jEK6M87_EI/view",
+   "md5": "9797e37ac2a103e750be80a7979ee053",
+   "bytes": 17399193
   },
   {
-   "name": "p029.mp4",
-   "bytes": 10967077,
-   "md5": "e1c4f1c515a39a5850655774adb2d259",
-   "url": "https://drive.google.com/file/d/1bgF8v7vIU00y6VBooawGNlUEuS37aH_R/view",
-   "drive_id": "1bgF8v7vIU00y6VBooawGNlUEuS37aH_R",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-017.mp4",
+   "url": "https://drive.google.com/file/d/1uEnj5EPuXo8PZA6tnC49mkpIZ6IXYJEo/view",
+   "md5": "03375e1a470318cc0c42d5f1ede037be",
+   "bytes": 17495458
   },
   {
-   "name": "p030.mp4",
-   "bytes": 8560020,
-   "md5": "988793cb5951e2b49e9f096f8e6eba08",
-   "url": "https://drive.google.com/file/d/1ZFgnnp-wvhnOAWAkAUBTS6yLHcSC_CuH/view",
-   "drive_id": "1ZFgnnp-wvhnOAWAkAUBTS6yLHcSC_CuH",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-018.mp4",
+   "url": "https://drive.google.com/file/d/1nssEh3Dh4WA8FVr0IO5nApj_YTXb2ZeP/view",
+   "md5": "fdf45970c3483b4a10d47942aa0574f5",
+   "bytes": 17655975
   },
   {
-   "name": "p031.mp4",
-   "bytes": 11056652,
-   "md5": "d4ec3bebc184724f4e035679923e2246",
-   "url": "https://drive.google.com/file/d/1hKLFNEgsolbbJJ71QoHgLiWKSGswn53B/view",
-   "drive_id": "1hKLFNEgsolbbJJ71QoHgLiWKSGswn53B",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-019.mp4",
+   "url": "https://drive.google.com/file/d/1rHkq9Ow_mNirIA4lEakFpB-7DlhwPfmZ/view",
+   "md5": "2e7d1ba2750fd1a8d15fa64c5ae528b6",
+   "bytes": 17913291
   },
   {
-   "name": "p032.mp4",
-   "bytes": 10476475,
-   "md5": "5c304a3ddd2ad2a54682e08db368f3a0",
-   "url": "https://drive.google.com/file/d/1cyjgmfInp7O_fQylO7Ue5qHQ_1AUw0aR/view",
-   "drive_id": "1cyjgmfInp7O_fQylO7Ue5qHQ_1AUw0aR",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-020.mp4",
+   "url": "https://drive.google.com/file/d/1AqkqyQb1I3BRnkew66NarYioSdTD5fpq/view",
+   "md5": "74368eafeeec4cf96d52c666ca7e698c",
+   "bytes": 17462188
   },
   {
-   "name": "p033.mp4",
-   "bytes": 11298543,
-   "md5": "f5c924160e32902db4d706fe5705b9f4",
-   "url": "https://drive.google.com/file/d/110WR-rXgnIYV27p3_J7dI9_T3YS5vPPr/view",
-   "drive_id": "110WR-rXgnIYV27p3_J7dI9_T3YS5vPPr",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-021.mp4",
+   "url": "https://drive.google.com/file/d/19ephgbRAYcIeu2rHZHRFQUOxpWAKNojm/view",
+   "md5": "0177b616c5119a9ace7baba17cba05fa",
+   "bytes": 17568510
   },
   {
-   "name": "p034.mp4",
-   "bytes": 10191063,
-   "md5": "a50a059291ac626119d4cf75a1f0b0c9",
-   "url": "https://drive.google.com/file/d/17CIuk3Di5fS-qKiHVz9SVKFmEMCF54Xt/view",
-   "drive_id": "17CIuk3Di5fS-qKiHVz9SVKFmEMCF54Xt",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-022.mp4",
+   "url": "https://drive.google.com/file/d/1x6SloY2_JpSJ8c3_R3SW_lQSmpWFBui9/view",
+   "md5": "5840c8d5de071438bbba46ad08206b40",
+   "bytes": 17945697
   },
   {
-   "name": "p035.mp4",
-   "bytes": 11505076,
-   "md5": "bd86b3df4b948778e5eb8570a7050359",
-   "url": "https://drive.google.com/file/d/1TQEvHSN5ql9Z_R5GssulBeP_jtBFoxUS/view",
-   "drive_id": "1TQEvHSN5ql9Z_R5GssulBeP_jtBFoxUS",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-023.mp4",
+   "url": "https://drive.google.com/file/d/1Vm-0emxV2PIN9HDalsIK0AYBgzAYBYhv/view",
+   "md5": "685cfd9baf33c1175d5384043b98a2c9",
+   "bytes": 17720326
   },
   {
-   "name": "p036.mp4",
-   "bytes": 10280560,
-   "md5": "2ff9fb6157ec0a651cd248e23287150e",
-   "url": "https://drive.google.com/file/d/1NeVJ_KsSGi7WkwngfZzSd0MICPUPQBlN/view",
-   "drive_id": "1NeVJ_KsSGi7WkwngfZzSd0MICPUPQBlN",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-024.mp4",
+   "url": "https://drive.google.com/file/d/1mM7xhcXqK5rxTu0naDabxO6Cv_TrKG78/view",
+   "md5": "1a724a53e08315675a769dc6227c921f",
+   "bytes": 17523003
   },
   {
-   "name": "p037.mp4",
-   "bytes": 10636355,
-   "md5": "5b859251b1cba545f7deee9c5f404de4",
-   "url": "https://drive.google.com/file/d/17WrlfcoLFaDiy2pSytBhCjrQXTYZ4Cfk/view",
-   "drive_id": "17WrlfcoLFaDiy2pSytBhCjrQXTYZ4Cfk",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-025.mp4",
+   "url": "https://drive.google.com/file/d/1Zz6OIiAuI5kYxlHjLBNBwOfNZ9AL6Htz/view",
+   "md5": "2875a6edd6723ab90844eeda79a40ae1",
+   "bytes": 17852932
   },
   {
-   "name": "p038.mp4",
-   "bytes": 11020751,
-   "md5": "ef1e3303b8c36ff0cad97f1be9679dae",
-   "url": "https://drive.google.com/file/d/1ens_ENdV7L9gosgRK3IUw-PlIMJTVVag/view",
-   "drive_id": "1ens_ENdV7L9gosgRK3IUw-PlIMJTVVag",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-026.mp4",
+   "url": "https://drive.google.com/file/d/1csMDf6p_l0cCwBRxFZlphC3lemNxAIns/view",
+   "md5": "bbc380496e1e59a3a16059fcf2b705a5",
+   "bytes": 17679940
   },
   {
-   "name": "p039.mp4",
-   "bytes": 11663494,
-   "md5": "e58b7068fc3476c73fe782a945e8ab2c",
-   "url": "https://drive.google.com/file/d/1rGgoZ1TXy2DQ5dU3S1gPttyJlduHwlGa/view",
-   "drive_id": "1rGgoZ1TXy2DQ5dU3S1gPttyJlduHwlGa",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-027.mp4",
+   "url": "https://drive.google.com/file/d/10AVUhI4Y958qGWR3HBVP6q_IPzTvN6lf/view",
+   "md5": "f6942ef9d921c6bea780927bfde88919",
+   "bytes": 17355308
   },
   {
-   "name": "p040.mp4",
-   "bytes": 10521461,
-   "md5": "645a0113565805386a27cde5d595a958",
-   "url": "https://drive.google.com/file/d/1u4OTPR9WeCUqOAdgXq-VbNHwa4KtMR4o/view",
-   "drive_id": "1u4OTPR9WeCUqOAdgXq-VbNHwa4KtMR4o",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-028.mp4",
+   "url": "https://drive.google.com/file/d/1yTrE196F9FQPJBVxd0coA-irdFHozfBg/view",
+   "md5": "d9c41017a5c589bc9b4429ffe2dbb749",
+   "bytes": 17981889
   },
   {
-   "name": "p041.mp4",
-   "bytes": 7739952,
-   "md5": "eb2edd9d19a4c3d5edcb40daaca9342e",
-   "url": "https://drive.google.com/file/d/1B-ELLFQRU-FYdMmeGFKQFR88foMvjnw6/view",
-   "drive_id": "1B-ELLFQRU-FYdMmeGFKQFR88foMvjnw6",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-029.mp4",
+   "url": "https://drive.google.com/file/d/1KawFC1kZXN4r5qfYPi7BMdnkorMcMJ9a/view",
+   "md5": "b9a1d711662ce222db7aabadfa82c539",
+   "bytes": 17545726
   },
   {
-   "name": "p042.mp4",
-   "bytes": 8151407,
-   "md5": "fdb7756a61357538a6e0257beb18fe5e",
-   "url": "https://drive.google.com/file/d/1Km5dyed_mFvyz4deuWJqegIabR7E_O4l/view",
-   "drive_id": "1Km5dyed_mFvyz4deuWJqegIabR7E_O4l",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-030.mp4",
+   "url": "https://drive.google.com/file/d/1hfJLPJ2Nt3ZirKCgiIVhsXKBKRb1oT8J/view",
+   "md5": "15fb4c8e0d54df2b7efb39120b21942c",
+   "bytes": 17848630
   },
   {
-   "name": "p043.mp4",
-   "bytes": 7704731,
-   "md5": "3a7188cee11fa1e9555230451c4caa45",
-   "url": "https://drive.google.com/file/d/1bAl-PbpjhthFUO4fSZQCFCX2IVXwtmUG/view",
-   "drive_id": "1bAl-PbpjhthFUO4fSZQCFCX2IVXwtmUG",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-031.mp4",
+   "url": "https://drive.google.com/file/d/1wgkKURdXfrDnmbeCcei9o3RVG1gWv2yN/view",
+   "md5": "3a8b21e09d82dd4ef6d34da7545ed2a9",
+   "bytes": 17478696
   },
   {
-   "name": "p044.mp4",
-   "bytes": 8434526,
-   "md5": "c7a384e2acf9c5f2c62619afa7f7909d",
-   "url": "https://drive.google.com/file/d/1rAmHorSdrNo5AiW5FH8-9HqyxhH4ug-D/view",
-   "drive_id": "1rAmHorSdrNo5AiW5FH8-9HqyxhH4ug-D",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-032.mp4",
+   "url": "https://drive.google.com/file/d/1hh2F5L_AAms_oinmxuqya8fWaP1eMhzl/view",
+   "md5": "f601fe6892a666e928ad024a4fb46ad5",
+   "bytes": 18002890
   },
   {
-   "name": "p045.mp4",
-   "bytes": 7812531,
-   "md5": "6012bd0087300865b901fcc0a1b3d156",
-   "url": "https://drive.google.com/file/d/1K4urQ9x7S83uqveZUClx-w6bLpsCDBCs/view",
-   "drive_id": "1K4urQ9x7S83uqveZUClx-w6bLpsCDBCs",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-033.mp4",
+   "url": "https://drive.google.com/file/d/1roRjV68Sxzig_xXvE9frpeNrlocbygzT/view",
+   "md5": "45a60ea14bf208bfca24767611b61348",
+   "bytes": 17583371
   },
   {
-   "name": "p046.mp4",
-   "bytes": 8414608,
-   "md5": "08e47bd9673fe755edf7445a6ce31e14",
-   "url": "https://drive.google.com/file/d/1InlN3q0_Gn2wMOk-gXQJqc8KFebooPeU/view",
-   "drive_id": "1InlN3q0_Gn2wMOk-gXQJqc8KFebooPeU",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-034.mp4",
+   "url": "https://drive.google.com/file/d/1uqU3Dwmc4GT7ZYryjGbIl_D6GafIjwoP/view",
+   "md5": "2405bcd2e8c4941598f94b704f605725",
+   "bytes": 17622570
   },
   {
-   "name": "p047.mp4",
-   "bytes": 8670536,
-   "md5": "d21e76412d69a926839c0bd0ffd1f1b9",
-   "url": "https://drive.google.com/file/d/1I9W-4CbJwA4NC9vw8emgIakLGYqCx90I/view",
-   "drive_id": "1I9W-4CbJwA4NC9vw8emgIakLGYqCx90I",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-035.mp4",
+   "url": "https://drive.google.com/file/d/1mEiNOZKIY_yUV9vI0SiBHnhW21vypeep/view",
+   "md5": "6ccd82beb83b61df543ad7e04c78dee2",
+   "bytes": 17565045
   },
   {
-   "name": "p048.mp4",
-   "bytes": 8269483,
-   "md5": "db3611d674a302ff22c17549cdaa8c13",
-   "url": "https://drive.google.com/file/d/1sUZXphEDhaQA2roi-8WM_FyVG39tiV6w/view",
-   "drive_id": "1sUZXphEDhaQA2roi-8WM_FyVG39tiV6w",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-036.mp4",
+   "url": "https://drive.google.com/file/d/1w_GQO8FSiUMKjZ1f61o9S2MJrxhhT01J/view",
+   "md5": "202eb17b1936d03600c691f52b5de525",
+   "bytes": 17887967
   },
   {
-   "name": "p049.mp4",
-   "bytes": 8371824,
-   "md5": "1905130d5f2c666fe6f74bfae77dcb91",
-   "url": "https://drive.google.com/file/d/1vVbQ7e1lMkPLwsMh9Otm6-7OcUd1CoaD/view",
-   "drive_id": "1vVbQ7e1lMkPLwsMh9Otm6-7OcUd1CoaD",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-037.mp4",
+   "url": "https://drive.google.com/file/d/1vusAYDFfnqdWjLQPxW-oCEyR2C0-VFb7/view",
+   "md5": "a3633199e2dfa86a84398fb39ce714be",
+   "bytes": 17008496
   },
   {
-   "name": "p050.mp4",
-   "bytes": 11895344,
-   "md5": "a4d4214535e98ddc91c57c227f11cd76",
-   "url": "https://drive.google.com/file/d/1ncIlPz8X3txurW3vnUOrF_Ux2olUPgZe/view",
-   "drive_id": "1ncIlPz8X3txurW3vnUOrF_Ux2olUPgZe",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-038.mp4",
+   "url": "https://drive.google.com/file/d/1PAPwFYfh_HB51Eiaqe8A90Xmp9STvimj/view",
+   "md5": "f75bd35ef28dcf09efd9fa62839e5c30",
+   "bytes": 17823740
   },
   {
-   "name": "p051.mp4",
-   "bytes": 12647831,
-   "md5": "a783d13a47c8175fc197d5dbbcb07948",
-   "url": "https://drive.google.com/file/d/1vkDCStV7zs8DL-uWWpEN4FViqv6ftRJ-/view",
-   "drive_id": "1vkDCStV7zs8DL-uWWpEN4FViqv6ftRJ-",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-039.mp4",
+   "url": "https://drive.google.com/file/d/10Rt0-AnZQNzr8cgCW1L5GZKF0xs9nsZT/view",
+   "md5": "06c1ead8e8e4af9b59bf9fa401a827c7",
+   "bytes": 17528191
   },
   {
-   "name": "p052.mp4",
-   "bytes": 10734729,
-   "md5": "0fc12e79384c555d8221e59205c3d84f",
-   "url": "https://drive.google.com/file/d/1ve_QcC3D_GQgCl8pS3PjNGSYBFA_1ZXB/view",
-   "drive_id": "1ve_QcC3D_GQgCl8pS3PjNGSYBFA_1ZXB",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-040.mp4",
+   "url": "https://drive.google.com/file/d/1fEEvvP0x7TnL7qYdLxAdrPvWT3p5U0t5/view",
+   "md5": "f6543004549c74dfaec44c1b5a7c9b42",
+   "bytes": 17238433
   },
   {
-   "name": "p053.mp4",
-   "bytes": 9394936,
-   "md5": "1b96bca75445a52d146d33d18330f156",
-   "url": "https://drive.google.com/file/d/1Bph2AMbJ6I-488_iIXjHhXVpkLeWLk3V/view",
-   "drive_id": "1Bph2AMbJ6I-488_iIXjHhXVpkLeWLk3V",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-041.mp4",
+   "url": "https://drive.google.com/file/d/1mMl5i4S-5QZGM_S6JQ3t_O_tirea3CnJ/view",
+   "md5": "576dffe2cfe4c68aa64918bca89ed5b7",
+   "bytes": 15979113
   },
   {
-   "name": "p054.mp4",
-   "bytes": 11178503,
-   "md5": "e1acdd5ad6afe3c957b6e3ab43e71774",
-   "url": "https://drive.google.com/file/d/1KXzhCeogthOuiWmCaZvL7Da_J5MotKpC/view",
-   "drive_id": "1KXzhCeogthOuiWmCaZvL7Da_J5MotKpC",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-042.mp4",
+   "url": "https://drive.google.com/file/d/1EPFwA6NOocGVW0oHjI8uU43AuRGe5Vf3/view",
+   "md5": "cd7d9fde16e212f0a5889a6fb56776cb",
+   "bytes": 15936295
   },
   {
-   "name": "p055.mp4",
-   "bytes": 9352797,
-   "md5": "b7b7cbe2c930c4ec0931d7e2c21bc9b7",
-   "url": "https://drive.google.com/file/d/1mCzO6LRiFrE4X68eNKRGjDcHu69GzE2W/view",
-   "drive_id": "1mCzO6LRiFrE4X68eNKRGjDcHu69GzE2W",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-043.mp4",
+   "url": "https://drive.google.com/file/d/1P_wiLAZJlMaENjTHTXz9sTbKebT5yViV/view",
+   "md5": "6e57016edf973d27dbed79575bc544cd",
+   "bytes": 15534821
   },
   {
-   "name": "p056.mp4",
-   "bytes": 9119464,
-   "md5": "e80fd037e4e7d6947952ad6554341926",
-   "url": "https://drive.google.com/file/d/18iQtIsoUMnYqzEBM4F1tLLN-8kJ-I-wM/view",
-   "drive_id": "18iQtIsoUMnYqzEBM4F1tLLN-8kJ-I-wM",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-044.mp4",
+   "url": "https://drive.google.com/file/d/1tlUu4DqAyuV57sxv-YC_2eG4tU4p_BIA/view",
+   "md5": "ef02861fdc6e1814c690dd9a79162dee",
+   "bytes": 15968724
   },
   {
-   "name": "p057.mp4",
-   "bytes": 11228306,
-   "md5": "c10dc18fc6164b8db0146112866c95fc",
-   "url": "https://drive.google.com/file/d/1XzYjSe0yiv6g7kVTo8U1k8lqqvcaC0vf/view",
-   "drive_id": "1XzYjSe0yiv6g7kVTo8U1k8lqqvcaC0vf",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-045.mp4",
+   "url": "https://drive.google.com/file/d/1aNUKMmep_DAzP8fHD0pfAR-93WA0iRnI/view",
+   "md5": "7d8ede50af9fceb5eee94edc5a7e15b8",
+   "bytes": 15970259
   },
   {
-   "name": "p058.mp4",
-   "bytes": 8444552,
-   "md5": "74dc4d65c671358dfe0fa12fc773fa68",
-   "url": "https://drive.google.com/file/d/1mypJtDMQO7UvAcDhXiZdpC1gbhRGbhsP/view",
-   "drive_id": "1mypJtDMQO7UvAcDhXiZdpC1gbhRGbhsP",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-046.mp4",
+   "url": "https://drive.google.com/file/d/1PqoVnMVstG9RcS_1M_ZTkC0asUlC4Cv5/view",
+   "md5": "8204fc78697f4a402af25efbc954715f",
+   "bytes": 16468484
   },
   {
-   "name": "p059.mp4",
-   "bytes": 8757253,
-   "md5": "4e6ad1d75449c619892c2372c3d15988",
-   "url": "https://drive.google.com/file/d/1rHzRlwN1VgPJz8-Hi0eAhfu9aIsODJAI/view",
-   "drive_id": "1rHzRlwN1VgPJz8-Hi0eAhfu9aIsODJAI",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-047.mp4",
+   "url": "https://drive.google.com/file/d/1HeLtdTt4_YzDJeYUrzaQyLO7giciaVR1/view",
+   "md5": "2edd2425a6788cb7f5977bea425e08c3",
+   "bytes": 15659883
   },
   {
-   "name": "p060.mp4",
-   "bytes": 8830580,
-   "md5": "b1bbd9ee965e1c9141f458623fd8946e",
-   "url": "https://drive.google.com/file/d/1TmoJ7zDJEWb9-NJOR9_n9LGgbKj2h-v6/view",
-   "drive_id": "1TmoJ7zDJEWb9-NJOR9_n9LGgbKj2h-v6",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-048.mp4",
+   "url": "https://drive.google.com/file/d/1BLRCz-HVzeFh9_cKo89IExZLQxk-jeIm/view",
+   "md5": "ccdfb36d1971ef0599711b89de4a057d",
+   "bytes": 17450489
   },
   {
-   "name": "p061.mp4",
-   "bytes": 11872289,
-   "md5": "d3c3c3dc6b9681a0e96a157c3e701840",
-   "url": "https://drive.google.com/file/d/1Mnc01c6iHQuBZR2htaANi3Oc01kL03wf/view",
-   "drive_id": "1Mnc01c6iHQuBZR2htaANi3Oc01kL03wf",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-049.mp4",
+   "url": "https://drive.google.com/file/d/1gmhFGnAl9zY_DWpkoWViKVw7OPBIWzdW/view",
+   "md5": "4ea630e3810014b50b147ec6680b828b",
+   "bytes": 16179658
   },
   {
-   "name": "p062.mp4",
-   "bytes": 9375177,
-   "md5": "32557aafd7baf0fd871ec25752c16536",
-   "url": "https://drive.google.com/file/d/1BDdd64N4FWvy3N0qCZ4HieauqvP9xIl1/view",
-   "drive_id": "1BDdd64N4FWvy3N0qCZ4HieauqvP9xIl1",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-050.mp4",
+   "url": "https://drive.google.com/file/d/1E5kjgRwMgmenOo9pkB9OZjgCWw1OuWso/view",
+   "md5": "fef543d6692449758c1e90762f6381fe",
+   "bytes": 15908871
   },
   {
-   "name": "p063.mp4",
-   "bytes": 9017905,
-   "md5": "e20e6501553cd45d5d6804b01ea33fa7",
-   "url": "https://drive.google.com/file/d/1EHds3hldXZ4uEG3zOsG526G7al8mv-OO/view",
-   "drive_id": "1EHds3hldXZ4uEG3zOsG526G7al8mv-OO",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-051.mp4",
+   "url": "https://drive.google.com/file/d/1oUfyLnA_GQcv9wQMXQNkYAWsmmriqA-C/view",
+   "md5": "8c7a39a252db2699eb3695f41782d6e9",
+   "bytes": 16415813
   },
   {
-   "name": "p064.mp4",
-   "bytes": 9250490,
-   "md5": "89f01ae65a80cdf88327863bdb052b96",
-   "url": "https://drive.google.com/file/d/17vOeZITRaw4EmrXMIwdm4epzwWrx828u/view",
-   "drive_id": "17vOeZITRaw4EmrXMIwdm4epzwWrx828u",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-052.mp4",
+   "url": "https://drive.google.com/file/d/1sxMb8UKvLS0R1YhTZtFD2WpGQ0_sKlqw/view",
+   "md5": "ef8b76b552a7bb85443844b27377c1a1",
+   "bytes": 17657644
   },
   {
-   "name": "p065.mp4",
-   "bytes": 10407183,
-   "md5": "1c956706611ce1be5e761e1e2ba4661b",
-   "url": "https://drive.google.com/file/d/1SSI13bYzos7-662H_uvkEA-I4BDQMWEa/view",
-   "drive_id": "1SSI13bYzos7-662H_uvkEA-I4BDQMWEa",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-053.mp4",
+   "url": "https://drive.google.com/file/d/1UaCtwDot8kk6nBncX9gE182RhZ50V3gk/view",
+   "md5": "77cee9b82adec5f5758153da246bba35",
+   "bytes": 17400046
   },
   {
-   "name": "p066.mp4",
-   "bytes": 9261462,
-   "md5": "686147fe3f0c9cabaa9f1d95b118ecb2",
-   "url": "https://drive.google.com/file/d/1XNCGTk1XR9N9BCNUpvBoOoS81DqNv_JK/view",
-   "drive_id": "1XNCGTk1XR9N9BCNUpvBoOoS81DqNv_JK",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-054.mp4",
+   "url": "https://drive.google.com/file/d/1Yd_pYLRpb0KOrNlHqQwYjDfzOVgEv7Xv/view",
+   "md5": "377ae0b8b59ab6e62f7a74f524450689",
+   "bytes": 18150370
   },
   {
-   "name": "p067.mp4",
-   "bytes": 8770419,
-   "md5": "5bd7cc0d6720f243b7bd9806bf3984dc",
-   "url": "https://drive.google.com/file/d/1AZx4lL4_6zBqhWelMPcw9cJQL1VtMmm_/view",
-   "drive_id": "1AZx4lL4_6zBqhWelMPcw9cJQL1VtMmm_",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-055.mp4",
+   "url": "https://drive.google.com/file/d/1QS-k3iSaWal3fJyHvZFZ6EbkHTqVQ168/view",
+   "md5": "03ad17125c5ca49ae709972fca7e984d",
+   "bytes": 17810332
   },
   {
-   "name": "p068.mp4",
-   "bytes": 8915341,
-   "md5": "67e85d10fd16c344999a49d05e36c262",
-   "url": "https://drive.google.com/file/d/1KWbnuKbtcewfU7c6s3Uf90Cod76FT3Ze/view",
-   "drive_id": "1KWbnuKbtcewfU7c6s3Uf90Cod76FT3Ze",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-056.mp4",
+   "url": "https://drive.google.com/file/d/1PUDUeN_0jeyYGiTpgeuLWk50gsWmuCU_/view",
+   "md5": "a846fe7fee14bc1eb38e5e8cdb9d61ab",
+   "bytes": 18595305
   },
   {
-   "name": "p069.mp4",
-   "bytes": 10354036,
-   "md5": "975a653e522178fffdc093325687ddf0",
-   "url": "https://drive.google.com/file/d/110cNuq5dspqFzJJm0Ra-G1-htOQECJrc/view",
-   "drive_id": "110cNuq5dspqFzJJm0Ra-G1-htOQECJrc",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-057.mp4",
+   "url": "https://drive.google.com/file/d/1m0rRACBTDC6G_h205KuvwfpCGeUN_tqP/view",
+   "md5": "f275e133247fbccf3ed95f9b1b5e641b",
+   "bytes": 18348321
   },
   {
-   "name": "p070.mp4",
-   "bytes": 10746948,
-   "md5": "7827abacfffe7cbd7ea593c90f51844c",
-   "url": "https://drive.google.com/file/d/1n8PonhgptpKqWG5hxYcFUsw3whxWiee_/view",
-   "drive_id": "1n8PonhgptpKqWG5hxYcFUsw3whxWiee_",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-058.mp4",
+   "url": "https://drive.google.com/file/d/1KDFnZZBXwnDID-BrBQPbMWcNmeBpw8Di/view",
+   "md5": "41752f3b651ca171cc88709064a7fa37",
+   "bytes": 18065373
   },
   {
-   "name": "p071.mp4",
-   "bytes": 9104570,
-   "md5": "aef94685748f4b333d22f4ddc5e0fbbb",
-   "url": "https://drive.google.com/file/d/1Qj1SkWR9KiwkulSgigLFLXZGR3kpgJ5B/view",
-   "drive_id": "1Qj1SkWR9KiwkulSgigLFLXZGR3kpgJ5B",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-059.mp4",
+   "url": "https://drive.google.com/file/d/1t5vBp7uJTKQOA-foR12sLP9b1gAnNdgQ/view",
+   "md5": "7b708ff46794987c0708238433032abb",
+   "bytes": 17487057
   },
   {
-   "name": "p072.mp4",
-   "bytes": 9430680,
-   "md5": "38d38b892906e02e7a57989a159d9c05",
-   "url": "https://drive.google.com/file/d/1lguXJmH0K_WVJuX0cagsM_Iwp6uKvGqr/view",
-   "drive_id": "1lguXJmH0K_WVJuX0cagsM_Iwp6uKvGqr",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-060.mp4",
+   "url": "https://drive.google.com/file/d/1aX9OZa4tGB0ZlBw7MyOC_f5AU_XKEKEN/view",
+   "md5": "bad2b8a6daf7ff36431433658ba97b35",
+   "bytes": 17916986
   },
   {
-   "name": "p073.mp4",
-   "bytes": 8911105,
-   "md5": "b069eb98b1021bc4c83e9aa165d0966b",
-   "url": "https://drive.google.com/file/d/1gztaMV2ZKXS2Z1oxuWdHpe-7TA-VwCHu/view",
-   "drive_id": "1gztaMV2ZKXS2Z1oxuWdHpe-7TA-VwCHu",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-061.mp4",
+   "url": "https://drive.google.com/file/d/1A4c7cCcIyc_ziEMuUUdR1kOv-LEKmCH7/view",
+   "md5": "8e5dc325f34eaa1fa7546092e703d32a",
+   "bytes": 17661468
   },
   {
-   "name": "p074.mp4",
-   "bytes": 9164141,
-   "md5": "24c26274650d5cfcda7371dc27a0b5bc",
-   "url": "https://drive.google.com/file/d/1jbkgqvYjZKGVmAuQUbuB0BULxWmO-ygn/view",
-   "drive_id": "1jbkgqvYjZKGVmAuQUbuB0BULxWmO-ygn",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-062.mp4",
+   "url": "https://drive.google.com/file/d/12rogD1FBp96-BKQVTF6cQ1ttIci8icTL/view",
+   "md5": "7d83a85c9e67d57b77df5ea40e4747ab",
+   "bytes": 18320684
   },
   {
-   "name": "p075.mp4",
-   "bytes": 11532959,
-   "md5": "25e9ed80dac76bdab991c94bbdcea2ce",
-   "url": "https://drive.google.com/file/d/1mu8VbAuCj-0jUFL0giYbWiaNbAZzWv6P/view",
-   "drive_id": "1mu8VbAuCj-0jUFL0giYbWiaNbAZzWv6P",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-063.mp4",
+   "url": "https://drive.google.com/file/d/1gtY78TuDh50XBVl7BxAIUewUy0D0YWVY/view",
+   "md5": "32e6d51887a12638d984063e48c1882f",
+   "bytes": 18689136
   },
   {
-   "name": "p076.mp4",
-   "bytes": 10782935,
-   "md5": "45d36eec309dad7c81c2e080021f6489",
-   "url": "https://drive.google.com/file/d/1k2-efgU_lSWAPgYAFV25d7G_D6w24nzl/view",
-   "drive_id": "1k2-efgU_lSWAPgYAFV25d7G_D6w24nzl",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-064.mp4",
+   "url": "https://drive.google.com/file/d/1V-BS1N3cng-3f8nIXC4peOrk3KmjkP8V/view",
+   "md5": "d578f7f78f4093720593a34f8b7c891c",
+   "bytes": 18176227
   },
   {
-   "name": "p077.mp4",
-   "bytes": 10497583,
-   "md5": "fbe1e5ec5e0ed4310933660fa7dfe906",
-   "url": "https://drive.google.com/file/d/1LVntrHxOGZGHhUpRY5JJOywnKZKLuZek/view",
-   "drive_id": "1LVntrHxOGZGHhUpRY5JJOywnKZKLuZek",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-065.mp4",
+   "url": "https://drive.google.com/file/d/1p00V8jgyn1VafwTMb9isUY-YB7OOYddf/view",
+   "md5": "eb1ee66e512ffe62a088d0379f4eaf91",
+   "bytes": 18344883
   },
   {
-   "name": "p078.mp4",
-   "bytes": 8452638,
-   "md5": "28bd5a75cb48c07178cde0f92755349f",
-   "url": "https://drive.google.com/file/d/1cKYPnHybR6OCNKtAzCaTegHKXTo5RXON/view",
-   "drive_id": "1cKYPnHybR6OCNKtAzCaTegHKXTo5RXON",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-066.mp4",
+   "url": "https://drive.google.com/file/d/1fuTgfogTJSiC_yJF2blov3RKKfvrqO-n/view",
+   "md5": "668816d6d59b8d4a75c49fd23f5ab5f7",
+   "bytes": 18129314
   },
   {
-   "name": "p079.mp4",
-   "bytes": 10398384,
-   "md5": "ffb90a2a2a4884a9e15d9ffc1e5f27ad",
-   "url": "https://drive.google.com/file/d/1kRR8N4W6H19Xppje5-tkGqylIgtGuB6I/view",
-   "drive_id": "1kRR8N4W6H19Xppje5-tkGqylIgtGuB6I",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-067.mp4",
+   "url": "https://drive.google.com/file/d/1wotV2G1yHKoXDp5kdWovFRsuXkT0V7Hm/view",
+   "md5": "35a85479b39c4f2a83a5d7714eadf8bc",
+   "bytes": 17776326
   },
   {
-   "name": "p080.mp4",
-   "bytes": 10044831,
-   "md5": "e9b2e35c46b6fc883594c82ea567826d",
-   "url": "https://drive.google.com/file/d/1g3c68XP6TH_ZXnUOHN2Fm0hSm6m_6hkx/view",
-   "drive_id": "1g3c68XP6TH_ZXnUOHN2Fm0hSm6m_6hkx",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-068.mp4",
+   "url": "https://drive.google.com/file/d/18MlkS85k3CtZQjAokcIQtuO8tlqBuhf-/view",
+   "md5": "cb5f49a7dcbd10bf8d5f701b0da544f4",
+   "bytes": 17564144
   },
   {
-   "name": "p081.mp4",
-   "bytes": 8036565,
-   "md5": "2d00ffc29da18b5b0ff2e45197956a1a",
-   "url": "https://drive.google.com/file/d/1x-m2LCW1wT3XHcmlCro-DAj8_sAzh0CP/view",
-   "drive_id": "1x-m2LCW1wT3XHcmlCro-DAj8_sAzh0CP",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-069.mp4",
+   "url": "https://drive.google.com/file/d/1a_Ym9ionIb95m6hnFSW-tYRMM6-nLOz1/view",
+   "md5": "73ab9d49e939ddebb9ade52f30e6c66a",
+   "bytes": 17742915
   },
   {
-   "name": "p082.mp4",
-   "bytes": 8152750,
-   "md5": "93d70e93ad39844471426bd4ffda71f8",
-   "url": "https://drive.google.com/file/d/1X1_USFnTk8ZwMaIfuO4R-ItpbOPLQohI/view",
-   "drive_id": "1X1_USFnTk8ZwMaIfuO4R-ItpbOPLQohI",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-070.mp4",
+   "url": "https://drive.google.com/file/d/1JuKMkphdoxdxPXG2jrV2R22-i588to9p/view",
+   "md5": "1112fa9bd37ae920d3485f52972692ad",
+   "bytes": 18296608
   },
   {
-   "name": "p083.mp4",
-   "bytes": 7792280,
-   "md5": "7ac623334ee3d291707f6966c1ccd6a6",
-   "url": "https://drive.google.com/file/d/1Hvox4abKp1Qb-49Xi1PyWiR3zCE1ScMn/view",
-   "drive_id": "1Hvox4abKp1Qb-49Xi1PyWiR3zCE1ScMn",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-071.mp4",
+   "url": "https://drive.google.com/file/d/1yQPI1_ynfU7Zk-_Tt98IxYC0tSuIqcGa/view",
+   "md5": "0a223e2f803865f11abdc390611beb03",
+   "bytes": 18167729
   },
   {
-   "name": "p084.mp4",
-   "bytes": 8406361,
-   "md5": "5f7f8e9aaeb83cb7d7e28085bd9e6b6d",
-   "url": "https://drive.google.com/file/d/1aUHB1URGRMzf_WJOs34BTsml8zmqnhwd/view",
-   "drive_id": "1aUHB1URGRMzf_WJOs34BTsml8zmqnhwd",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-072.mp4",
+   "url": "https://drive.google.com/file/d/1pbwssKmMo10rqShTp6DrdUeAto9JioUN/view",
+   "md5": "d4ddf41213af49d1ffba3e70e66b208e",
+   "bytes": 18284718
   },
   {
-   "name": "p085.mp4",
-   "bytes": 7919232,
-   "md5": "991c0078be958e60a7a470d380f61da4",
-   "url": "https://drive.google.com/file/d/1H4Hz0ConOfJ2TaVQCJbt1MBEFYHrSxi4/view",
-   "drive_id": "1H4Hz0ConOfJ2TaVQCJbt1MBEFYHrSxi4",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-073.mp4",
+   "url": "https://drive.google.com/file/d/1VYwWshezIMXgvtU3zEdRk1Ig0LRnszz3/view",
+   "md5": "c464451b460ddbc021087e85c607aa7e",
+   "bytes": 18916694
   },
   {
-   "name": "p086.mp4",
-   "bytes": 8854415,
-   "md5": "5e45b41d718e86d2ffb147d1b0c4157a",
-   "url": "https://drive.google.com/file/d/1aqNQU48L9mrFBfazmzK7uVyMxZpRLX6Y/view",
-   "drive_id": "1aqNQU48L9mrFBfazmzK7uVyMxZpRLX6Y",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-074.mp4",
+   "url": "https://drive.google.com/file/d/1Y7b5vzpn2lHkEbOqzmaTOC-yWudQ5kc0/view",
+   "md5": "aae74d3470da7a4bc5ddc4bc3069eadd",
+   "bytes": 18409209
   },
   {
-   "name": "p087.mp4",
-   "bytes": 8154157,
-   "md5": "a0f083f25e3e1a1c70c66118b47f0251",
-   "url": "https://drive.google.com/file/d/1_HQWkWpv0sDTW8G7y-uVOENHv4DigFIT/view",
-   "drive_id": "1_HQWkWpv0sDTW8G7y-uVOENHv4DigFIT",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-075.mp4",
+   "url": "https://drive.google.com/file/d/12IYRaxbW3Ti0t8A-q89iebuBJQDxEk9q/view",
+   "md5": "458363e1d53af1b6133adee59f685a2c",
+   "bytes": 18434425
   },
   {
-   "name": "p088.mp4",
-   "bytes": 8026640,
-   "md5": "c78e42e436725781288909349bce04fd",
-   "url": "https://drive.google.com/file/d/1Nc9bnoJ4W0UkCcKnp6RLckBj8-1feBWi/view",
-   "drive_id": "1Nc9bnoJ4W0UkCcKnp6RLckBj8-1feBWi",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-076.mp4",
+   "url": "https://drive.google.com/file/d/1HuIUFKBqMt9rE3h-L47W3roPms7ESoQy/view",
+   "md5": "bfc333c70ce9240f286dc388ed5fcd27",
+   "bytes": 18462693
   },
   {
-   "name": "p089.mp4",
-   "bytes": 9460365,
-   "md5": "6615c42866065273dc864a88eda00dc6",
-   "url": "https://drive.google.com/file/d/1Cy9N6m0567FIg53zcIE0E-Z3X2KMJ51H/view",
-   "drive_id": "1Cy9N6m0567FIg53zcIE0E-Z3X2KMJ51H",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-077.mp4",
+   "url": "https://drive.google.com/file/d/1X-IE6LiaL_WmJTFdpk0Q26f1W6OlNAS_/view",
+   "md5": "f951dfc3febfa2398471c878563246af",
+   "bytes": 18513991
   },
   {
-   "name": "p090.mp4",
-   "bytes": 12707464,
-   "md5": "0ca9572389507b272c8043a6c755bcb8",
-   "url": "https://drive.google.com/file/d/10Z4dACkf0xioR5xcbnJcBiqBMjBzRgPA/view",
-   "drive_id": "10Z4dACkf0xioR5xcbnJcBiqBMjBzRgPA",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-078.mp4",
+   "url": "https://drive.google.com/file/d/1OCYH__Z5kcoFhDpgCXO3nVaWS_VaHthN/view",
+   "md5": "d53474d75047b08f6c0da75153ccacb0",
+   "bytes": 17256818
   },
   {
-   "name": "p091.mp4",
-   "bytes": 12337819,
-   "md5": "b4eeeb90ff5e4b4c337f802afb908d20",
-   "url": "https://drive.google.com/file/d/1eB3SKgmA44BzOf85Jj0L_yaQ6YcTBCly/view",
-   "drive_id": "1eB3SKgmA44BzOf85Jj0L_yaQ6YcTBCly",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-079.mp4",
+   "url": "https://drive.google.com/file/d/1Kat-vaD_-2lGeWrfua6AljnQYUkHdBas/view",
+   "md5": "579fa5375527ab0e9f3191fdac2d058b",
+   "bytes": 16568256
   },
   {
-   "name": "p092.mp4",
-   "bytes": 12773003,
-   "md5": "f2f012690b1d6827ceb89c7a9559e365",
-   "url": "https://drive.google.com/file/d/1H72pZ6qZo5_t0Of17ALKf2kPiN8b8lK6/view",
-   "drive_id": "1H72pZ6qZo5_t0Of17ALKf2kPiN8b8lK6",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-080.mp4",
+   "url": "https://drive.google.com/file/d/11a4k5FsCTept6qcl2_cgdZZqArP0zVoD/view",
+   "md5": "d3efba2427f7348a9bee99fe5eb82ef3",
+   "bytes": 17157868
   },
   {
-   "name": "p093.mp4",
-   "bytes": 9434819,
-   "md5": "1610a32eae23cf5dd7c25945b4e45c6d",
-   "url": "https://drive.google.com/file/d/1a4bPVCdbSWyWIzgpsvjkN6lCsJlYXqAW/view",
-   "drive_id": "1a4bPVCdbSWyWIzgpsvjkN6lCsJlYXqAW",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-081.mp4",
+   "url": "https://drive.google.com/file/d/1ZLfFYHgxCN3Rbr9Swy7f-O8nsSX_K7Vm/view",
+   "md5": "646c7a336a8d83709a9b69db1c8fb712",
+   "bytes": 16224475
   },
   {
-   "name": "p094.mp4",
-   "bytes": 9717764,
-   "md5": "7adfb204102dd6a0bcd962a3d9a3ce43",
-   "url": "https://drive.google.com/file/d/1jNdx3ymIkjoemLf1rq1Ye_U2nG-HzkYM/view",
-   "drive_id": "1jNdx3ymIkjoemLf1rq1Ye_U2nG-HzkYM",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-082.mp4",
+   "url": "https://drive.google.com/file/d/1qUCBtb-lU6bHmGoXEBQLkVYDxBG_A2AC/view",
+   "md5": "24b43232d23617a740ea3f28649a86f2",
+   "bytes": 15781515
   },
   {
-   "name": "p095.mp4",
-   "bytes": 12152391,
-   "md5": "a529efa8c11cb3df58ba4faa2ac7f39f",
-   "url": "https://drive.google.com/file/d/1yGNMNNttXJaWndQ74qaTuiQcagOowFVL/view",
-   "drive_id": "1yGNMNNttXJaWndQ74qaTuiQcagOowFVL",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-083.mp4",
+   "url": "https://drive.google.com/file/d/1Lj4UYvb4IrmPCoRLm1G7mqPHI473gEp7/view",
+   "md5": "a94395d9e5241b03d43011bc3fc9547c",
+   "bytes": 16103795
   },
   {
-   "name": "p096.mp4",
-   "bytes": 9336820,
-   "md5": "6fc0d77cf0e139453ef690c11587000a",
-   "url": "https://drive.google.com/file/d/1zNj7kpZis1vaE0Ei0Y6HrML7cSgsC5BG/view",
-   "drive_id": "1zNj7kpZis1vaE0Ei0Y6HrML7cSgsC5BG",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-084.mp4",
+   "url": "https://drive.google.com/file/d/1hJjr-wqAgI0KDei3cYZuAqnVsrwM4C6R/view",
+   "md5": "e91b3a6f3abbe552a35eb7747176f9db",
+   "bytes": 15576777
   },
   {
-   "name": "p097.mp4",
-   "bytes": 12651492,
-   "md5": "2a96dfd05bc211a0230a1efde51814d7",
-   "url": "https://drive.google.com/file/d/1-KFfrfTfkasx3FVyFm2Ev7dQ2UIDsUGu/view",
-   "drive_id": "1-KFfrfTfkasx3FVyFm2Ev7dQ2UIDsUGu",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-085.mp4",
+   "url": "https://drive.google.com/file/d/1UuwMSkOHRzvafcJbLL8gFvyKr9BDU5zW/view",
+   "md5": "e836cc260ec95c41f869fa1d4137c0c2",
+   "bytes": 15952273
   },
   {
-   "name": "p098.mp4",
-   "bytes": 9183834,
-   "md5": "1bdedaf5e03419a684abb46bb45e12f1",
-   "url": "https://drive.google.com/file/d/1Ea7Sc3Nk6C-yVRUiiZs2kFKYBAXNM2jr/view",
-   "drive_id": "1Ea7Sc3Nk6C-yVRUiiZs2kFKYBAXNM2jr",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-086.mp4",
+   "url": "https://drive.google.com/file/d/1TQRkkhOwrLOkdNyXP8dXuuQ5B8Kz3bfN/view",
+   "md5": "47a9ee849188c5e245cb2fb2e431da49",
+   "bytes": 16033906
   },
   {
-   "name": "p099.mp4",
-   "bytes": 10861231,
-   "md5": "cd8c871cdcc59c185f18b13160dd010f",
-   "url": "https://drive.google.com/file/d/1wUow_9LCRpMoQGbsFlS5WtkaGcKij0vH/view",
-   "drive_id": "1wUow_9LCRpMoQGbsFlS5WtkaGcKij0vH",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-087.mp4",
+   "url": "https://drive.google.com/file/d/1REVfFt2lPQoS0dYTgiU-xOVU_0_r6fsD/view",
+   "md5": "6f5275b8527ee44fe7143839383fdb66",
+   "bytes": 16125090
   },
   {
-   "name": "p100.mp4",
-   "bytes": 11337384,
-   "md5": "1750ebb1d7b3b256732689896311deaa",
-   "url": "https://drive.google.com/file/d/1Y-v8-6ajG315NGVxPugOiEfpYygP2XQN/view",
-   "drive_id": "1Y-v8-6ajG315NGVxPugOiEfpYygP2XQN",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-088.mp4",
+   "url": "https://drive.google.com/file/d/18QPRgS45wkotBh5LbqnQxIRZG84NrQxY/view",
+   "md5": "142e6c380ce8a7d92e3ad354f9f2c477",
+   "bytes": 16538407
   },
   {
-   "name": "p101.mp4",
-   "bytes": 9741019,
-   "md5": "fdc3e7024530838a1275c9d40211ca8b",
-   "url": "https://drive.google.com/file/d/1c-rGcDrMD_gp_-uWMQXLljRmBy881DOW/view",
-   "drive_id": "1c-rGcDrMD_gp_-uWMQXLljRmBy881DOW",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-089.mp4",
+   "url": "https://drive.google.com/file/d/1EV265SR7bpuHIzYpeDFFiO9DZK-ADatl/view",
+   "md5": "cce0a063b4c33190ab03e148496a5efb",
+   "bytes": 16281693
   },
   {
-   "name": "p102.mp4",
-   "bytes": 12306436,
-   "md5": "5ef62522fed6fa6a8600763624e874d7",
-   "url": "https://drive.google.com/file/d/1EpiuRgr3L5shoGMMjL10viSkVYxyy-Or/view",
-   "drive_id": "1EpiuRgr3L5shoGMMjL10viSkVYxyy-Or",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-090.mp4",
+   "url": "https://drive.google.com/file/d/1Lh4PuVZ1Mey7TgykGVfNL9tTQ-rtCZ-a/view",
+   "md5": "37f77da37aeefad3cebbfc41e5746672",
+   "bytes": 15703002
   },
   {
-   "name": "p103.mp4",
-   "bytes": 9864133,
-   "md5": "538b9d02d1a4f67d833510cf72f47589",
-   "url": "https://drive.google.com/file/d/1YWax0KWHDhFYXx4ls3YNzZbM9eP3ggWJ/view",
-   "drive_id": "1YWax0KWHDhFYXx4ls3YNzZbM9eP3ggWJ",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-091.mp4",
+   "url": "https://drive.google.com/file/d/1jOvCVyiYYzIi2NXdkgo5cGBbcpSdsEvl/view",
+   "md5": "cdf1455652de29e0120a8ea8c9567ac1",
+   "bytes": 15932398
   },
   {
-   "name": "p104.mp4",
-   "bytes": 12863030,
-   "md5": "ff7dc12b23350dc4066b9d066ee06712",
-   "url": "https://drive.google.com/file/d/1rL2K2WpmBBixZvYGpuKmWPmNl0xNIYKi/view",
-   "drive_id": "1rL2K2WpmBBixZvYGpuKmWPmNl0xNIYKi",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-092.mp4",
+   "url": "https://drive.google.com/file/d/10OVzomIYBKVzMvugiCyISfPqyD8jRLY-/view",
+   "md5": "d64ce772e9c058d9841fecafa938d26f",
+   "bytes": 16246364
   },
   {
-   "name": "p105.mp4",
-   "bytes": 9424325,
-   "md5": "012fa8f068e3666b0bfa700a4ece12a0",
-   "url": "https://drive.google.com/file/d/1MnY2BAknBbZU-vBOwIEXgh-OUTkukLjx/view",
-   "drive_id": "1MnY2BAknBbZU-vBOwIEXgh-OUTkukLjx",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-093.mp4",
+   "url": "https://drive.google.com/file/d/1KXxkN9HNnw6cUarV9nWepyyP5Wq6oOvk/view",
+   "md5": "cdcdfc49acbba72464ef0766af37d64b",
+   "bytes": 17981831
   },
   {
-   "name": "p106.mp4",
-   "bytes": 12735917,
-   "md5": "66e09fe0549fb214825aacf27b6ea17d",
-   "url": "https://drive.google.com/file/d/11fethquTTDcqtfOyrVRjcVNmB4uQP9FI/view",
-   "drive_id": "11fethquTTDcqtfOyrVRjcVNmB4uQP9FI",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-094.mp4",
+   "url": "https://drive.google.com/file/d/10VgAdqe5nHrNRu1Q0A1yII8KeBXyF7Du/view",
+   "md5": "0c42d59aa947dc45f4b90e8db491cd55",
+   "bytes": 17786187
   },
   {
-   "name": "p107.mp4",
-   "bytes": 9743967,
-   "md5": "166e968ad13802f0c2d465b684bb7fab",
-   "url": "https://drive.google.com/file/d/1UyaRaZhvCckYlUIUn1javMrmuD-OV_Vv/view",
-   "drive_id": "1UyaRaZhvCckYlUIUn1javMrmuD-OV_Vv",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-095.mp4",
+   "url": "https://drive.google.com/file/d/1k7of3XtoyLHIBLeoiuJbjQCzs73hdUYq/view",
+   "md5": "b43e713e1b669384af66f1e7cb6cb7e1",
+   "bytes": 18734324
   },
   {
-   "name": "p108.mp4",
-   "bytes": 12263743,
-   "md5": "aec90238fd8421caa90d590cb479eb8b",
-   "url": "https://drive.google.com/file/d/11m54_tu6WX95qTwEPbs2t1jvF_RVLtXb/view",
-   "drive_id": "11m54_tu6WX95qTwEPbs2t1jvF_RVLtXb",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-096.mp4",
+   "url": "https://drive.google.com/file/d/19GT_-sXo-KYP3cXbmw7eokN1-m4YU_D6/view",
+   "md5": "f0fad2ae16a195b763af122a67782319",
+   "bytes": 18000540
   },
   {
-   "name": "p109.mp4",
-   "bytes": 9495823,
-   "md5": "62ca35f92001e487a4764ef0ca93d7a9",
-   "url": "https://drive.google.com/file/d/1ezuAzVy0jCKcMiC7dlwfeOR7JKmMee-2/view",
-   "drive_id": "1ezuAzVy0jCKcMiC7dlwfeOR7JKmMee-2",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-097.mp4",
+   "url": "https://drive.google.com/file/d/1251JNHZBB1EnFDr2mfMJkPMcIAV0LJuJ/view",
+   "md5": "e927de2ae18ab90d10c1e3a014041dbe",
+   "bytes": 19251313
   },
   {
-   "name": "p110.mp4",
-   "bytes": 10940214,
-   "md5": "579591527aa5b16f58f6aee31f8d5d05",
-   "url": "https://drive.google.com/file/d/16PVTbA2HCd4X-QylPNc2VPYLHxsc6XJF/view",
-   "drive_id": "16PVTbA2HCd4X-QylPNc2VPYLHxsc6XJF",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-098.mp4",
+   "url": "https://drive.google.com/file/d/1Pk4RaivJxH8mP2qt9C0C2Fpxv11kKiG-/view",
+   "md5": "45911a3bc5e16a7bdc3b3804a2dda879",
+   "bytes": 18311576
   },
   {
-   "name": "p111.mp4",
-   "bytes": 10596778,
-   "md5": "f0666c71f535435360002216fe6aa5b9",
-   "url": "https://drive.google.com/file/d/1kK4dvmzhHMaNt_mGb3BqaxAM9haBqSql/view",
-   "drive_id": "1kK4dvmzhHMaNt_mGb3BqaxAM9haBqSql",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-099.mp4",
+   "url": "https://drive.google.com/file/d/1Hi_6UGkDj5Tjam2SwhYLIINNwkU-HGgr/view",
+   "md5": "b0baa5853730c22c3920518e3a25872d",
+   "bytes": 18328079
   },
   {
-   "name": "p112.mp4",
-   "bytes": 10361915,
-   "md5": "4f69462f47fdd99810d708de9049b7b0",
-   "url": "https://drive.google.com/file/d/1uHeEBE0CXipBEuXUpAZZBDoqz5wzyvLH/view",
-   "drive_id": "1uHeEBE0CXipBEuXUpAZZBDoqz5wzyvLH",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-100.mp4",
+   "url": "https://drive.google.com/file/d/1n0EYbTOAmEjTznlbzO8q4v4_KxfHCW3I/view",
+   "md5": "b6a69826109f17d5d60218dbee7e4e6b",
+   "bytes": 18557062
   },
   {
-   "name": "p113.mp4",
-   "bytes": 8511747,
-   "md5": "7a94c1dd547f2163d5e711a3a34b96d9",
-   "url": "https://drive.google.com/file/d/1I2G0Tovd7vh7pUQaAtn_MXgYDn_miKUD/view",
-   "drive_id": "1I2G0Tovd7vh7pUQaAtn_MXgYDn_miKUD",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-101.mp4",
+   "url": "https://drive.google.com/file/d/1NzUCWzx9-WESlGfMvlIChDpTPRIAwg9J/view",
+   "md5": "9caf3d5f07847c54e1346e9601a282d0",
+   "bytes": 18894797
   },
   {
-   "name": "p114.mp4",
-   "bytes": 10211528,
-   "md5": "41d2307424dbdf253f2b294be1465559",
-   "url": "https://drive.google.com/file/d/1ToB_4LEItf9V3ILmtfIx-JQV2s2K1wli/view",
-   "drive_id": "1ToB_4LEItf9V3ILmtfIx-JQV2s2K1wli",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-102.mp4",
+   "url": "https://drive.google.com/file/d/1BzgM_ORYyIz2VX6fnslZjlo34b0XbtYR/view",
+   "md5": "d0b72f3924eeacdddebe420e883995fd",
+   "bytes": 18510250
   },
   {
-   "name": "p115.mp4",
-   "bytes": 8991380,
-   "md5": "c1e8abb9788b08cf5375f5a96858af1d",
-   "url": "https://drive.google.com/file/d/1F7MYBLkT4w0bJyffUlNfezXM_mH_Fi0_/view",
-   "drive_id": "1F7MYBLkT4w0bJyffUlNfezXM_mH_Fi0_",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-103.mp4",
+   "url": "https://drive.google.com/file/d/1OT2UYzfhPxew8PocE5_pDt_jvVX4CjUe/view",
+   "md5": "ac9d2f984668b8e15dd80b51bc019e29",
+   "bytes": 18539883
   },
   {
-   "name": "p116.mp4",
-   "bytes": 9505117,
-   "md5": "998d3b3c2c594207e1e27b44e86cd04e",
-   "url": "https://drive.google.com/file/d/1nSSuy-Bx-YFQk_YDxVFjeqz5RIARESjl/view",
-   "drive_id": "1nSSuy-Bx-YFQk_YDxVFjeqz5RIARESjl",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-104.mp4",
+   "url": "https://drive.google.com/file/d/1WytbNTBo24Ft5-OVVhKlk3aOkiErPECJ/view",
+   "md5": "a0be607d4f09a87dcd6009e0f9d8746a",
+   "bytes": 18841187
   },
   {
-   "name": "p117.mp4",
-   "bytes": 7800824,
-   "md5": "bdbf3706e994b72dab29e4077eabde50",
-   "url": "https://drive.google.com/file/d/188XU2FDrpQLGMJggzwXFJ8G3FD0eLzy8/view",
-   "drive_id": "188XU2FDrpQLGMJggzwXFJ8G3FD0eLzy8",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-105.mp4",
+   "url": "https://drive.google.com/file/d/1LILZorjIE-WXEOeSrdiZjvrjuAZTzJ9O/view",
+   "md5": "ca3ff112fba89b41533bb1aa9cbaa34d",
+   "bytes": 18854432
   },
   {
-   "name": "p118.mp4",
-   "bytes": 8216151,
-   "md5": "2a65594727a4377ccf0169d8f52c0ec6",
-   "url": "https://drive.google.com/file/d/1uSY_n44MHs24ylPgv6WVGg7g3Ym3n4yO/view",
-   "drive_id": "1uSY_n44MHs24ylPgv6WVGg7g3Ym3n4yO",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-106.mp4",
+   "url": "https://drive.google.com/file/d/10vm7sHsYZBs34mEaVHAt6LKThnGq76Cy/view",
+   "md5": "e28eda5922c84944ddcbac44754bc31e",
+   "bytes": 18711752
   },
   {
-   "name": "p119.mp4",
-   "bytes": 7988203,
-   "md5": "854f26ea9a5071dbafdd7cdbe7286233",
-   "url": "https://drive.google.com/file/d/1eiK8Eov0X-WmQbOaw_YnIKrDS1p_hy9U/view",
-   "drive_id": "1eiK8Eov0X-WmQbOaw_YnIKrDS1p_hy9U",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-107.mp4",
+   "url": "https://drive.google.com/file/d/1VkSjNtn1euq-21KLkgBx1iL4-jYABoYD/view",
+   "md5": "a56d804307bfe2f33c6e3b065ea67b48",
+   "bytes": 18944546
   },
   {
-   "name": "p120.mp4",
-   "bytes": 7899061,
-   "md5": "50c7724495d97365b5520e3cfb715df6",
-   "url": "https://drive.google.com/file/d/1IKG3vYceiBqF2tgLTe6vGkilhM4xUWC7/view",
-   "drive_id": "1IKG3vYceiBqF2tgLTe6vGkilhM4xUWC7",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-108.mp4",
+   "url": "https://drive.google.com/file/d/1_ebHt0TGooNXK73HF0w9V6737piXl6mA/view",
+   "md5": "ed42344c347d490e21c3c2fff4003622",
+   "bytes": 18711503
   },
   {
-   "name": "p121.mp4",
-   "bytes": 7961262,
-   "md5": "982a7e5e13fd4f104d7c5212f21cb7c1",
-   "url": "https://drive.google.com/file/d/1GQpIz7VB30ESBbFyVrUJZCGf8moDpVDH/view",
-   "drive_id": "1GQpIz7VB30ESBbFyVrUJZCGf8moDpVDH",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-109.mp4",
+   "url": "https://drive.google.com/file/d/1Uo3muE0y-7Jm79yd0T5eJKLoJvw7RX3g/view",
+   "md5": "30e90efc9a91a634da2bb527848ffa9b",
+   "bytes": 18371503
   },
   {
-   "name": "p122.mp4",
-   "bytes": 8618006,
-   "md5": "e3b56ad5a40a7b6f52acb1df29b6db9b",
-   "url": "https://drive.google.com/file/d/1VpqQm0A-5YLXs1vMAvYKVT6U1pm6_bRd/view",
-   "drive_id": "1VpqQm0A-5YLXs1vMAvYKVT6U1pm6_bRd",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-110.mp4",
+   "url": "https://drive.google.com/file/d/1pZcJZI5Bw9veMxm9jQc0mv6vQ2LYUp2M/view",
+   "md5": "181fec09283c4c5fa382bdeb11d48ab7",
+   "bytes": 18728088
   },
   {
-   "name": "p123.mp4",
-   "bytes": 7980456,
-   "md5": "6d0d3bd880196bf4b1de36d236e564d1",
-   "url": "https://drive.google.com/file/d/16GlLuNTaz5-5flNl5dT9FoRWAP4HF-6j/view",
-   "drive_id": "16GlLuNTaz5-5flNl5dT9FoRWAP4HF-6j",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-111.mp4",
+   "url": "https://drive.google.com/file/d/1L3elqOkicEc42NlvwzI7jD7Fou6Am3vf/view",
+   "md5": "45471b6db965aa29658b25de6563beea",
+   "bytes": 18676978
   },
   {
-   "name": "p124.mp4",
-   "bytes": 7542341,
-   "md5": "782f5e7896fbc77a22a416baa68d0831",
-   "url": "https://drive.google.com/file/d/1w6Rn8uNUMQhV7LYVSsEd6cT1fuHA2fRE/view",
-   "drive_id": "1w6Rn8uNUMQhV7LYVSsEd6cT1fuHA2fRE",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-112.mp4",
+   "url": "https://drive.google.com/file/d/1eapa-pUvXvdAUSWJqnRD9Au-3vgNzB7R/view",
+   "md5": "c79acb8021554087f75680174c044f38",
+   "bytes": 17921370
   },
   {
-   "name": "p125.mp4",
-   "bytes": 9614522,
-   "md5": "daf70be8248fbfcc65c401cc9bd1ddf6",
-   "url": "https://drive.google.com/file/d/1HM1xsMkBOFCQv2zaaXBl94dlvRVzz4bH/view",
-   "drive_id": "1HM1xsMkBOFCQv2zaaXBl94dlvRVzz4bH",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-113.mp4",
+   "url": "https://drive.google.com/file/d/1drKqjNnPx93sdmnuzFiMDCaIilT-jjpy/view",
+   "md5": "29dd673e399290c2728ea91a31784c5f",
+   "bytes": 17748195
   },
   {
-   "name": "p126.mp4",
-   "bytes": 14277093,
-   "md5": "ec891863cc15dd175e88e5eee2de80d2",
-   "url": "https://drive.google.com/file/d/1gkU_ksxPDEVzYTUmTqYgEjFVsClsPFho/view",
-   "drive_id": "1gkU_ksxPDEVzYTUmTqYgEjFVsClsPFho",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-114.mp4",
+   "url": "https://drive.google.com/file/d/1PXNMzRe5GGFeOSOHvNJOEHWaICA5aXrO/view",
+   "md5": "bee17e32bc317427fe49c56b4d9b03c7",
+   "bytes": 17919431
   },
   {
-   "name": "p127.mp4",
-   "bytes": 11058959,
-   "md5": "c57026e680adabd922ea6a6b70c6c67b",
-   "url": "https://drive.google.com/file/d/1SbhH3rOZE94ciUdXeBIJ16yiY7xDpsMn/view",
-   "drive_id": "1SbhH3rOZE94ciUdXeBIJ16yiY7xDpsMn",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-115.mp4",
+   "url": "https://drive.google.com/file/d/1yvxqQVqRRWUsqxE-0ZFR3GtZ88Z2EjuJ/view",
+   "md5": "b337ce9e7282a9def50737a5f3ee5f5a",
+   "bytes": 15837643
   },
   {
-   "name": "p128.mp4",
-   "bytes": 10915742,
-   "md5": "ade250500c9db87e68c062feadf33063",
-   "url": "https://drive.google.com/file/d/1u5XjGD2Tm8wxUcJIe5fGjTJJnR6BOj-4/view",
-   "drive_id": "1u5XjGD2Tm8wxUcJIe5fGjTJJnR6BOj-4",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-116.mp4",
+   "url": "https://drive.google.com/file/d/1zAIfm_QRu48FONBhCSlElP9SO3Gd5Iw7/view",
+   "md5": "e7da0a0de97ba5a5c80af6533a411a1a",
+   "bytes": 16521098
   },
   {
-   "name": "p129.mp4",
-   "bytes": 9767087,
-   "md5": "8dd6bd85c21335dd8bc9e6be3344511b",
-   "url": "https://drive.google.com/file/d/1AWxQIGU0b0hganOQbIXjBxzD6BB5s_WN/view",
-   "drive_id": "1AWxQIGU0b0hganOQbIXjBxzD6BB5s_WN",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-117.mp4",
+   "url": "https://drive.google.com/file/d/1ZXvVZTFDWFb2vWoKddFE42piDsVjAT7R/view",
+   "md5": "abed4ddceed9c0ce828ad9b3b522d904",
+   "bytes": 16103289
   },
   {
-   "name": "p130.mp4",
-   "bytes": 8974521,
-   "md5": "74231453cc67d45a97fe8fc40d338e99",
-   "url": "https://drive.google.com/file/d/1LOldSRVJ0AAd11HgLYyb41HcKjvPJxGO/view",
-   "drive_id": "1LOldSRVJ0AAd11HgLYyb41HcKjvPJxGO",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-118.mp4",
+   "url": "https://drive.google.com/file/d/190oAk-NZNTYElUXpNr7whE9Uod4ZoTwS/view",
+   "md5": "0011a8c8a24631f993f527d81fc5081a",
+   "bytes": 16381288
   },
   {
-   "name": "p131.mp4",
-   "bytes": 11066476,
-   "md5": "ae886c0613d83949f1875e7e85c87051",
-   "url": "https://drive.google.com/file/d/1BsGi_y1Hum8cPRO3caJCG83-a9fGYblJ/view",
-   "drive_id": "1BsGi_y1Hum8cPRO3caJCG83-a9fGYblJ",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-119.mp4",
+   "url": "https://drive.google.com/file/d/1oLw6W3tn8s9eMtzJyirC2HCUOBdkR57q/view",
+   "md5": "de3d3720a3b35c9f9e05233b51f0068d",
+   "bytes": 15637727
   },
   {
-   "name": "p132.mp4",
-   "bytes": 11143007,
-   "md5": "b4f017c16bad127610d6c8c8e46df308",
-   "url": "https://drive.google.com/file/d/1mkh38KY-1FnDhX4n1QhD2DbjwxubYc0P/view",
-   "drive_id": "1mkh38KY-1FnDhX4n1QhD2DbjwxubYc0P",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-120.mp4",
+   "url": "https://drive.google.com/file/d/1og6uCCqBuhIDFolrclha5ZrX-r720sgQ/view",
+   "md5": "d5cc1e2213c8856fa20a8e63cbc18b93",
+   "bytes": 15882997
   },
   {
-   "name": "p133.mp4",
-   "bytes": 10743945,
-   "md5": "6997270c0ce4213bf3ed2e857a515107",
-   "url": "https://drive.google.com/file/d/1hYhFmcvkwb-GPi0o8x8mgJQGGZd_y888/view",
-   "drive_id": "1hYhFmcvkwb-GPi0o8x8mgJQGGZd_y888",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-121.mp4",
+   "url": "https://drive.google.com/file/d/1ZBz03k4CpOty5ddpmLBprRFAULfuok2e/view",
+   "md5": "e9cf8d4f1de589b84b5917dcdf768085",
+   "bytes": 15701741
   },
   {
-   "name": "p134.mp4",
-   "bytes": 11459093,
-   "md5": "0e1dbdae6a0236221fd3ac79ea1813df",
-   "url": "https://drive.google.com/file/d/19SaBfxK0wkO7upGF4GxpJfOhhhDYyD6k/view",
-   "drive_id": "19SaBfxK0wkO7upGF4GxpJfOhhhDYyD6k",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-122.mp4",
+   "url": "https://drive.google.com/file/d/1hs-nUfhtKgXNMGZNw5YDY4cEDBVxyJP1/view",
+   "md5": "d43800079749061a38749910a42efe85",
+   "bytes": 15963159
   },
   {
-   "name": "p135.mp4",
-   "bytes": 9926134,
-   "md5": "b2fff07a541530ac186f2f340f6d0d6e",
-   "url": "https://drive.google.com/file/d/15XTJ05uFgteAHXBKiNKunqHuU8F243r1/view",
-   "drive_id": "15XTJ05uFgteAHXBKiNKunqHuU8F243r1",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-123.mp4",
+   "url": "https://drive.google.com/file/d/1NQElralxhJ_O1F4czz7s8v3YV-WTp5Zz/view",
+   "md5": "39cc642a9a569441c39c9065fb058ab5",
+   "bytes": 15778217
   },
   {
-   "name": "p136.mp4",
-   "bytes": 10603065,
-   "md5": "ac5b58dc4a32681169ce1753ab18c52c",
-   "url": "https://drive.google.com/file/d/1zm9P1PakFr-kA1A1F3FliKFSf5hxrT4R/view",
-   "drive_id": "1zm9P1PakFr-kA1A1F3FliKFSf5hxrT4R",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-124.mp4",
+   "url": "https://drive.google.com/file/d/1xycAFR2R8uZQO6sp2MlY5Uut4imhPTRN/view",
+   "md5": "01ff89bca889fee7f3066644ce284969",
+   "bytes": 16249013
   },
   {
-   "name": "p137.mp4",
-   "bytes": 7994900,
-   "md5": "7235a2628f864ad3cceebc345f15ec61",
-   "url": "https://drive.google.com/file/d/1OUA_CqGYKnsFUflg2h7CkUQI-4-Cw9ps/view",
-   "drive_id": "1OUA_CqGYKnsFUflg2h7CkUQI-4-Cw9ps",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-125.mp4",
+   "url": "https://drive.google.com/file/d/1twW6S_pFvlugebPDZqb9Jeq-3vWZfxqJ/view",
+   "md5": "8b5059ad9ac3917613442e6a70aaf175",
+   "bytes": 17310051
   },
   {
-   "name": "p138.mp4",
-   "bytes": 10418875,
-   "md5": "e6c57d6b062dccea3e9cfecaed443d73",
-   "url": "https://drive.google.com/file/d/1IEwc5s8z1xasU7H3HHOur6A10smCxIf7/view",
-   "drive_id": "1IEwc5s8z1xasU7H3HHOur6A10smCxIf7",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-126.mp4",
+   "url": "https://drive.google.com/file/d/1h422_7y9Jw9KpgIttuL1NCS--xnZ2knr/view",
+   "md5": "972241c9a54f71cc771cfe61bd46ded7",
+   "bytes": 15742246
   },
   {
-   "name": "p139.mp4",
-   "bytes": 11377527,
-   "md5": "3453484015d9c3ecec11f594b29155f1",
-   "url": "https://drive.google.com/file/d/1AhDKKC4wVhen3JVqAvS5fpzLPKsphoVi/view",
-   "drive_id": "1AhDKKC4wVhen3JVqAvS5fpzLPKsphoVi",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-127.mp4",
+   "url": "https://drive.google.com/file/d/1uyAJHwStQZ9-YXLREQ5f011jNjY9ppT4/view",
+   "md5": "f15b971cab92c0ca6f3bbd7d7c54251d",
+   "bytes": 15721325
   },
   {
-   "name": "p140.mp4",
-   "bytes": 11293819,
-   "md5": "022d9ea2fc8fd47392822a880e9e4689",
-   "url": "https://drive.google.com/file/d/1CLloN6Zj4_fvQXfrQyZYo58XjpiFxQKX/view",
-   "drive_id": "1CLloN6Zj4_fvQXfrQyZYo58XjpiFxQKX",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-128.mp4",
+   "url": "https://drive.google.com/file/d/1_KzBrSTmr0qi7cLUR2NDqRE4rGdEc0tB/view",
+   "md5": "88269a4ea242d5d989565e4efd58f8cd",
+   "bytes": 17000871
   },
   {
-   "name": "p141.mp4",
-   "bytes": 8855065,
-   "md5": "aec2737debeba05f644d33c4077d4b41",
-   "url": "https://drive.google.com/file/d/13UOMSXpfBeH6hFG9yIu9JyR2HISo2fe2/view",
-   "drive_id": "13UOMSXpfBeH6hFG9yIu9JyR2HISo2fe2",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-129.mp4",
+   "url": "https://drive.google.com/file/d/1NIZeo1fm3tVrJYi0XobA1LV8tDnH7GJP/view",
+   "md5": "9edc0bfc3f80cfc3efbc4d92fa283b0e",
+   "bytes": 16970974
   },
   {
-   "name": "p142.mp4",
-   "bytes": 7643571,
-   "md5": "2bbd1fdd91fc1e30cc31cb1865a36d69",
-   "url": "https://drive.google.com/file/d/1lwKSZKMeELOGSVkyjPS8GWHUr9D3Y2vO/view",
-   "drive_id": "1lwKSZKMeELOGSVkyjPS8GWHUr9D3Y2vO",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-130.mp4",
+   "url": "https://drive.google.com/file/d/1z9CXdVdg9va0-1k_ZBN1whLCmbZI2C_j/view",
+   "md5": "f083d5898c19612936b476772305154b",
+   "bytes": 17333015
   },
   {
-   "name": "p143.mp4",
-   "bytes": 8036385,
-   "md5": "08099641a6260c7778329d65f94054de",
-   "url": "https://drive.google.com/file/d/1_WQSuNe-UTKEu8Im0CTXzrB0lzgjbgtP/view",
-   "drive_id": "1_WQSuNe-UTKEu8Im0CTXzrB0lzgjbgtP",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-131.mp4",
+   "url": "https://drive.google.com/file/d/13yXfuSUWC5i_mgVtbYBSfcpStdBuXP1e/view",
+   "md5": "28577f802ab966133bd6ab8dfa1158e9",
+   "bytes": 17603561
   },
   {
-   "name": "p144.mp4",
-   "bytes": 7695624,
-   "md5": "0f7dddcb5e3ffc2f702b022103b04532",
-   "url": "https://drive.google.com/file/d/1XHO-yaXkrDEZK1fnxNKJrgDa4fGRfo42/view",
-   "drive_id": "1XHO-yaXkrDEZK1fnxNKJrgDa4fGRfo42",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-132.mp4",
+   "url": "https://drive.google.com/file/d/1hF1WnuOg1m1vMeEUSus5N-cpoIkUhlcS/view",
+   "md5": "36acd87f5ced12f2838379b2dcf6e5a7",
+   "bytes": 18248612
   },
   {
-   "name": "p145.mp4",
-   "bytes": 8367815,
-   "md5": "ef17caab6418b72417b14a25bde0ae3d",
-   "url": "https://drive.google.com/file/d/1eZf4YQgQwO3C0Kb58otxizSmBQWUM9dD/view",
-   "drive_id": "1eZf4YQgQwO3C0Kb58otxizSmBQWUM9dD",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-133.mp4",
+   "url": "https://drive.google.com/file/d/1GQ_nWJzBXlvFKtsTEuk6ivbUELAtutMW/view",
+   "md5": "3d219895b619329e241119632df7a66a",
+   "bytes": 17651200
   },
   {
-   "name": "p146.mp4",
-   "bytes": 7669728,
-   "md5": "46d09f7bb0d4863fa22e247303574959",
-   "url": "https://drive.google.com/file/d/1M526ELW2KcQ0iz1G5mhjUWtkBfAKjcCu/view",
-   "drive_id": "1M526ELW2KcQ0iz1G5mhjUWtkBfAKjcCu",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-134.mp4",
+   "url": "https://drive.google.com/file/d/1ACOEmh9LEpdw2vVOkTacXKIszDLto5TS/view",
+   "md5": "7ca9a3bd19d9369c21e01735b800075b",
+   "bytes": 18094274
   },
   {
-   "name": "p147.mp4",
-   "bytes": 8500890,
-   "md5": "beeb13240edf2630829bdd3fd537e108",
-   "url": "https://drive.google.com/file/d/1Gj0KHV-EvCwd547iSlQAqhtAQdZcP6Q9/view",
-   "drive_id": "1Gj0KHV-EvCwd547iSlQAqhtAQdZcP6Q9",
-   "kind": "master"
-  },
-  {
-   "name": "p148.mp4",
-   "bytes": 8684424,
-   "md5": "155d285e7b64c1b798f100980dec4d05",
-   "url": "https://drive.google.com/file/d/1oIWFn-QOOXMJHozpxM9GPruvGXD_cTRd/view",
-   "drive_id": "1oIWFn-QOOXMJHozpxM9GPruvGXD_cTRd",
-   "kind": "master"
-  },
-  {
-   "name": "p149.mp4",
-   "bytes": 7818114,
-   "md5": "284c6ad6df1d8d0f1cf7eb4f3fcd48d9",
-   "url": "https://drive.google.com/file/d/1URXV36hy5Gv-BDdSXVZpHI-oVNdidm2d/view",
-   "drive_id": "1URXV36hy5Gv-BDdSXVZpHI-oVNdidm2d",
-   "kind": "master"
-  },
-  {
-   "name": "p150.mp4",
-   "bytes": 9084274,
-   "md5": "413e8eabedc6ca0c658ef4c82bc29377",
-   "url": "https://drive.google.com/file/d/13kRg8PCjv0Zbfq-VtwRaJrirJDAqdtHm/view",
-   "drive_id": "13kRg8PCjv0Zbfq-VtwRaJrirJDAqdtHm",
-   "kind": "master"
-  },
-  {
-   "name": "p151.mp4",
-   "bytes": 9803525,
-   "md5": "afc860e8d909985ce5303e71506e276a",
-   "url": "https://drive.google.com/file/d/10Uvo_v-_iThaO_fKYjwKFc3TecTFz4cX/view",
-   "drive_id": "10Uvo_v-_iThaO_fKYjwKFc3TecTFz4cX",
-   "kind": "master"
-  },
-  {
-   "name": "p152.mp4",
-   "bytes": 9208487,
-   "md5": "7091c6c2cd9de9bde31fb0bdf7f46bde",
-   "url": "https://drive.google.com/file/d/1LfGyibCPKXHUZzHMiIcTDczN2dlKR6ix/view",
-   "drive_id": "1LfGyibCPKXHUZzHMiIcTDczN2dlKR6ix",
-   "kind": "master"
-  },
-  {
-   "name": "p153.mp4",
-   "bytes": 8614016,
-   "md5": "767cd9f4de30476d0d568e6207349b6f",
-   "url": "https://drive.google.com/file/d/1TYss2vNHcZLFTRIt_jrC8S3d5IafNhD_/view",
-   "drive_id": "1TYss2vNHcZLFTRIt_jrC8S3d5IafNhD_",
-   "kind": "master"
-  },
-  {
-   "name": "p154.mp4",
-   "bytes": 8940386,
-   "md5": "01dfbfd90d54dda161e979c5990fb56a",
-   "url": "https://drive.google.com/file/d/1L5deBjMfjk8r3PVP_gZhiu5cQ-yWs5ib/view",
-   "drive_id": "1L5deBjMfjk8r3PVP_gZhiu5cQ-yWs5ib",
-   "kind": "master"
-  },
-  {
-   "name": "p155.mp4",
-   "bytes": 8485050,
-   "md5": "bf2594b6ac9540c5666dd3d87ffb6b6d",
-   "url": "https://drive.google.com/file/d/1fg4ZuaqjkYfvyBWKj_JIBbLDHGP-mcfj/view",
-   "drive_id": "1fg4ZuaqjkYfvyBWKj_JIBbLDHGP-mcfj",
-   "kind": "master"
-  },
-  {
-   "name": "p156.mp4",
-   "bytes": 9134970,
-   "md5": "eabbeb0081e1e7ab78659ee63d206169",
-   "url": "https://drive.google.com/file/d/1VJc1x2dG7i-yFq01i5UvfGgZOrrFLml3/view",
-   "drive_id": "1VJc1x2dG7i-yFq01i5UvfGgZOrrFLml3",
-   "kind": "master"
-  },
-  {
-   "name": "p157.mp4",
-   "bytes": 8600390,
-   "md5": "2eec42a6396a3ddd80ab8594fcd098f8",
-   "url": "https://drive.google.com/file/d/1HXu3VV2YPUXiLZ2nrd8koFVhHKnv727s/view",
-   "drive_id": "1HXu3VV2YPUXiLZ2nrd8koFVhHKnv727s",
-   "kind": "master"
-  },
-  {
-   "name": "p158.mp4",
-   "bytes": 9164452,
-   "md5": "4c15a6cc6a7407524248d9523b3491fc",
-   "url": "https://drive.google.com/file/d/1b3SDBdM0Ew2KafN4wYLOJXYTnbKAbcC-/view",
-   "drive_id": "1b3SDBdM0Ew2KafN4wYLOJXYTnbKAbcC-",
-   "kind": "master"
-  },
-  {
-   "name": "p159.mp4",
-   "bytes": 8629367,
-   "md5": "7d981c008d7700057d7a1588dff34114",
-   "url": "https://drive.google.com/file/d/1c0qYNE1BmhcJl2TNsq5E--zMwqzp1Cat/view",
-   "drive_id": "1c0qYNE1BmhcJl2TNsq5E--zMwqzp1Cat",
-   "kind": "master"
+   "kind": "master",
+   "name": "part-135.mp4",
+   "url": "https://drive.google.com/file/d/1n-Ein3Pg0aclu0r4FCvE_dE29gcLy5h3/view",
+   "md5": "f7dc9bdb8b4aa5ed90d87a0fa0496a2b",
+   "bytes": 17805758
+  },
+  {
+   "kind": "master",
+   "name": "part-136.mp4",
+   "url": "https://drive.google.com/file/d/11UinlxZ9y-H_SYR5sSJS-OLGUvA80olc/view",
+   "md5": "b55e4bd8ac0f2c134a4ecd3b2d4272a1",
+   "bytes": 17862035
+  },
+  {
+   "kind": "master",
+   "name": "part-137.mp4",
+   "url": "https://drive.google.com/file/d/1FEeZP07Sk1F0N5ZTVzxGQL-G8tsxG4KS/view",
+   "md5": "7884d395d2c07cac9decf0e5d1771834",
+   "bytes": 17649411
+  },
+  {
+   "kind": "master",
+   "name": "part-138.mp4",
+   "url": "https://drive.google.com/file/d/19wAKHvoHvLyYqbP5jDzs9KX-0IDeTwM1/view",
+   "md5": "50545408dc50eb4f0c74abe044642a9f",
+   "bytes": 16541801
+  },
+  {
+   "kind": "master",
+   "name": "part-139.mp4",
+   "url": "https://drive.google.com/file/d/1ZLaW3cVAtxrLMbPCg5iimP60d2kbr6Hr/view",
+   "md5": "a9b688abb16780e81c6681828a5b38b4",
+   "bytes": 16400719
+  },
+  {
+   "kind": "master",
+   "name": "part-140.mp4",
+   "url": "https://drive.google.com/file/d/1sdHX2A-nDX4KVf5j4ca7WhNcvIs0VV9p/view",
+   "md5": "e903bdbc4e9c8331a1b224d312a89a02",
+   "bytes": 15918222
+  },
+  {
+   "kind": "master",
+   "name": "part-141.mp4",
+   "url": "https://drive.google.com/file/d/1HU5kiMXI02rH4XEWc-moMH_1bEweeunW/view",
+   "md5": "e3b2bf29e370f0b2b33c58e4c1390852",
+   "bytes": 16196344
+  },
+  {
+   "kind": "master",
+   "name": "part-142.mp4",
+   "url": "https://drive.google.com/file/d/1I8TBG30Nm02rbtFq-lZiYrFMZ5YMXyki/view",
+   "md5": "bb5d72115e5bf94e0e24b54c144b690e",
+   "bytes": 17832218
+  },
+  {
+   "kind": "master",
+   "name": "part-143.mp4",
+   "url": "https://drive.google.com/file/d/1JkQo4r4ds2lNGoqlo9p3S_FFos6KM5vQ/view",
+   "md5": "79c2ee4592f7a8560f2815d4ea40f157",
+   "bytes": 17798443
+  },
+  {
+   "kind": "master",
+   "name": "part-144.mp4",
+   "url": "https://drive.google.com/file/d/1KXbs0LcPe8SR1-Tfg9WxZre0R7VK3JDV/view",
+   "md5": "527bfcdb5790aef6bd23f423b9cb3488",
+   "bytes": 17716212
+  },
+  {
+   "kind": "master",
+   "name": "part-145.mp4",
+   "url": "https://drive.google.com/file/d/1VtUtOhuVblG5_XRHYvjMoZ7xQFEWRhhy/view",
+   "md5": "467e8b1e8b0a94d55ec3c8a430db3b6d",
+   "bytes": 16165654
+  },
+  {
+   "kind": "master",
+   "name": "part-146.mp4",
+   "url": "https://drive.google.com/file/d/1-Ky9WjEiD-byE2Zf_Jw_drZq0OwBUV_P/view",
+   "md5": "f6e48b25ed2b38e693ab950e7f03f1da",
+   "bytes": 15490658
+  },
+  {
+   "kind": "master",
+   "name": "part-147.mp4",
+   "url": "https://drive.google.com/file/d/1JQkA80RJxMyEWWB0v3M0U6Y1odisCEpf/view",
+   "md5": "6c9528c30d6d55f1062b6866de29cf0f",
+   "bytes": 15340906
+  },
+  {
+   "kind": "master",
+   "name": "part-148.mp4",
+   "url": "https://drive.google.com/file/d/1NrTyyQ-GntICmrs5u_TbSfmYeCRtS_Iq/view",
+   "md5": "2a95db9959a17fd8b09eb05074738aec",
+   "bytes": 16200656
+  },
+  {
+   "kind": "master",
+   "name": "part-149.mp4",
+   "url": "https://drive.google.com/file/d/10W-Toiyo5k5bhxZLzf9kJ5kjBvggEEkd/view",
+   "md5": "774bdd0d0e1aec0c2dd4defbb429134d",
+   "bytes": 15646042
+  },
+  {
+   "kind": "master",
+   "name": "part-150.mp4",
+   "url": "https://drive.google.com/file/d/17UPei3fEb1Wa_WsWebGknDEvYqlyNESm/view",
+   "md5": "e5b6d8cf0b9732186157eabcc839e344",
+   "bytes": 15431264
+  },
+  {
+   "kind": "master",
+   "name": "part-151.mp4",
+   "url": "https://drive.google.com/file/d/1JX7p1graKKysbdkF_SxcJ8AmTZheaOfd/view",
+   "md5": "d02a2375764f745f042d76f1b0408733",
+   "bytes": 17595595
+  },
+  {
+   "kind": "master",
+   "name": "part-152.mp4",
+   "url": "https://drive.google.com/file/d/1glPxI8EyIXnEt-Sb2kFyJ9sqS--f9OAx/view",
+   "md5": "89bf82278482d877a37a8b27841ee458",
+   "bytes": 15941709
+  },
+  {
+   "kind": "master",
+   "name": "part-153.mp4",
+   "url": "https://drive.google.com/file/d/1Bki1dFqt9qoOKZVU_wrJXZz8orW0bUlJ/view",
+   "md5": "634a557bd41ab5813fcd98714f99696a",
+   "bytes": 15562222
+  },
+  {
+   "kind": "master",
+   "name": "part-154.mp4",
+   "url": "https://drive.google.com/file/d/10bE1Mxs8hqIReXdonv2HFup4JmO0K3Jk/view",
+   "md5": "7243dc95d71ca81771ac5cce0ec25fac",
+   "bytes": 16331611
+  },
+  {
+   "kind": "master",
+   "name": "part-155.mp4",
+   "url": "https://drive.google.com/file/d/1g4uxWa9r6p5hciE7gG641q2sOPkAGYi3/view",
+   "md5": "71531ad28e7c0a27980a15768ce78bdf",
+   "bytes": 16859067
+  },
+  {
+   "kind": "master",
+   "name": "part-156.mp4",
+   "url": "https://drive.google.com/file/d/1zkBtDBQKfFX-Xg89B5KtaRDHlFj8i4Aa/view",
+   "md5": "860c540ac4ec68d209eae1d129e5bb7f",
+   "bytes": 16271617
+  },
+  {
+   "kind": "master",
+   "name": "part-157.mp4",
+   "url": "https://drive.google.com/file/d/1wYDhhrqjJppQx9CMcrE7VDoClNRH1gKp/view",
+   "md5": "bbaff2c8213f7c8001cb5e19166371fe",
+   "bytes": 16297352
+  },
+  {
+   "kind": "master",
+   "name": "part-158.mp4",
+   "url": "https://drive.google.com/file/d/1Udd_z7Cl3u006aFZeX8l2YcUIXMXQj0o/view",
+   "md5": "388117a0738134774ba64d36a4827a7d",
+   "bytes": 16731993
+  },
+  {
+   "kind": "master",
+   "name": "part-159.mp4",
+   "url": "https://drive.google.com/file/d/1TN3mwEhL_7HAPhAIEagGxEID4bo15hym/view",
+   "md5": "7a4e06297e551204b83a453611617420",
+   "bytes": 16553234
+  },
+  {
+   "kind": "master",
+   "name": "part-160.mp4",
+   "url": "https://drive.google.com/file/d/1Alm5_IYCubGeS2Lx-oAWDrx-bgKzbGOu/view",
+   "md5": "aaec0c6eb1e147e7194f55acb745567b",
+   "bytes": 16269771
+  },
+  {
+   "kind": "master",
+   "name": "part-161.mp4",
+   "url": "https://drive.google.com/file/d/1wIVKfQVCb2XDZiihVWjj3FS8XznE7IEG/view",
+   "md5": "ae754dffab344392761870cf0eb9bb38",
+   "bytes": 16537079
+  },
+  {
+   "kind": "master",
+   "name": "part-162.mp4",
+   "url": "https://drive.google.com/file/d/1DUNtq1SBxz9sR2byGDlVeCQ-fw8Ww_70/view",
+   "md5": "28f8f64424a1808c7e36137f47466613",
+   "bytes": 16719661
+  },
+  {
+   "kind": "master",
+   "name": "part-163.mp4",
+   "url": "https://drive.google.com/file/d/1W_aVkGHEjcqkTV_6RM-a82KwxSFcy4uF/view",
+   "md5": "662bb1aa63f1914d3ee4fb1e51b146c5",
+   "bytes": 10466535
   }
  ],
- "card_dates": {
-  "note": "Every date printed on a card, verbatim. NO CARD IN THIS PROGRAMME PRINTS A YEAR, so the check this file supports is day and month only; resolving a year here would be inventing a fact to satisfy the check.",
-  "full_dates": [
-   {
-    "source": "payload:ticker",
-    "printed": "كيس سلامة معتمد شرط تشغيل من ٢٢ ديسمبر",
-    "year_printed": false
-   },
-   {
-    "source": "slot 20",
-    "printed": "كولورادو: القانون ١ يناير، القواعد ١٤ يناير",
-    "year_printed": false
-   },
-   {
-    "source": "slot 22",
-    "printed": "MONITOR Act: S.5856، مقدم ٣ ديسمبر",
-    "year_printed": false
-   },
-   {
-    "source": "slot 31",
-    "printed": "رسالة النائب العام، ١١ ديسمبر",
-    "year_printed": false
-   }
-  ],
-  "ranges": [
-   {
-    "source": "payload:numbers_board",
-    "printed": "٤١ وقفة في مخرجات الموديل من سبتمبر لنوفمبر",
-    "year_printed": false,
-    "checkable_against_a_single_day": false
-   },
-   {
-    "source": "slot 21",
-    "printed": "وقفة من ١٠ سبتمبر لـ٢٠ أكتوبر",
-    "year_printed": false,
-    "checkable_against_a_single_day": false
-   },
-   {
-    "source": "slot 29",
-    "printed": "١٥٠ ألف نافذة سياق من أبريل لنوفمبر",
-    "year_printed": false,
-    "checkable_against_a_single_day": false
-   },
-   {
-    "source": "slot 65",
-    "printed": "٤١ وقفة من سبتمبر لنوفمبر",
-    "year_printed": false,
-    "checkable_against_a_single_day": false
-   }
-  ],
-  "cards_without_date": 210,
-  "total_strings_scanned": 218,
-  "year_printed_anywhere": false
- },
- "master_parts": 160
+ "expected_seconds": 7200.021,
+ "expected_parts_md5": "4f7acb0fd62526e6f6747d8570a49180",
+ "master_parts": 164,
+ "note": "assembled 7200.021s, parts sum 7200.000s, 164 parts"
 }
