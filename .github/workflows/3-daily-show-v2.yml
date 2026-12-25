@@ -78,7 +78,7 @@ concurrency:
 jobs:
   show:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 360
     steps:
       - name: Refuse a run that was not dispatched by hand
         run: |
