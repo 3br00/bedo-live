@@ -809,7 +809,10 @@ jobs:
             SF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "src$i.bin" 2>/dev/null | cut -d/ -f1)
             SA=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 "src$i.bin" 2>/dev/null)
             if [ "$SW" = "$W" ] && [ "$SH" = "$H" ] && [ "$SF" = "$FPS" ] && [ "$SA" = "$AR" ]; then
-              cp "src$i.bin" "b$i.mp4"; echo "  item $i already matches - no re-encode"
+              # a hard link, not a copy: the 26 Dec master is 6.47 GB and copying every
+              # part would put two full copies of it on the runner at once
+              if ! ln -f "src$i.bin" "b$i.mp4" 2>/dev/null; then cp "src$i.bin" "b$i.mp4"; fi
+              echo "  item $i already matches - no re-encode"
             elif ! ffmpeg -hide_banner -nostdin -loglevel error -y -i "src$i.bin" -vf "$FIT" "${VENC[@]}" "${AENC[@]}" -movflags +faststart "b$i.mp4"; then
               echo "::error::item $i ($kind) failed to normalise"; exit 1
             fi
@@ -834,6 +837,10 @@ jobs:
           echo "block: ${KBD}s from ${i} items (pieces add up to ${TOTAL}s)"
           if [ "${KBD:-0}" -lt $(( TOTAL - 5 )) ]; then echo "::error::the joined block is ${KBD}s but its pieces add up to ${TOTAL}s"; exit 1; fi
           echo "BLOCK_DUR=${KBD}" >> "${GITHUB_ENV:-/dev/null}"
+          # the join is done; the per-item files are only needed for the md5 gate below,
+          # which reads src*.bin. Drop the b*.mp4 names now so a 6.5 GB master does not
+          # sit on the runner three times over.
+          rm -f b*.mp4
           # ---- what goes on air must be the file that was measured ----------
           # The mp4 muxer stamps its own version string into the container, so the
           # md5 of a re-muxed join differs between ffmpeg builds even when every
@@ -879,6 +886,8 @@ jobs:
           if [ -z "$WANTD" ]; then echo "::error::show-v2.json carries no expected_seconds - refusing to air an unverified block"; exit 1; fi
           if awk -v a="$BD" -v b="$WANTD" 'BEGIN{d=a-b; if(d<0)d=-d; exit !(d>0.25)}'; then echo "::error::the assembled block runs ${BD}s, expected ${WANTD}s - nothing will be pushed"; exit 1; fi
           echo "ok - every part byte is a verified byte and the block runs ${BD}s"
+          # the parts have been proved; nothing downstream reads them again
+          rm -f src*.bin
           echo "--- the timeline that goes on air (kind, start, seconds)"
           cat timeline.txt
       - name: Assemble the two-hour master with -c copy
