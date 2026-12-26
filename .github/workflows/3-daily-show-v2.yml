@@ -840,7 +840,7 @@ jobs:
           # the join is done; the per-item files are only needed for the md5 gate below,
           # which reads src*.bin. Drop the b*.mp4 names now so a 6.5 GB master does not
           # sit on the runner three times over.
-          rm -f b*.mp4
+          rm -f b[0-9]*.mp4
           # ---- what goes on air must be the file that was measured ----------
           # The mp4 muxer stamps its own version string into the container, so the
           # md5 of a re-muxed join differs between ffmpeg builds even when every
