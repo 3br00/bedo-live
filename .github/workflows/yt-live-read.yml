@@ -24,24 +24,33 @@ jobs:
               try:
                   return json.loads(urllib.request.urlopen(req, timeout=60).read())
               except urllib.error.HTTPError as e:
-                  return {"__error": e.code, "body": e.read().decode("utf-8", "replace")[:600]}
+                  return {"__error": e.code, "body": e.read().decode("utf-8", "replace")[:300]}
 
           VID = "Z12kWdNIORs"
-          print("BY_ID", json.dumps(call("liveBroadcasts", {"part": "id,snippet,contentDetails,status", "id": VID}), ensure_ascii=False)[:900])
 
-          lst = call("liveBroadcasts", {"part": "id,snippet,contentDetails,status", "mine": "true", "maxResults": "50"})
-          if "__error" in lst:
-              print("LIST_ERR", lst)
+          v = call("videos", {"part": "snippet,status,liveStreamingDetails", "id": VID})
+          if "__error" in v:
+              print("VID_ERR", v)
           else:
-              items = lst.get("items", [])
-              print("BROADCASTS", len(items))
-              for it in items:
-                  sn = it.get("snippet", {}); cd = it.get("contentDetails", {}); st = it.get("status", {})
-                  print("BC", it["id"], "| title:", json.dumps(sn.get("title", ""), ensure_ascii=False)[:90],
-                        "| sched:", sn.get("scheduledStartTime"), "| actual:", sn.get("actualStartTime"),
-                        "| autoStart:", cd.get("enableAutoStart"), "| autoStop:", cd.get("enableAutoStop"),
-                        "| dvr:", cd.get("enableDvr"), "| boundStream:", cd.get("boundStreamId"),
-                        "| privacy:", st.get("privacyStatus"), "| life:", sn.get("liveBroadcastContent"))
+              it = v["items"][0] if v.get("items") else {}
+              print("VIDEO", it.get("id"), "privacy:", (it.get("status", {}) or {}).get("privacyStatus"),
+                    "publishAt:", (it.get("status", {}) or {}).get("publishAt"),
+                    "sched:", (it.get("liveStreamingDetails", {}) or {}).get("scheduledStartTime"))
+
+          b = call("liveBroadcasts", {"part": "id,snippet,contentDetails,status", "id": VID})
+          if "__error" in b:
+              print("BC_ERR", b)
+          else:
+              it = b["items"][0] if b.get("items") else {}
+              sn = it.get("snippet", {}); cd = it.get("contentDetails", {}); st = it.get("status", {})
+              print("BC", it.get("id"),
+                    "sched:", sn.get("scheduledStartTime"),
+                    "autoStart:", cd.get("enableAutoStart"),
+                    "autoStop:", cd.get("enableAutoStop"),
+                    "dvr:", cd.get("enableDvr"),
+                    "recordFromStart:", cd.get("recordFromStart"),
+                    "boundStream:", cd.get("boundStreamId"),
+                    "privacy:", st.get("privacyStatus"))
 
           streams = call("liveStreams", {"part": "id,snippet,cdn,status", "mine": "true", "maxResults": "50"})
           if "__error" in streams:
@@ -51,12 +60,10 @@ jobs:
               for s in streams.get("items", []):
                   sn = s.get("snippet", {}); ing = (s.get("cdn", {}) or {}).get("ingestionInfo", {})
                   key = ing.get("streamName", "") or ""
-                  fp = hashlib.sha256(key.encode()).hexdigest()[:16]
-                  print("ST", s["id"], "| title:", json.dumps(sn.get("title", ""), ensure_ascii=False)[:60],
-                        "| status:", (s.get("status", {}) or {}).get("streamStatus"),
-                        "| addr:", ing.get("ingestionAddress"),
-                        "| key_len:", len(key), "| key_fp:", fp,
-                        "| created:", sn.get("publishedAt"))
+                  print("ST", s["id"], "title:", json.dumps(sn.get("title", ""), ensure_ascii=False)[:40],
+                        "status:", (s.get("status", {}) or {}).get("streamStatus"),
+                        "key_len:", len(key), "key_fp:", hashlib.sha256(key.encode()).hexdigest()[:16],
+                        "created:", sn.get("publishedAt"))
 
           pls = call("playlists", {"part": "snippet", "mine": "true", "maxResults": "50"})
           found = []
@@ -66,14 +73,4 @@ jobs:
                   if pi.get("items"):
                       found.append([p["id"], p["snippet"]["title"]])
           print("PLAYLISTS_WITH_VIDEO", json.dumps(found, ensure_ascii=False))
-
-          v = call("videos", {"part": "snippet,status,liveStreamingDetails", "id": VID})
-          if "__error" in v:
-              print("VID_ERR", v)
-          else:
-              it = v["items"][0] if v.get("items") else {}
-              print("VIDEO", it.get("id"), "| privacy:", (it.get("status", {}) or {}).get("privacyStatus"),
-                    "| publishAt:", (it.get("status", {}) or {}).get("publishAt"),
-                    "| sched:", (it.get("liveStreamingDetails", {}) or {}).get("scheduledStartTime"),
-                    "| life:", (it.get("snippet", {}) or {}).get("liveBroadcastContent"))
           PY
