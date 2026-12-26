@@ -88,6 +88,9 @@ jobs:
             exit 1
           fi
           echo "dispatched by hand, inputs are explicit"
+          # the job's own clock starts here; the push step reads it to decide whether
+          # there is enough budget left to finish on air (see the push step)
+          echo "JOB_T0=$(date +%s)" >> "$GITHUB_ENV"
       - name: Refuse a second push in the same window
         if: github.event_name == 'schedule' || github.event.inputs.push == 'true'
         env:
@@ -1142,7 +1145,6 @@ jobs:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
           DO_PUSH: ${{ github.event.inputs.push || 'true' }}
-          JOB_STARTED: ${{ github.run_started_at }}
           JOB_BUDGET_MINUTES: '360'
         run: |
           set -uo pipefail
@@ -1152,7 +1154,7 @@ jobs:
           # limit 52 minutes into the push, and the broadcast sat live on a frozen
           # frame. Failing here costs an evening; failing at 20:51 costs the show.
           NOW=$(date +%s)
-          START=$(date -d "${JOB_STARTED:-now}" +%s 2>/dev/null || echo "$NOW")
+          START=${JOB_T0:-$NOW}
           BUDGET=$(( ${JOB_BUDGET_MINUTES:-360} * 60 ))
           SPENT=$(( NOW - START ))
           NEED=$(( WANT + 600 ))
