@@ -1166,6 +1166,7 @@ jobs:
           START=${JOB_T0:-$NOW}
           BUDGET=$(( ${JOB_BUDGET_MINUTES:-360} * 60 ))
           SPENT=$(( NOW - START ))
+          WANT="${SECONDS_TO_PUSH:-7200}"
           NEED=$(( WANT + 600 ))
           if [ $(( SPENT + NEED )) -gt "$BUDGET" ]; then
             echo "job started ${SPENT}s ago, budget ${BUDGET}s, this push needs ${NEED}s"
@@ -1176,7 +1177,6 @@ jobs:
           echo "stream key fingerprint: $(printf %s "$STREAM_KEY" | sha256sum | cut -c1-12)"
           OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
           [ "${DO_PUSH}" = "false" ] && OUT="/tmp/show-test.flv"
-          WANT="${SECONDS_TO_PUSH:-7200}"
           # relative deadline: never a fixed clock time, so a late show still reconnects
           DEADLINE=$(( $(date +%s) + 10800 ))
           PUSHED=0          # media seconds that actually reached YouTube
