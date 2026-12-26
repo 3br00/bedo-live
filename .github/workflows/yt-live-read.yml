@@ -1,0 +1,79 @@
+name: yt-live-read
+on:
+  workflow_dispatch:
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read live resources
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request, urllib.error, hashlib
+          CID = os.environ["YT_CLIENT_ID"]; SEC = os.environ["YT_CLIENT_SECRET"]; RT = os.environ["YT_REFRESH_TOKEN"]
+          d = urllib.parse.urlencode({"client_id": CID, "client_secret": SEC, "refresh_token": RT, "grant_type": "refresh_token"}).encode()
+          TOK = json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", data=d, timeout=30).read())["access_token"]
+
+          def call(path, params):
+              url = "https://www.googleapis.com/youtube/v3/" + path + "?" + urllib.parse.urlencode(params)
+              req = urllib.request.Request(url)
+              req.add_header("Authorization", "Bearer " + TOK)
+              try:
+                  return json.loads(urllib.request.urlopen(req, timeout=60).read())
+              except urllib.error.HTTPError as e:
+                  return {"__error": e.code, "body": e.read().decode("utf-8", "replace")[:600]}
+
+          VID = "Z12kWdNIORs"
+          print("BY_ID", json.dumps(call("liveBroadcasts", {"part": "id,snippet,contentDetails,status", "id": VID}), ensure_ascii=False)[:900])
+
+          lst = call("liveBroadcasts", {"part": "id,snippet,contentDetails,status", "mine": "true", "maxResults": "50"})
+          if "__error" in lst:
+              print("LIST_ERR", lst)
+          else:
+              items = lst.get("items", [])
+              print("BROADCASTS", len(items))
+              for it in items:
+                  sn = it.get("snippet", {}); cd = it.get("contentDetails", {}); st = it.get("status", {})
+                  print("BC", it["id"], "| title:", json.dumps(sn.get("title", ""), ensure_ascii=False)[:90],
+                        "| sched:", sn.get("scheduledStartTime"), "| actual:", sn.get("actualStartTime"),
+                        "| autoStart:", cd.get("enableAutoStart"), "| autoStop:", cd.get("enableAutoStop"),
+                        "| dvr:", cd.get("enableDvr"), "| boundStream:", cd.get("boundStreamId"),
+                        "| privacy:", st.get("privacyStatus"), "| life:", sn.get("liveBroadcastContent"))
+
+          streams = call("liveStreams", {"part": "id,snippet,cdn,status", "mine": "true", "maxResults": "50"})
+          if "__error" in streams:
+              print("STREAM_ERR", streams)
+          else:
+              print("STREAMS", len(streams.get("items", [])))
+              for s in streams.get("items", []):
+                  sn = s.get("snippet", {}); ing = (s.get("cdn", {}) or {}).get("ingestionInfo", {})
+                  key = ing.get("streamName", "") or ""
+                  fp = hashlib.sha256(key.encode()).hexdigest()[:16]
+                  print("ST", s["id"], "| title:", json.dumps(sn.get("title", ""), ensure_ascii=False)[:60],
+                        "| status:", (s.get("status", {}) or {}).get("streamStatus"),
+                        "| addr:", ing.get("ingestionAddress"),
+                        "| key_len:", len(key), "| key_fp:", fp,
+                        "| created:", sn.get("publishedAt"))
+
+          pls = call("playlists", {"part": "snippet", "mine": "true", "maxResults": "50"})
+          found = []
+          if "__error" not in pls:
+              for p in pls.get("items", []):
+                  pi = call("playlistItems", {"part": "contentDetails", "playlistId": p["id"], "videoId": VID, "maxResults": "5"})
+                  if pi.get("items"):
+                      found.append([p["id"], p["snippet"]["title"]])
+          print("PLAYLISTS_WITH_VIDEO", json.dumps(found, ensure_ascii=False))
+
+          v = call("videos", {"part": "snippet,status,liveStreamingDetails", "id": VID})
+          if "__error" in v:
+              print("VID_ERR", v)
+          else:
+              it = v["items"][0] if v.get("items") else {}
+              print("VIDEO", it.get("id"), "| privacy:", (it.get("status", {}) or {}).get("privacyStatus"),
+                    "| publishAt:", (it.get("status", {}) or {}).get("publishAt"),
+                    "| sched:", (it.get("liveStreamingDetails", {}) or {}).get("scheduledStartTime"),
+                    "| life:", (it.get("snippet", {}) or {}).get("liveBroadcastContent"))
+          PY
