@@ -1,2109 +1,2109 @@
 {
- "date": "2026-12-26",
- "expected_seconds": 7202.675667,
- "expected_parts_md5": "8515f6ece797c363fa976b6c52c2f763",
+ "date": "2026-12-27",
+ "expected_seconds": 7200.208203,
+ "expected_parts_md5": "5f4bbc779f89992942f212ebdb432a7b",
  "master_parts": 300,
- "note": "single 7200.000s master (216000 frames) re-cut into 300 playable -c copy segments of ~24s on the file's own keyframes, so part lengths vary; parts are mp4 segments, not byte splits. expected_seconds is what the workflow's own concat join measures on this set (2.68s over the master's 7200.000, from the partial AAC frame at each part boundary; A/V sync constant, no frames lost).",
+ "note": "single 7200.000s master with the programme's audio bed inside every part, re-cut into 300 playable -c copy segments of 24.000s / 720 frames each, so the parts are mp4 segments, not byte splits. expected_parts_md5 is the md5 of the part bytes concatenated in playing order; expected_seconds is what the workflow's own concat join measures on this set (0.208s over the master's 7200.000, from the partial AAC frame at each part boundary; A/V sync constant, no frames lost). Every part carries 48 kHz stereo audio.",
  "items": [
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1k8mEfK9n_v2mUDmHpTJu7FplCTTGIttz&export=download&confirm=t",
-   "name": "m26.seg000.mp4",
-   "bytes": 21520012,
-   "md5": "6c8b613b5d465b5c4ba6878ac34b2534"
+   "url": "https://drive.google.com/uc?export=download&id=1IJn_RLI4yhGTN7RboPqiU8oNbdAv02ZX",
+   "name": "madr27_p001.mp4",
+   "bytes": 18600345,
+   "md5": "dc6c9a1def39d7c688950b12e9a10138"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1KIE8u_6pneBKdAnjoclFmbV9VaeTtPzB&export=download&confirm=t",
-   "name": "m26.seg001.mp4",
-   "bytes": 21644438,
-   "md5": "2cced0114191d6191704011dcfd41399"
+   "url": "https://drive.google.com/uc?export=download&id=1N-sjs0ioTENuAlP_jymYWJ-hb5OCDbsb",
+   "name": "madr27_p002.mp4",
+   "bytes": 19591973,
+   "md5": "5ca5553067dadb58cdd565a11464d394"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1pRR8-uHOfsIKvIkPT4nW-djqi6A-kjHj&export=download&confirm=t",
-   "name": "m26.seg002.mp4",
-   "bytes": 22758804,
-   "md5": "8409a33c6f2d8364492430deb1054809"
+   "url": "https://drive.google.com/uc?export=download&id=1htMECaJ18Za_GlOUDr4SUuzVx2vUUSE-",
+   "name": "madr27_p003.mp4",
+   "bytes": 21377279,
+   "md5": "b806c61b4eaa9c6e4df03f3779977803"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14gG8TJOk4D2bT_Sf6Q-h1bVD-H2GmNGL&export=download&confirm=t",
-   "name": "m26.seg003.mp4",
-   "bytes": 21719572,
-   "md5": "356aa666957f7c79c52e61abd4e32be0"
+   "url": "https://drive.google.com/uc?export=download&id=1Kw0OzIWSESgYeRak-mcqmUC0PNa4JL-H",
+   "name": "madr27_p004.mp4",
+   "bytes": 20925406,
+   "md5": "5e1fbce34992f0494945f12ec0672de7"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1HVp6H2BZbIpcq0VWBQ27HGua8MOqAS-I&export=download&confirm=t",
-   "name": "m26.seg004.mp4",
-   "bytes": 21637263,
-   "md5": "f4b92e4528aa3a445a47b8cd7778d482"
+   "url": "https://drive.google.com/uc?export=download&id=17_VeWWFoiyauRoGpjJTd4zfSARZBTXhD",
+   "name": "madr27_p005.mp4",
+   "bytes": 20228330,
+   "md5": "21f0a6a89ea50e1dd00173f7f440b85b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1K7jcmgul4QBqddv3166huyVwbAtWX9vX&export=download&confirm=t",
-   "name": "m26.seg005.mp4",
-   "bytes": 21365124,
-   "md5": "70ee2a22c547b774d40c32fb44243e85"
+   "url": "https://drive.google.com/uc?export=download&id=1NcGdsEXKt93SrVVCMqXDZq2gQPhxzlAv",
+   "name": "madr27_p006.mp4",
+   "bytes": 19352279,
+   "md5": "760de81e925b73758f11f6a74eb1d1ec"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1DCqHtjgu6qTG8fjtQ5iRM6ICAoVMrE11&export=download&confirm=t",
-   "name": "m26.seg006.mp4",
-   "bytes": 20886636,
-   "md5": "ca4730284acee6359b4620e1a09f7cd1"
+   "url": "https://drive.google.com/uc?export=download&id=1hblnYC9JSksIoZwwp7XrpufHFpQCVk4B",
+   "name": "madr27_p007.mp4",
+   "bytes": 16481916,
+   "md5": "390ee1eca240bc6bf03b00871ed71a8f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1iqHVgwUqNrreofdVjrrF0Fa52KfVrfzF&export=download&confirm=t",
-   "name": "m26.seg007.mp4",
-   "bytes": 21820137,
-   "md5": "8e1dccc233c975c9f136c7b28fafa4db"
+   "url": "https://drive.google.com/uc?export=download&id=1Ah-p08_3VrGEO_sCuzUvTPnhMMMfa55u",
+   "name": "madr27_p008.mp4",
+   "bytes": 16498908,
+   "md5": "6aca81168b43527340fb252b62e1186c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=15qvUexD0iTZuOIM1ij5a8fYI2x-NcXFL&export=download&confirm=t",
-   "name": "m26.seg008.mp4",
-   "bytes": 21821904,
-   "md5": "7f986d5d976a122fe370c96393c2edd1"
+   "url": "https://drive.google.com/uc?export=download&id=1BkuO6XgwxVf95v2WE5_tXeU8o8xj6QZr",
+   "name": "madr27_p009.mp4",
+   "bytes": 15441563,
+   "md5": "032d7dbc0512609be071fd2ef4071e3a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1fYRipVr6JKegL1zaF045qVt9EKLdHatK&export=download&confirm=t",
-   "name": "m26.seg009.mp4",
-   "bytes": 22923115,
-   "md5": "e8fb1644cbc3208e22461b59baf4e347"
+   "url": "https://drive.google.com/uc?export=download&id=1NTy2D6wXnTyeKg44w4o22LUrZoxQecyQ",
+   "name": "madr27_p010.mp4",
+   "bytes": 14199013,
+   "md5": "594bb819a277a528e5010b0da77f2a2d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1u03uFqnJoUnA1AN6UIjjRAREiAI4UTMc&export=download&confirm=t",
-   "name": "m26.seg010.mp4",
-   "bytes": 21905028,
-   "md5": "6b02a7e58e9d3af7887c344a71a4b931"
+   "url": "https://drive.google.com/uc?export=download&id=1lI2lz_0ngQRtGanoqhzvdzHN68_jqn6P",
+   "name": "madr27_p011.mp4",
+   "bytes": 14710616,
+   "md5": "5bea41d1c41fccdb99c337ac8d7b8eda"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1W1I-IgFxSq42OOSbO0Bd5vsGgcCG_eOJ&export=download&confirm=t",
-   "name": "m26.seg011.mp4",
-   "bytes": 21351722,
-   "md5": "7dd92d277e9fe43096ca32ea8a11acd4"
+   "url": "https://drive.google.com/uc?export=download&id=1RC6HHAJfEvlSmZByB6oOV_nSkKYSSokY",
+   "name": "madr27_p012.mp4",
+   "bytes": 15177790,
+   "md5": "5f679949361837700781ee51967b7a1a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Vo1nDOwJwlbSG3M644rVBU_csEK-VDet&export=download&confirm=t",
-   "name": "m26.seg012.mp4",
-   "bytes": 20524255,
-   "md5": "4ec999531ef489a4c58f6d8b293f54ad"
+   "url": "https://drive.google.com/uc?export=download&id=1PGEX5OEnRE4jlsXH95r05MpSleu9DUE9",
+   "name": "madr27_p013.mp4",
+   "bytes": 15866055,
+   "md5": "f47809f7d1d09182c5d9f53b30b72d99"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1BJ4C6MEkZoVGtpe04Huo9w-7SgRLmYjx&export=download&confirm=t",
-   "name": "m26.seg013.mp4",
-   "bytes": 22750178,
-   "md5": "77de19a806aba71f2e4181d1209bf1a6"
+   "url": "https://drive.google.com/uc?export=download&id=17lIoTFFdHhsgcbm72gIKFXfQnSe7gy8T",
+   "name": "madr27_p014.mp4",
+   "bytes": 16784595,
+   "md5": "e9a3dc25f1ce0d93fa14af672672480e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1yzrYRZQ-DdH3vl8SA4ADpDdQKix9deC-&export=download&confirm=t",
-   "name": "m26.seg014.mp4",
-   "bytes": 21557824,
-   "md5": "000d3edd9c10cf892e015df967a0bf48"
+   "url": "https://drive.google.com/uc?export=download&id=1vwxdB7yJbxAQsgJU_9sxQipVyHgysa2u",
+   "name": "madr27_p015.mp4",
+   "bytes": 15680981,
+   "md5": "2182d2796723dee241e4a393d0f63572"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14f2y-Zu__dgCUB45VofQ-FTQAWEzzY18&export=download&confirm=t",
-   "name": "m26.seg015.mp4",
-   "bytes": 21156346,
-   "md5": "3aeec38cb1a6b3e9011fff1e608b60a5"
+   "url": "https://drive.google.com/uc?export=download&id=1Q8tET7PmG6GTJjR-TL4z1Z9wVKXgcGxf",
+   "name": "madr27_p016.mp4",
+   "bytes": 13866967,
+   "md5": "f3a6ea3d76448e8ca7158c2d176ee65f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1M-FiYDnK3BLlCYR7hfm1PoUHGQw1uPmG&export=download&confirm=t",
-   "name": "m26.seg016.mp4",
-   "bytes": 20973560,
-   "md5": "3018e7aaf376d46265fea50cf445a6aa"
+   "url": "https://drive.google.com/uc?export=download&id=10d0JxQ4HsaG5gTku4VnqmKHJCAx7Ndyq",
+   "name": "madr27_p017.mp4",
+   "bytes": 15317394,
+   "md5": "9f9c5ffd815397fb1a20cd3d8fbec711"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=16aWq5DgYJv__1a9-5xJ7K5jOugeXGnC6&export=download&confirm=t",
-   "name": "m26.seg017.mp4",
-   "bytes": 21666775,
-   "md5": "63fbcc4524ed4925144ee5671a3c8042"
+   "url": "https://drive.google.com/uc?export=download&id=1vdIVTqc4hRneTd5NOYWobDyM6KUdUC-P",
+   "name": "madr27_p018.mp4",
+   "bytes": 14943051,
+   "md5": "c6768a98998c39be2b646a4ae3a3b538"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1a7iAOpve9Q5WVC3EDm8wCvrMWBVDSLUS&export=download&confirm=t",
-   "name": "m26.seg018.mp4",
-   "bytes": 22152368,
-   "md5": "891732273ad96340a4a907865b62d708"
+   "url": "https://drive.google.com/uc?export=download&id=1aaL1PHKsiFUC9Vkpx3wiY6yYBQwdDXCj",
+   "name": "madr27_p019.mp4",
+   "bytes": 15951912,
+   "md5": "faa5d013cbbb3237f290f7a37bed77df"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Svn21t3nYR4GlBdvkaH_8C3xY9HVwyoz&export=download&confirm=t",
-   "name": "m26.seg019.mp4",
-   "bytes": 22549979,
-   "md5": "80eeabc52ddc519e41e889a936fa5823"
+   "url": "https://drive.google.com/uc?export=download&id=1BpsG99TfZbGV5prz4PubWvlrZYs9Uzon",
+   "name": "madr27_p020.mp4",
+   "bytes": 15844889,
+   "md5": "f2f404ae982996b363b80b665eefca9e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1vbgedyljPqXXBrblv1D9CjkVQ0vvuRfK&export=download&confirm=t",
-   "name": "m26.seg020.mp4",
-   "bytes": 21190361,
-   "md5": "ec37dc7538e8c6be0b44e530dd680fa7"
+   "url": "https://drive.google.com/uc?export=download&id=1ESOGi-OIstivWhNMx6kcXyRbOwcuxzwf",
+   "name": "madr27_p021.mp4",
+   "bytes": 15277259,
+   "md5": "05c872803596671c7b84b230153af4f3"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1CBZaoZD6IXle0O1lGn1P7vXVYsirj-LI&export=download&confirm=t",
-   "name": "m26.seg021.mp4",
-   "bytes": 20414070,
-   "md5": "ad655ee23d4dff79cecd7f1702d03bf0"
+   "url": "https://drive.google.com/uc?export=download&id=1gSnaxMSltHVLqCxH175C27XVQ0NbMC3h",
+   "name": "madr27_p022.mp4",
+   "bytes": 15543708,
+   "md5": "c18e56057ad7cab4e5aab998112aa1f8"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=12JbrS_k55aKlDI79v-ta10Yph391O2_u&export=download&confirm=t",
-   "name": "m26.seg022.mp4",
-   "bytes": 21969541,
-   "md5": "2ae7fd2a4dbb76a1250f965f9898ad5e"
+   "url": "https://drive.google.com/uc?export=download&id=15YcseLDwgEzB4FzZBVukZPMX-2OaXdg5",
+   "name": "madr27_p023.mp4",
+   "bytes": 15177462,
+   "md5": "cfbc7577e823cbbd2956ed4848938980"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1zcfZxkQTy3lWnIMM3pKzkJEsBBptACmD&export=download&confirm=t",
-   "name": "m26.seg023.mp4",
-   "bytes": 22185884,
-   "md5": "af51bc522aad375ec9d25412c2712ae8"
+   "url": "https://drive.google.com/uc?export=download&id=15BjXs3yxK-ay7qQNiaOj13F0bCcu-cOc",
+   "name": "madr27_p024.mp4",
+   "bytes": 15674870,
+   "md5": "88c3214ee9334217657a8786aefb2e7c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=16vIdeJZ_EhoRvX-LOVMTqsR4m3jPAMcw&export=download&confirm=t",
-   "name": "m26.seg024.mp4",
-   "bytes": 21085239,
-   "md5": "28411ba5e3ca9f5b1a1d7445ec1ec60a"
+   "url": "https://drive.google.com/uc?export=download&id=1IGzLRX2iVwNwt1CTs2wesha4NVfiXm5N",
+   "name": "madr27_p025.mp4",
+   "bytes": 16071513,
+   "md5": "4e0f4b82ed9b26bb19f4982e296274e0"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Oiblb2D1e79jNUVDza-ym8BCcOLBNXfL&export=download&confirm=t",
-   "name": "m26.seg025.mp4",
-   "bytes": 22575673,
-   "md5": "ff78bbd44a0bc34288ec0d65b8fe8b3a"
+   "url": "https://drive.google.com/uc?export=download&id=1m6lk92I3Depv2CkSyww9cVw-uTX0tR0F",
+   "name": "madr27_p026.mp4",
+   "bytes": 17104875,
+   "md5": "24dc7d79728d4f59d42d12f0d3cdc221"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1yHbFdBgg_jqCezOTFTrTYwEnuE3J7qyk&export=download&confirm=t",
-   "name": "m26.seg026.mp4",
-   "bytes": 21023232,
-   "md5": "dbf4293ea228258ef6679603e987f619"
+   "url": "https://drive.google.com/uc?export=download&id=15roM-V27l2mwz0wM2rrd_LScPi4FfWzw",
+   "name": "madr27_p027.mp4",
+   "bytes": 15804141,
+   "md5": "03bf25eef73aa8a613e60b2603162e7b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1-zOGNp326PefiJMBO2BvtJMm71JEtTRH&export=download&confirm=t",
-   "name": "m26.seg027.mp4",
-   "bytes": 21911936,
-   "md5": "ad88d101fedaac667d65025d49be1376"
+   "url": "https://drive.google.com/uc?export=download&id=1Elepyla68yb00GRpZSJToX9n_NfswIkR",
+   "name": "madr27_p028.mp4",
+   "bytes": 14421205,
+   "md5": "373145d6f2c7339c8f35995e45d6b14b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1VGoysZu8KxXppRSNrtwGHiylNrXZhF3r&export=download&confirm=t",
-   "name": "m26.seg028.mp4",
-   "bytes": 21738555,
-   "md5": "212c6b008ef875231e566fa872084e6f"
+   "url": "https://drive.google.com/uc?export=download&id=1yAM5jDMBd_oIkJtrNLMV9GPMBSK5esdv",
+   "name": "madr27_p029.mp4",
+   "bytes": 14853003,
+   "md5": "3a7a05431af6e7371b867bc22529533a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1RfjCUtQnMkiJGh8SW_tYxh-ES0PjaiM_&export=download&confirm=t",
-   "name": "m26.seg029.mp4",
-   "bytes": 20915229,
-   "md5": "8fbbc88e213de3e1f24dd814f5fca5b4"
+   "url": "https://drive.google.com/uc?export=download&id=1EyhK4lTDCNSM-kvCgnKUQWXQmlpOG3WR",
+   "name": "madr27_p030.mp4",
+   "bytes": 15374155,
+   "md5": "50ebc985e24ac707933f2ef1fbba867e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1HF1PD5Slm3bJ_K19BKD84bELzYO-gTPT&export=download&confirm=t",
-   "name": "m26.seg030.mp4",
-   "bytes": 22891459,
-   "md5": "3c90efb5d2db841f74920b72bc185be4"
+   "url": "https://drive.google.com/uc?export=download&id=17SpdKTekFNshIfyY-f5mGO874i99bJRv",
+   "name": "madr27_p031.mp4",
+   "bytes": 15446171,
+   "md5": "c0953ec381fb46a5aeec125f8401d8dd"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1eEUyyOvR4dKgjrLhQbontnStSSRABoPZ&export=download&confirm=t",
-   "name": "m26.seg031.mp4",
-   "bytes": 20872450,
-   "md5": "bb61156c02a742f736e64a3f4e476f42"
+   "url": "https://drive.google.com/uc?export=download&id=1rfBZcwu-omIT9I2aK-0EHf2t53QDJzmc",
+   "name": "madr27_p032.mp4",
+   "bytes": 15657293,
+   "md5": "41dd1b3ca44cb432aed150cdb87ebd28"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1KTnuODgaBPyH3E9gXgI2fNN1q7XYenw0&export=download&confirm=t",
-   "name": "m26.seg032.mp4",
-   "bytes": 21891713,
-   "md5": "a9bea083ccb4ccf1e4433dfdf37c93c8"
+   "url": "https://drive.google.com/uc?export=download&id=10ewtmCURhYesCPkNyAwJwm52VBCz2e4P",
+   "name": "madr27_p033.mp4",
+   "bytes": 15905932,
+   "md5": "f9d8085cbdf61dd4c45cb65d9bcdca06"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1xbvoMXkQy7bypILU2Meggvu_C77sHWRm&export=download&confirm=t",
-   "name": "m26.seg033.mp4",
-   "bytes": 21762159,
-   "md5": "714e9ec9e1969a3a1858839d76df463b"
+   "url": "https://drive.google.com/uc?export=download&id=1WJtZAfjQue_zG9NdmIYDCNXG1Vdw_k-l",
+   "name": "madr27_p034.mp4",
+   "bytes": 14902596,
+   "md5": "d174416cec42a288b947ba96e9a57c56"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1M7YwB2PTfbjNniZ_mkH4T6ny3buzVfdT&export=download&confirm=t",
-   "name": "m26.seg034.mp4",
-   "bytes": 22543352,
-   "md5": "a6f794d7c1e2099354058b399c74afac"
+   "url": "https://drive.google.com/uc?export=download&id=1zApKXHDUAk5YL-TmoQsXlWk_NSWur4aW",
+   "name": "madr27_p035.mp4",
+   "bytes": 14823475,
+   "md5": "58d81dce42f925a330c20a3f96be129f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1mfbPq7KLM1XEnUbCx1g-GKZEpcZGOANG&export=download&confirm=t",
-   "name": "m26.seg035.mp4",
-   "bytes": 20752783,
-   "md5": "987aefabab1090197ac2c43823f3247c"
+   "url": "https://drive.google.com/uc?export=download&id=1BxpGscVZz3Nq8wYWCLFtH3Y_sZSuVJm8",
+   "name": "madr27_p036.mp4",
+   "bytes": 14422469,
+   "md5": "f14270582e0050490ffeeeaa33473371"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1aeWFI8aPnP1gMojlNtjEJQXU1aevEprk&export=download&confirm=t",
-   "name": "m26.seg036.mp4",
-   "bytes": 22326108,
-   "md5": "d52697e9dff60554cf3ca599869508d5"
+   "url": "https://drive.google.com/uc?export=download&id=1MTglQGLNgE_CwPnUw2bI4Jzk_6pw7SpQ",
+   "name": "madr27_p037.mp4",
+   "bytes": 16201153,
+   "md5": "a808d7171a40032e81db247f202715ee"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Nt0NQPXq83XkjLrEhlOkscO0IsuCqu-r&export=download&confirm=t",
-   "name": "m26.seg037.mp4",
-   "bytes": 20425744,
-   "md5": "57a1a8e5da6571a0d91756898141ec9a"
+   "url": "https://drive.google.com/uc?export=download&id=1JT2YztRwiM_q2SkOxydL22-IZTyiSEan",
+   "name": "madr27_p038.mp4",
+   "bytes": 17088835,
+   "md5": "8aa62e2ce73911e5cf4a61ece17f0ee0"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1YtnHZaADjv3opDLMkL2d_nhOLEwi8RMy&export=download&confirm=t",
-   "name": "m26.seg038.mp4",
-   "bytes": 22772843,
-   "md5": "60c4b67fc8aa00baa00f0f35b43dc055"
+   "url": "https://drive.google.com/uc?export=download&id=1d_ZDCeMLIHl3imteDGY9IM2pOiyHyvUS",
+   "name": "madr27_p039.mp4",
+   "bytes": 16106042,
+   "md5": "3c6a0fd0a78c10972682fd09283130fb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=127blVKHm2cH2hTZdCQL9TdarGh40qwmx&export=download&confirm=t",
-   "name": "m26.seg039.mp4",
-   "bytes": 20676364,
-   "md5": "5b2c960b9f60b5621906bf4211015158"
+   "url": "https://drive.google.com/uc?export=download&id=1a2iqGCSVyORzwg6js7crXBqsEEdr6VNf",
+   "name": "madr27_p040.mp4",
+   "bytes": 15684982,
+   "md5": "b06ac9220c91fcf78d2f0c0f86dbc4eb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=161q5njzOJ8lxNGGWG5mYahecVkI93Dus&export=download&confirm=t",
-   "name": "m26.seg040.mp4",
-   "bytes": 23112947,
-   "md5": "bdfd05072a820b665bb638bb67bacc63"
+   "url": "https://drive.google.com/uc?export=download&id=1cr_OTPF028cwUVvxHPFVaiKRM-74DwtG",
+   "name": "madr27_p041.mp4",
+   "bytes": 14914295,
+   "md5": "8e813f88038f5b38342a73b129298364"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1CCUxrB-sd63nHlD7i4i0SbweplA-DcbZ&export=download&confirm=t",
-   "name": "m26.seg041.mp4",
-   "bytes": 21169979,
-   "md5": "e558b7a24b96028fe4279115f7258afd"
+   "url": "https://drive.google.com/uc?export=download&id=1MqCDYJ3oyrbQ2bQT5EsdB5AjNhbesIRl",
+   "name": "madr27_p042.mp4",
+   "bytes": 15106668,
+   "md5": "588b0f7aa32b610c77275e50fdad8ce7"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1hoEhph8twU2No8SJaiEbzcFWtn5PaSBN&export=download&confirm=t",
-   "name": "m26.seg042.mp4",
-   "bytes": 22119566,
-   "md5": "0fe502b29eea727e1b81253f02761298"
+   "url": "https://drive.google.com/uc?export=download&id=1gtSslN1jlHCLFQrz9VCJjj_rvO_V8oe5",
+   "name": "madr27_p043.mp4",
+   "bytes": 15342096,
+   "md5": "743fae715deefebdc8497bf42bc26f3d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1wuqiGRC-zss_migMs39y3R48mfuiG610&export=download&confirm=t",
-   "name": "m26.seg043.mp4",
-   "bytes": 21540720,
-   "md5": "7d24306f360a83914ce4b1c59fe1d9bc"
+   "url": "https://drive.google.com/uc?export=download&id=1Bzbyfytk-MOaE8biya2XEsma3SKd4EnQ",
+   "name": "madr27_p044.mp4",
+   "bytes": 16202521,
+   "md5": "93806b391db016e7e638b559e4aaf33a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=117uSI81_EQYhUuygGGn19qo80SOYZc3E&export=download&confirm=t",
-   "name": "m26.seg044.mp4",
-   "bytes": 21075521,
-   "md5": "e889fc787c427cca673f846e658cf5bf"
+   "url": "https://drive.google.com/uc?export=download&id=1jnDuVBvWWqkijyIW2RIS1QVZ3PbWJScU",
+   "name": "madr27_p045.mp4",
+   "bytes": 16844628,
+   "md5": "edd149d0731bb12477321c5b7af292fb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1kAL8v1oP0AQYHZhuHsBtMav5NZisZ8ko&export=download&confirm=t",
-   "name": "m26.seg045.mp4",
-   "bytes": 21208630,
-   "md5": "47653e9bf5186dd03430d8a7140abc8a"
+   "url": "https://drive.google.com/uc?export=download&id=1di4dChi6U8LC5V8bOldDfXiTyHVJF3dF",
+   "name": "madr27_p046.mp4",
+   "bytes": 15286107,
+   "md5": "f842f6993b12d69fe707c7563e440176"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1zI3bZ6bO9P9x63r_XZB43VW4M89-wllx&export=download&confirm=t",
-   "name": "m26.seg046.mp4",
-   "bytes": 22810118,
-   "md5": "a902b46c8440e5dd3230c3c38cb95a5c"
+   "url": "https://drive.google.com/uc?export=download&id=1uQDC_UykZ557JerfjLEOWiAhAsLd1dxw",
+   "name": "madr27_p047.mp4",
+   "bytes": 15225600,
+   "md5": "bea045716142545914397b42f28537c3"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1tGHMNzkW8ck55IC1eVnay0VHpycpivq3&export=download&confirm=t",
-   "name": "m26.seg047.mp4",
-   "bytes": 21413940,
-   "md5": "117f140e3d5388e00e4fff47d46aeff5"
+   "url": "https://drive.google.com/uc?export=download&id=1L7Xm2tetgcmqtG8Bs69TWLrHNdpj7Cht",
+   "name": "madr27_p048.mp4",
+   "bytes": 15400421,
+   "md5": "0f6cada5ff24bf4be1634fba299a9abd"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1s0BP-rgdGTIZtXsQ4aOwah9sAj91pMkt&export=download&confirm=t",
-   "name": "m26.seg048.mp4",
-   "bytes": 22363235,
-   "md5": "893f4bce73103fd8795085b0514a5c18"
+   "url": "https://drive.google.com/uc?export=download&id=1NiSTmOBOT8F2HWD5uIWaN4K7BUdLPqhR",
+   "name": "madr27_p049.mp4",
+   "bytes": 15367096,
+   "md5": "9613949167c1583acc06636dd5fdf116"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ZoWFGRH3wcBjRCiVwzcQC9ZqgZtYE4fl&export=download&confirm=t",
-   "name": "m26.seg049.mp4",
-   "bytes": 21396233,
-   "md5": "11044ca1a44ed1322b6bb256d119cd70"
+   "url": "https://drive.google.com/uc?export=download&id=12bBnTpfqbjZGuO8XmQ7KU4vzQb2HR64v",
+   "name": "madr27_p050.mp4",
+   "bytes": 16400844,
+   "md5": "2159ce4aedf39aceef7412849b1e2728"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14aNtjqOKZxgsXrqfmEanfDTIFPCarPli&export=download&confirm=t",
-   "name": "m26.seg050.mp4",
-   "bytes": 21601737,
-   "md5": "dacb1028583e2dfe083c734d75d6e8d0"
+   "url": "https://drive.google.com/uc?export=download&id=1ZYuaJUg3ygmkBcyyyGMXciOx2s1NH58K",
+   "name": "madr27_p051.mp4",
+   "bytes": 16384190,
+   "md5": "f82b37754cb77d940ec6bef325450515"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1t36tjXStK1Mo5LFs83vxYTC98xNy6XnB&export=download&confirm=t",
-   "name": "m26.seg051.mp4",
-   "bytes": 21794076,
-   "md5": "134c5a6704bdb61bcd7210cff34d89b4"
+   "url": "https://drive.google.com/uc?export=download&id=1VphCOtM7hIpbJ7EE6vi4r0vak4oA_wdD",
+   "name": "madr27_p052.mp4",
+   "bytes": 15917679,
+   "md5": "391bf6fad9e56dbabbb45c76f6d9c215"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1WSDATWI2xb_w4TsgAtrm875FdWKD_dyi&export=download&confirm=t",
-   "name": "m26.seg052.mp4",
-   "bytes": 20896145,
-   "md5": "a070c5696ea8ae6f590c36ed3209ac07"
+   "url": "https://drive.google.com/uc?export=download&id=15WrX1vvUJZWIWGkMCZWtpISKcT_xTkhR",
+   "name": "madr27_p053.mp4",
+   "bytes": 15415454,
+   "md5": "ac4211e695968a2e4a1c54b029d129fa"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1FNK9_Cw-IFloDuGKcTsSHfnEBMuKh1kj&export=download&confirm=t",
-   "name": "m26.seg053.mp4",
-   "bytes": 22204103,
-   "md5": "1e8c88683677142fc4038db7a45d1a57"
+   "url": "https://drive.google.com/uc?export=download&id=11sSug89_STIphKOuTTkOsxY-N-ohY9qh",
+   "name": "madr27_p054.mp4",
+   "bytes": 15377743,
+   "md5": "b306c57f02da69ba417008a4c7020db9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1CtxYYIL0xeIP5araBdfLO1E4PzfDrEt9&export=download&confirm=t",
-   "name": "m26.seg054.mp4",
-   "bytes": 21389820,
-   "md5": "c1a635d53245dbf4ba08d9bdd0647f81"
+   "url": "https://drive.google.com/uc?export=download&id=1Sws_LhqoAgWdoAvj_Uj3OPp5R4c6IfFG",
+   "name": "madr27_p055.mp4",
+   "bytes": 14957593,
+   "md5": "4cbdf98c502a30b001dd17b3396cce04"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1faUPA7MQYkWTht5B3wtyjU3nR6slXBl_&export=download&confirm=t",
-   "name": "m26.seg055.mp4",
-   "bytes": 22608794,
-   "md5": "73e0bc634ab1067ede10e478451213ff"
+   "url": "https://drive.google.com/uc?export=download&id=1FZgsccoH55gY5rpqhIw7xrlM_6HW-HFl",
+   "name": "madr27_p056.mp4",
+   "bytes": 16392850,
+   "md5": "0ade743d81b53211ed3a215334f14ccd"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Nriq3wfEOCOmd8M_Yw_xksaBcaTGRbJD&export=download&confirm=t",
-   "name": "m26.seg056.mp4",
-   "bytes": 20893951,
-   "md5": "debb8336a026d21f0549c3b38653aedb"
+   "url": "https://drive.google.com/uc?export=download&id=1y6vQn2L7uTGiUhVg5MTAKddXzsS9asPk",
+   "name": "madr27_p057.mp4",
+   "bytes": 15821891,
+   "md5": "9aaaf0a787e8c0dbfb286834a381d510"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=10AOemiGaPyV7TJrMO-ufh0HNq8NwNpcU&export=download&confirm=t",
-   "name": "m26.seg057.mp4",
-   "bytes": 22061442,
-   "md5": "d7e0a89b514b5a3b25b0cedefdb3761b"
+   "url": "https://drive.google.com/uc?export=download&id=1cyZ4fGMrSCjCriOoxa8KQXartt3z_1Ty",
+   "name": "madr27_p058.mp4",
+   "bytes": 16056212,
+   "md5": "ab5f51b120a7994bc0838074b10c3ec1"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1fX8n90GCq4pVZd_W3VgCPjBualz7abbO&export=download&confirm=t",
-   "name": "m26.seg058.mp4",
-   "bytes": 21887846,
-   "md5": "92f04b220c181505932c3eab44210ba5"
+   "url": "https://drive.google.com/uc?export=download&id=1HGS6fQ19tMMdG5fi3D1O8lU5XTfLh8Is",
+   "name": "madr27_p059.mp4",
+   "bytes": 14914286,
+   "md5": "08b97bac52ed2c49fc1760ce799ab85c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=11t6nqXGwa3dUjIUFttfHaGRGmPam2-aX&export=download&confirm=t",
-   "name": "m26.seg059.mp4",
-   "bytes": 21055089,
-   "md5": "2abf3fc2b4bf411c4c6276c25e9ffff6"
+   "url": "https://drive.google.com/uc?export=download&id=17wsj6-Zh3zCrPMAyb6hjq4VXhoofSXHK",
+   "name": "madr27_p060.mp4",
+   "bytes": 14817866,
+   "md5": "84c26c9cf3aa4dc9a38d2fdea20c7172"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1hHAA92q8sMu4DjYYFV0GxKrffuAb8ETI&export=download&confirm=t",
-   "name": "m26.seg060.mp4",
-   "bytes": 21715709,
-   "md5": "34fe8a7044d55de63268f79f37803407"
+   "url": "https://drive.google.com/uc?export=download&id=1HEIFvfRHCOuGgWQyI45Oua2Ho-0GcDi2",
+   "name": "madr27_p061.mp4",
+   "bytes": 15082206,
+   "md5": "f25af516b5399ee826da0720d6216ed8"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1HcZy6wlYl0HlJ5p1LT7bO67zCF0ccGvJ&export=download&confirm=t",
-   "name": "m26.seg061.mp4",
-   "bytes": 20891282,
-   "md5": "619bf77a6f741624d2aa3436c82df65c"
+   "url": "https://drive.google.com/uc?export=download&id=1tAs2OUsYSg2ri13yy7KOnEK7wjgIuGvX",
+   "name": "madr27_p062.mp4",
+   "bytes": 15504741,
+   "md5": "52e5facd48eaaf6319f300917281edf5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1neb4I2V-CsiJRpp3vZq4kfL6-gx1A8v5&export=download&confirm=t",
-   "name": "m26.seg062.mp4",
-   "bytes": 22518386,
-   "md5": "87085f1d31d0303652274c909a3929b7"
+   "url": "https://drive.google.com/uc?export=download&id=1m-rVuJW7hznosWzMrs_X_JgRc5pf03LZ",
+   "name": "madr27_p063.mp4",
+   "bytes": 17033943,
+   "md5": "bec327a3b855f97e3d6b86dee44f419b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1_kk94Nk9kR101GQ0jWUP4gbjOPSAwNpe&export=download&confirm=t",
-   "name": "m26.seg063.mp4",
-   "bytes": 22149674,
-   "md5": "091fcf458cebdb2df545774711e9bc4f"
+   "url": "https://drive.google.com/uc?export=download&id=1OW8Qn4TysnwNPI1sEjrQunN97riy3Di3",
+   "name": "madr27_p064.mp4",
+   "bytes": 16832637,
+   "md5": "937a9bb514ac729c168d332bea01ce02"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=16WXY9bf4PEpxboc7xuS41pyNX4z0qeXB&export=download&confirm=t",
-   "name": "m26.seg064.mp4",
-   "bytes": 21819648,
-   "md5": "20736d5dce6a8551a976a1ad2c45edb5"
+   "url": "https://drive.google.com/uc?export=download&id=1qwQkIhhtB_KkLF5qhdDdUl-H8QQPudLf",
+   "name": "madr27_p065.mp4",
+   "bytes": 15577251,
+   "md5": "5eeef321161d17deeaa15fc3a7272415"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1SODAkfN_yDt2ONih95YucvEz2CLxzf9J&export=download&confirm=t",
-   "name": "m26.seg065.mp4",
-   "bytes": 20883322,
-   "md5": "dc300a561be04062bff1bb783156dce5"
+   "url": "https://drive.google.com/uc?export=download&id=1HzbsHbM8UPTJ7dksrrhYTWf6oM9bZA3Y",
+   "name": "madr27_p066.mp4",
+   "bytes": 17791193,
+   "md5": "0157176d1573be3c820083bf1fc6e96d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1eCp8-gxml3HIJ7EUpxrXjXqmPFYlWhv4&export=download&confirm=t",
-   "name": "m26.seg066.mp4",
-   "bytes": 21965795,
-   "md5": "944118e757e0ba555fd269fbb1b88380"
+   "url": "https://drive.google.com/uc?export=download&id=1_ZI501bO1QgBInF26iEPkm3vYctZxZW0",
+   "name": "madr27_p067.mp4",
+   "bytes": 19367505,
+   "md5": "7286bcbe3fd99750fa804ec67308d249"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1utnKsH4CeydV4kUS9JUltw5KXZjqRElw&export=download&confirm=t",
-   "name": "m26.seg067.mp4",
-   "bytes": 21431500,
-   "md5": "632658b411ebee2d3d2a540095076bc5"
+   "url": "https://drive.google.com/uc?export=download&id=1Ore6GKTtT5nUmBiGQtj5WHGSsNl3TMKQ",
+   "name": "madr27_p068.mp4",
+   "bytes": 18720758,
+   "md5": "38b85add5fe40bafb89b4a89ae0cf751"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1PfeSS8DloGN7GE2YJOWSWjzDlSalWNJH&export=download&confirm=t",
-   "name": "m26.seg068.mp4",
-   "bytes": 20600456,
-   "md5": "1a913019e070b306cf8829048c48cc88"
+   "url": "https://drive.google.com/uc?export=download&id=1T5RE-ankoOCkVfYjXvubl-Ln9DtUGuNr",
+   "name": "madr27_p069.mp4",
+   "bytes": 18616859,
+   "md5": "af137fe9ba61332f60475e97057eb5eb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=13pGeaEVIeuPnW5RHbsnl-iQTHAz3qhY6&export=download&confirm=t",
-   "name": "m26.seg069.mp4",
-   "bytes": 21429540,
-   "md5": "e993a2ec0b68c247226481fa832e9325"
+   "url": "https://drive.google.com/uc?export=download&id=1tljbDNfyqfFESdr67AXNwqhbeHMZ6tFI",
+   "name": "madr27_p070.mp4",
+   "bytes": 18787533,
+   "md5": "cfd0a645261de35a4d3d5ec717c37d6b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1fxQqgCsU7I4tGnAo0yF-rTs1uZBHd96l&export=download&confirm=t",
-   "name": "m26.seg070.mp4",
-   "bytes": 21567847,
-   "md5": "da073306140d05333f50a20d945eb4cd"
+   "url": "https://drive.google.com/uc?export=download&id=1WRaKKngFKjFWBxBC4aibnGqKFI4iGne9",
+   "name": "madr27_p071.mp4",
+   "bytes": 19047889,
+   "md5": "967f823b11dec8f9859e654293debeee"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1IWjZ9ZSSSJQNDF8ByHRnTrX-xjog2i2G&export=download&confirm=t",
-   "name": "m26.seg071.mp4",
-   "bytes": 21507675,
-   "md5": "556d544a5e0b4742893daf75e6881eae"
+   "url": "https://drive.google.com/uc?export=download&id=1UoAsuBp1Q1o1JVZkbdU4tUzv5u4MrJDk",
+   "name": "madr27_p072.mp4",
+   "bytes": 18663913,
+   "md5": "f51aa2bed8fa354003b6c21e4a84fed2"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1UVmPQW5uDdd60v3ekvus64PYVW6M1_wN&export=download&confirm=t",
-   "name": "m26.seg072.mp4",
-   "bytes": 21405657,
-   "md5": "4ef94a5a0bb68ab947ba30528dd21ba9"
+   "url": "https://drive.google.com/uc?export=download&id=1qL-ZAVvHo9uTcDaXZ9GEuxGqLqcYtFZg",
+   "name": "madr27_p073.mp4",
+   "bytes": 18660940,
+   "md5": "b7807e851ba3b6c7435b6a8e120b2f6a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1aaJMqtcqs7rRxUqE2pLAWxwQRdZLNiDw&export=download&confirm=t",
-   "name": "m26.seg073.mp4",
-   "bytes": 21562540,
-   "md5": "5dd6eaee6376ebf36bc75a3d8419b7c1"
+   "url": "https://drive.google.com/uc?export=download&id=1UY2KXgM0c_oo52Hribx6xG_c_128NS1j",
+   "name": "madr27_p074.mp4",
+   "bytes": 18934596,
+   "md5": "3cf98d4e8c004ae428fc479187ef70c2"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1tx0_dalwSoWm2RXPDP7Cha_ze781DDCm&export=download&confirm=t",
-   "name": "m26.seg074.mp4",
-   "bytes": 21513953,
-   "md5": "324399f93f08028275b9b788d14efc47"
+   "url": "https://drive.google.com/uc?export=download&id=1s7Mhyx-UChF-ogGBZk_GGfyqvZDmXFxX",
+   "name": "madr27_p075.mp4",
+   "bytes": 19208009,
+   "md5": "4566e7bdf285a748ca6e33f67a106aa9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1K5yOL_FaJulWSUIbh8U_OK2C98G5QzRB&export=download&confirm=t",
-   "name": "m26.seg075.mp4",
-   "bytes": 21365826,
-   "md5": "7e6609b6e8feb20424f773683a0769db"
+   "url": "https://drive.google.com/uc?export=download&id=1bWUVonjMQ0MOuN8eMu0rZzf5hq70wtjQ",
+   "name": "madr27_p076.mp4",
+   "bytes": 18501916,
+   "md5": "5c7559b8a2c113147000c426f52574bb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=19Ui9Ah-f7bCmiQua-7iEJ7uLKwPHqNxx&export=download&confirm=t",
-   "name": "m26.seg076.mp4",
-   "bytes": 21505595,
-   "md5": "4dbe7945176b85a68a91c29d9a24a8ef"
+   "url": "https://drive.google.com/uc?export=download&id=1LTMEi4edm642Wu-EvUDQ03qCeveU5T9C",
+   "name": "madr27_p077.mp4",
+   "bytes": 18632942,
+   "md5": "f882344696e73d3084a7a69d3eb3dbfd"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14puAv5SMpFiVEhf9Q-pR6bcBWALp89XR&export=download&confirm=t",
-   "name": "m26.seg077.mp4",
-   "bytes": 21512281,
-   "md5": "a5636513ef1959b2133d06ff25fdfde7"
+   "url": "https://drive.google.com/uc?export=download&id=1wrvge-pwv3e7ucCZssKG9LzF20ltvpfN",
+   "name": "madr27_p078.mp4",
+   "bytes": 19118880,
+   "md5": "65c3f63de0c1d9cd25812de36b55dc12"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Pxw3dC2-LLUP3R_EvllFA_HbyL0CfAWt&export=download&confirm=t",
-   "name": "m26.seg078.mp4",
-   "bytes": 21534026,
-   "md5": "404ec8b550d3bb6fde0a757372ec9736"
+   "url": "https://drive.google.com/uc?export=download&id=1pSq_okfdcJNXvm655RI90U-02BazcdBt",
+   "name": "madr27_p079.mp4",
+   "bytes": 19078175,
+   "md5": "040c5b5b9d47a7661be35a86efe5db25"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Qm3zaMJnP2DN36UMi2D_mZP_tNKpJHoE&export=download&confirm=t",
-   "name": "m26.seg079.mp4",
-   "bytes": 21459170,
-   "md5": "7233d09b451c8dc6feb3c995de593217"
+   "url": "https://drive.google.com/uc?export=download&id=1Px64UkkH2z2TIFq4QPLkamSIrrXzriXb",
+   "name": "madr27_p080.mp4",
+   "bytes": 18427526,
+   "md5": "a0fb0418ec20058e7875926234898b4f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1m4GNFmLzcMKM0eZbfJFtUCGEj1XqSqO_&export=download&confirm=t",
-   "name": "m26.seg080.mp4",
-   "bytes": 22422354,
-   "md5": "b95fd691f0c55cc81b38035bc6bce0e0"
+   "url": "https://drive.google.com/uc?export=download&id=14G3PZ9QhdGFYYHuvNtiEmNwMWPRS4nMW",
+   "name": "madr27_p081.mp4",
+   "bytes": 18724445,
+   "md5": "1f251def311f5216c798771f349d1752"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1IZjYNYJbbVaZyHTr7pUwGqQnigpb-WM8&export=download&confirm=t",
-   "name": "m26.seg081.mp4",
-   "bytes": 21445938,
-   "md5": "376e2fdda995fe99d906469e7efb9209"
+   "url": "https://drive.google.com/uc?export=download&id=1MNZato3a4BFQ2Eqn3QqGluW5efTcfhSR",
+   "name": "madr27_p082.mp4",
+   "bytes": 18799661,
+   "md5": "5e04dc5ebb26f742ffd55bbff939c944"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1_WxdEXBYvDXwIaI2w46gDRp9UknAd_qK&export=download&confirm=t",
-   "name": "m26.seg082.mp4",
-   "bytes": 21484496,
-   "md5": "3e4fee0543280fe13e74bec12b1cdee6"
+   "url": "https://drive.google.com/uc?export=download&id=1Ha1-OhfLZ78d5dGBDJOKkEbLDfOoceRL",
+   "name": "madr27_p083.mp4",
+   "bytes": 18574370,
+   "md5": "bd1913a9b30809b98e2364131a705a15"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ogx6hu2s3D3hsu0g_2amkX3YRrpGiBXp&export=download&confirm=t",
-   "name": "m26.seg083.mp4",
-   "bytes": 21423120,
-   "md5": "c3d7fb603167c3500df7d64a001d9bef"
+   "url": "https://drive.google.com/uc?export=download&id=1mR3depaJr9ev-1Aq4nQDoC1xQAhQH9nm",
+   "name": "madr27_p084.mp4",
+   "bytes": 18447697,
+   "md5": "a73bb63d2042c575ae728c5d88a314f4"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1DJihHii_q7psQTZ_JCW6zb7RObyEUkeP&export=download&confirm=t",
-   "name": "m26.seg084.mp4",
-   "bytes": 21585139,
-   "md5": "9c6899d16ab50d2ce6e3dce1711dca35"
+   "url": "https://drive.google.com/uc?export=download&id=1dq8gUZnD8duv79bGKc2jJRgVw0zrg1e2",
+   "name": "madr27_p085.mp4",
+   "bytes": 18991479,
+   "md5": "f0286909e0e145e0afb390e8bb73c6a6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1iM2jM-6h7WADB6ZYkn5DWjvh2P269AnY&export=download&confirm=t",
-   "name": "m26.seg085.mp4",
-   "bytes": 21525599,
-   "md5": "65a739323b5279c32d7058f0776fad1f"
+   "url": "https://drive.google.com/uc?export=download&id=1HuS2q4NCOCYgyDrXOnzuHXKKSCi6lAAe",
+   "name": "madr27_p086.mp4",
+   "bytes": 19070873,
+   "md5": "5e2fc5631ca877a94767589b0da78242"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=13-QStLzRwiDN1Oo0JlfV4fTgCAl8uYAf&export=download&confirm=t",
-   "name": "m26.seg086.mp4",
-   "bytes": 21398178,
-   "md5": "8e1de82c88d0fffbf3f67311e341e34b"
+   "url": "https://drive.google.com/uc?export=download&id=163VzVJggPGxPjayqltQQ6_yCIK5FIz9x",
+   "name": "madr27_p087.mp4",
+   "bytes": 18687409,
+   "md5": "b358f0dfead738b8c503497c400ecf71"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1IVatM5fGmWTtArL6GsbHeqLKlcdPCKw2&export=download&confirm=t",
-   "name": "m26.seg087.mp4",
-   "bytes": 21391647,
-   "md5": "ab2d3e52a08f7dfc43443c41dafe0c31"
+   "url": "https://drive.google.com/uc?export=download&id=1NFVszNmxrjQ_Mn5iZRFp2LFXJPfRiX2W",
+   "name": "madr27_p088.mp4",
+   "bytes": 18472554,
+   "md5": "c8468611a6a18bd879082ca3235f3e78"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1emZntC7yEa6oIsbooFc6QYPXepLs7PEz&export=download&confirm=t",
-   "name": "m26.seg088.mp4",
-   "bytes": 21488994,
-   "md5": "9088ba46bea8a36c18bc61287a60e75a"
+   "url": "https://drive.google.com/uc?export=download&id=1M9yxbsJHkWhcnEJeQ0yH17eCjo4rvGFw",
+   "name": "madr27_p089.mp4",
+   "bytes": 18868812,
+   "md5": "13620d911f0f69b38077fbc3c8e5750e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1yoLE4pRNKT-snVxIvGEBDypTck2HEEJ4&export=download&confirm=t",
-   "name": "m26.seg089.mp4",
-   "bytes": 21499968,
-   "md5": "8e8fa1d43acf879ac46e1aeb07851f56"
+   "url": "https://drive.google.com/uc?export=download&id=1-8yEpk6yc7UQzsljdoSF4_wagcPHcenQ",
+   "name": "madr27_p090.mp4",
+   "bytes": 18907865,
+   "md5": "a314a4a9391e8a74996791e02834300e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=12xWSz9Dc7ZT-vUz3hkGl-_8eOu7ZJo2Z&export=download&confirm=t",
-   "name": "m26.seg090.mp4",
-   "bytes": 21354962,
-   "md5": "7c68a720909bc83e57469443bc30e281"
+   "url": "https://drive.google.com/uc?export=download&id=14xqYrUxvTKFtDkAjEkIp3Am5VM3FsOTy",
+   "name": "madr27_p091.mp4",
+   "bytes": 18757229,
+   "md5": "e80c7d5342808c37564e68b9f0d6c2c1"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1PrBiYJ2ISLGFYFdpp3-7SXO2P1M5i87s&export=download&confirm=t",
-   "name": "m26.seg091.mp4",
-   "bytes": 21580866,
-   "md5": "f3f4899eb47ba6925c9e96bbecc2d0e1"
+   "url": "https://drive.google.com/uc?export=download&id=1Yxv_dt_KrjlgpY99Yx4wGe44FCx_L7_L",
+   "name": "madr27_p092.mp4",
+   "bytes": 18707568,
+   "md5": "11b9a6d52274dd79ccc3ce92200a2a0f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1bc1jrSLx0PLoJyhFaDpfNryuU1zO0VG2&export=download&confirm=t",
-   "name": "m26.seg092.mp4",
-   "bytes": 20782392,
-   "md5": "c4b7f729a7ca69f21456dfca1154ceeb"
+   "url": "https://drive.google.com/uc?export=download&id=11DvrLm1afdI76UQWVX22KUtYpzXz1HTR",
+   "name": "madr27_p093.mp4",
+   "bytes": 19519265,
+   "md5": "d8a767b120b836d288a5f9ee302e48bd"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=15NIa-Q1XcFLugBgXXorgcTfTrxmPo8A_&export=download&confirm=t",
-   "name": "m26.seg093.mp4",
-   "bytes": 21205130,
-   "md5": "6bcaf5c0fe83b8d31cf927fcf8824365"
+   "url": "https://drive.google.com/uc?export=download&id=1e9TLMy7s1CgNzoYduwi0XQfEmTe0gNk-",
+   "name": "madr27_p094.mp4",
+   "bytes": 19700964,
+   "md5": "2cce18d47aec0103a771840515dd549e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=12tg0ZlAeYHznEUnlM_WVXNsxzcWOTZA0&export=download&confirm=t",
-   "name": "m26.seg094.mp4",
-   "bytes": 21795729,
-   "md5": "aa3edf71efd8121f1266acfe397c6950"
+   "url": "https://drive.google.com/uc?export=download&id=13zh0nnwyuYcFt-yKQmHyDshUme-JEuKJ",
+   "name": "madr27_p095.mp4",
+   "bytes": 18848215,
+   "md5": "62779bcfd832c7166785e0f252b41fa5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1b1l-_VQ4v4xLoammdm2HuHwkvtD6sQJB&export=download&confirm=t",
-   "name": "m26.seg095.mp4",
-   "bytes": 21519655,
-   "md5": "7a2b60c88dd9e509e835e18511a3c11e"
+   "url": "https://drive.google.com/uc?export=download&id=1xHOK2IeUVqtqgL1Xsk5MjTS4PR62akCI",
+   "name": "madr27_p096.mp4",
+   "bytes": 18673865,
+   "md5": "58d6f373af3daeff69d83b5b708b00f6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1aSwWc-01nHZYk4UCU0_UbLg_YvA6VvJX&export=download&confirm=t",
-   "name": "m26.seg096.mp4",
-   "bytes": 22483574,
-   "md5": "246308f83fd0638e1d71f52518f69cff"
+   "url": "https://drive.google.com/uc?export=download&id=1vQq9UhE029L4j3n0FK3YYBDGN6c4Y5eu",
+   "name": "madr27_p097.mp4",
+   "bytes": 18542035,
+   "md5": "2b6d682f4f4de68289221614f3a15733"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1z63IY5WCiqCKGnxc_wQPtwSVxx7nVwOz&export=download&confirm=t",
-   "name": "m26.seg097.mp4",
-   "bytes": 21446753,
-   "md5": "270cc8a1f2300a5dce29eb2fa335441f"
+   "url": "https://drive.google.com/uc?export=download&id=1wpKxIsAMF_VAtgJUS06atsC8MhrFvrIf",
+   "name": "madr27_p098.mp4",
+   "bytes": 17521737,
+   "md5": "e1b100e6f2ca7557e584e8dbe181daf7"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1-WIwEqEBMV01cgILQ9XkPiPN4QjXVQW7&export=download&confirm=t",
-   "name": "m26.seg098.mp4",
-   "bytes": 21378822,
-   "md5": "cc44c0845c146e3ab071e540824a9355"
+   "url": "https://drive.google.com/uc?export=download&id=1ijC3ZnAMLrANvj7PjSKNCLL_IXnzJQZC",
+   "name": "madr27_p099.mp4",
+   "bytes": 14508870,
+   "md5": "698b7ecc0dcaa9e7e1c93a3943bae02c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Aj6-H7_Zf3gUKRQ4LgrcLyASOHOVArEb&export=download&confirm=t",
-   "name": "m26.seg099.mp4",
-   "bytes": 21690818,
-   "md5": "95a5f03ea3d3ce4deaeffd0d4e64a465"
+   "url": "https://drive.google.com/uc?export=download&id=1ijOCYFoU8eF2LqTAt9bDrNhLtlGv9nFW",
+   "name": "madr27_p100.mp4",
+   "bytes": 15933334,
+   "md5": "ab770950cbe7d6b7063837474a77b7b2"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1D3R5JqDfqpB7OiTqfCLljUzgztcV2VHL&export=download&confirm=t",
-   "name": "m26.seg100.mp4",
-   "bytes": 20760293,
-   "md5": "a457c706b057c51919caef880c10e9d4"
+   "url": "https://drive.google.com/uc?export=download&id=1EFzAcaU-8LP_Fi5VE5FmZzmliWr1QSPb",
+   "name": "madr27_p101.mp4",
+   "bytes": 16882678,
+   "md5": "11a080287cf773c07f4587a32dcce37d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1OSxtLt-iLJwyueSQPHkm92HZnvIYiEzi&export=download&confirm=t",
-   "name": "m26.seg101.mp4",
-   "bytes": 22184741,
-   "md5": "6bd8aff154a330d7ec909e17005a13ad"
+   "url": "https://drive.google.com/uc?export=download&id=1f3gpi5TqArJXk52M2RdP_Febcu6-PkYl",
+   "name": "madr27_p102.mp4",
+   "bytes": 15900142,
+   "md5": "83ada4ee1fb0898ced87dd48d8e94b64"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1I4MbMytZtEn1OfVTqbQD3v8jGbV28WV8&export=download&confirm=t",
-   "name": "m26.seg102.mp4",
-   "bytes": 21350834,
-   "md5": "77b248ad5ba299a0d3ddb8fc280cb679"
+   "url": "https://drive.google.com/uc?export=download&id=1gIwSHxFcT3O6zufeWN0AAZ1MeHQzaNWJ",
+   "name": "madr27_p103.mp4",
+   "bytes": 15347584,
+   "md5": "e8926ba2e39752e1141811130f611735"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1McK2F1Ono8C0KOkN4-oD4nQGlKJiWVjU&export=download&confirm=t",
-   "name": "m26.seg103.mp4",
-   "bytes": 21858011,
-   "md5": "b544c72ac717faea747d3561c80c5bcf"
+   "url": "https://drive.google.com/uc?export=download&id=1ws7vu43qtl8bW9Fyjktk4PBhNfet3K_G",
+   "name": "madr27_p104.mp4",
+   "bytes": 15259755,
+   "md5": "1aa620bb6aae9438dadcb902358301b3"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1_EDC3zAk3o9_lU45lNgN4Unhva_xFJr-&export=download&confirm=t",
-   "name": "m26.seg104.mp4",
-   "bytes": 22033206,
-   "md5": "707cf7c6e8938ce0a47fc0eacde04b67"
+   "url": "https://drive.google.com/uc?export=download&id=1yw6q7Mavic7LPap8S34OVjXB7rVbXDDK",
+   "name": "madr27_p105.mp4",
+   "bytes": 14509058,
+   "md5": "7b73dd928e495d85f698fad3860f5e4c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1oX4ebZDA8UiIYrsM5fqFe6nbb4fjQyhM&export=download&confirm=t",
-   "name": "m26.seg105.mp4",
-   "bytes": 21487802,
-   "md5": "160a892c2404cf8ef46d8f2726695d9d"
+   "url": "https://drive.google.com/uc?export=download&id=1XdEgVIqxWt3-d1iBxkpmv3fG8qRFixQN",
+   "name": "madr27_p106.mp4",
+   "bytes": 15392177,
+   "md5": "5190bd8c5e4fb88e40608d0e0df17ca3"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1HUSvgtWOTyNLx4Z0lqwAuK_jlxIPCM3x&export=download&confirm=t",
-   "name": "m26.seg106.mp4",
-   "bytes": 21520431,
-   "md5": "64f61978c460d7a6b06a557da5d4f6fa"
+   "url": "https://drive.google.com/uc?export=download&id=1yM4fPMtF_IItUicubaPHz4e2EXPhh5tR",
+   "name": "madr27_p107.mp4",
+   "bytes": 16636715,
+   "md5": "150e2fc661a53d65b7baa4aeb64bfc87"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1bWAj2itoKEJ-mc-ez4_iLHyEPZ3FIROY&export=download&confirm=t",
-   "name": "m26.seg107.mp4",
-   "bytes": 21972568,
-   "md5": "07ab27c67e190e3defdad529bcf19a56"
+   "url": "https://drive.google.com/uc?export=download&id=1dbjaJhS1zPWtDro3aP4ZU2yFkpYPo7A6",
+   "name": "madr27_p108.mp4",
+   "bytes": 15672538,
+   "md5": "943fc2be06c72d78ab51ec3f62b354f9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1BhCxkRUuAwGu6J46NRpAQGRX717_SbhL&export=download&confirm=t",
-   "name": "m26.seg108.mp4",
-   "bytes": 21208049,
-   "md5": "e9f54dfa54acac2c8043d0bec0df3d51"
+   "url": "https://drive.google.com/uc?export=download&id=18ielRTAIegoQHwmsWLegPihexCu5N5V4",
+   "name": "madr27_p109.mp4",
+   "bytes": 15274945,
+   "md5": "7ef77765f464507ec5f25aeaeda6b1e3"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1heCoGPTM7ON_FJ3-bgnA3K6Jxo97soF-&export=download&confirm=t",
-   "name": "m26.seg109.mp4",
-   "bytes": 21088635,
-   "md5": "eb63bdd78f263b1e187a99cd4eda943f"
+   "url": "https://drive.google.com/uc?export=download&id=1hfrY2O9vFqwmklXow-nOqVvGcyGt9KuB",
+   "name": "madr27_p110.mp4",
+   "bytes": 15199671,
+   "md5": "1afb03dca03dc53d580e9b2ead7b9252"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=16QsXrseMNO0v7-_dLjDbUXOuDuBqBxaP&export=download&confirm=t",
-   "name": "m26.seg110.mp4",
-   "bytes": 22264355,
-   "md5": "4640f9fc8a89db2e479ef678c3092add"
+   "url": "https://drive.google.com/uc?export=download&id=1xpfMMrPRqNOuXxbmgEUMN2mtnxuTkdU8",
+   "name": "madr27_p111.mp4",
+   "bytes": 14967965,
+   "md5": "e620f1a801ec99e5ef085a5f9cae00cf"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1xB5w5FvapDcmQ1V3U9LRBEtACDat0QZR&export=download&confirm=t",
-   "name": "m26.seg111.mp4",
-   "bytes": 19799468,
-   "md5": "7f790b1cded628560936b955dd660068"
+   "url": "https://drive.google.com/uc?export=download&id=1MR_0Sto9VUbiX8KGe-uHZ2kGXes_3hiq",
+   "name": "madr27_p112.mp4",
+   "bytes": 15145663,
+   "md5": "1724e5a9d9a0dde29a7bbfdf71d647af"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1MaUkLPma9d5-OyPKoXB_E2FUGwFKSAvd&export=download&confirm=t",
-   "name": "m26.seg112.mp4",
-   "bytes": 22173566,
-   "md5": "db253df1c23343e4b493078e98944b75"
+   "url": "https://drive.google.com/uc?export=download&id=1W1m8WdVGyBxrT5hg0cTEbVQvmVeOM4Om",
+   "name": "madr27_p113.mp4",
+   "bytes": 16056046,
+   "md5": "3ac6194a4902dcca6bacd639cf9b86d9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1j9PwYtwQuJ0yOdB233nBHmLWalU5gjKS&export=download&confirm=t",
-   "name": "m26.seg113.mp4",
-   "bytes": 22323463,
-   "md5": "f4df104f4f0ce1c10fb485cfdcdd8850"
+   "url": "https://drive.google.com/uc?export=download&id=14tQrO-9bEXU6e4ay2eTKRYzGAr2E633z",
+   "name": "madr27_p114.mp4",
+   "bytes": 15714103,
+   "md5": "95adb0dca1bfaa6766f45a5a6c0d8c80"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=13JtyfhignLP2Z8jYPv7gYITp03CtMXdC&export=download&confirm=t",
-   "name": "m26.seg114.mp4",
-   "bytes": 20570171,
-   "md5": "10303208c3e2a8d918f9397818374ab5"
+   "url": "https://drive.google.com/uc?export=download&id=1eW8f1vRgNSW45uyMhugbOcDiqftwO69_",
+   "name": "madr27_p115.mp4",
+   "bytes": 15016934,
+   "md5": "f931b69a609714c0217aeb4531650c8f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1gD8sZfw39rYBhKnNb3rCUxFslH4v3Iut&export=download&confirm=t",
-   "name": "m26.seg115.mp4",
-   "bytes": 21247773,
-   "md5": "87f374815e81e9a63034e0dc1e36221b"
+   "url": "https://drive.google.com/uc?export=download&id=1xo2ygadxcLrwwjPJtR-2SurI19zmHRhh",
+   "name": "madr27_p116.mp4",
+   "bytes": 14486703,
+   "md5": "b403c2f4740d054d85e7784aa2fed574"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1swwMcLiMnccIYwqK4BVcaWosDP0qEZOt&export=download&confirm=t",
-   "name": "m26.seg116.mp4",
-   "bytes": 22009610,
-   "md5": "50f029accce020a888cbbb9e398afdb0"
+   "url": "https://drive.google.com/uc?export=download&id=10yEkNAzIFhRey6zUOskz6K7HmCqYRU2O",
+   "name": "madr27_p117.mp4",
+   "bytes": 14861899,
+   "md5": "e0bf324047b65f3a8b03326600b2b524"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1PUyWgcMw4s1PTUZDt_rGOVEcDXoHYaAD&export=download&confirm=t",
-   "name": "m26.seg117.mp4",
-   "bytes": 21369447,
-   "md5": "9bdbf8e91edf75ab529479b32d9aac91"
+   "url": "https://drive.google.com/uc?export=download&id=1VZZ_gEPCCRABiajx6WHYkePDWoB1Yb6e",
+   "name": "madr27_p118.mp4",
+   "bytes": 14923716,
+   "md5": "0a261ca8be824c3cc1a4288848c0068e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1KERhzo5DKu-Q2FTZBzQLkvdzYrqZM3kl&export=download&confirm=t",
-   "name": "m26.seg118.mp4",
-   "bytes": 20812268,
-   "md5": "715202ee7bf9b046f47123304f3b4ecf"
+   "url": "https://drive.google.com/uc?export=download&id=1JOxfFC34WUdVfSCjE5A4czMOGUhhqHhA",
+   "name": "madr27_p119.mp4",
+   "bytes": 16311007,
+   "md5": "c6c58594e464748920de83b89ba60595"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1sUDG_kELB6uDCQizi5NjKh4Ei-XjVoQa&export=download&confirm=t",
-   "name": "m26.seg119.mp4",
-   "bytes": 21067193,
-   "md5": "eac4fad6501365b0deecd422c7a5fb60"
+   "url": "https://drive.google.com/uc?export=download&id=1_tGlfLx3MSnSUv0AjGOfGPyxGyMC_z_E",
+   "name": "madr27_p120.mp4",
+   "bytes": 16731485,
+   "md5": "5fc48e3c89fb644ecc96c86aa01fe822"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1OF8HQHOcIt19rdZewfp_f5KEmOKr7kx8&export=download&confirm=t",
-   "name": "m26.seg120.mp4",
-   "bytes": 21498747,
-   "md5": "77c2116323c9478af5c6ede25d905853"
+   "url": "https://drive.google.com/uc?export=download&id=1I5xRiztnbG1azSYcd0uX71ZkFn4yaRgF",
+   "name": "madr27_p121.mp4",
+   "bytes": 15554198,
+   "md5": "7203bbd358e9ec34497573223516d69e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=176N5x7jf4uNwGsA1VLMOZdXCkrusEfuU&export=download&confirm=t",
-   "name": "m26.seg121.mp4",
-   "bytes": 21300735,
-   "md5": "d3c072a460bd1f8a218a1e5154902fdf"
+   "url": "https://drive.google.com/uc?export=download&id=19vtd0G2OvrwPDpdnpoPdlaEi-4q_6jXP",
+   "name": "madr27_p122.mp4",
+   "bytes": 15008809,
+   "md5": "04ec0c4151e32c2a12357a33298f4371"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ArPlwaeZ8Lnte7Uob_I2nMMxJHcxmWrm&export=download&confirm=t",
-   "name": "m26.seg122.mp4",
-   "bytes": 22353832,
-   "md5": "c33ece93bdb8d13fe3dbe035443ed7b5"
+   "url": "https://drive.google.com/uc?export=download&id=1Wtd3c2WQEpByBlm50QQUOpur3mWuLYfi",
+   "name": "madr27_p123.mp4",
+   "bytes": 15116888,
+   "md5": "c79d67d0efecf8953f5cc7469d72a2da"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=16O_hV10N6jPG40ueGja0p-IydR3fFYm7&export=download&confirm=t",
-   "name": "m26.seg123.mp4",
-   "bytes": 20817323,
-   "md5": "95d90fcc22890146853c7e6b7dcdaa56"
+   "url": "https://drive.google.com/uc?export=download&id=1C4U5raN35DJFLDmjebQVITXbBeTrbAsp",
+   "name": "madr27_p124.mp4",
+   "bytes": 15278268,
+   "md5": "cc916cb1b7c3f38f4bf25aa9a5fb4477"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1_9sRIzEdSPMTd_2G-zsvX3EPYvGCxRCz&export=download&confirm=t",
-   "name": "m26.seg124.mp4",
-   "bytes": 21522213,
-   "md5": "50fd9f769a05f28cc0a2b8914f674566"
+   "url": "https://drive.google.com/uc?export=download&id=14fVNWOZGbOfZSOW8UYeMjf-sNvaCaZ0P",
+   "name": "madr27_p125.mp4",
+   "bytes": 15668522,
+   "md5": "298ca137a3199fe1a64e060b3150123e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1AYY6NlEHItu6EbrKVUFom1n4_qD7ICCm&export=download&confirm=t",
-   "name": "m26.seg125.mp4",
-   "bytes": 22262734,
-   "md5": "50bb3410a4db81f83b96c46fcd2aa487"
+   "url": "https://drive.google.com/uc?export=download&id=12uPezxBOtLENQOyIIlzN2kAQqUY6dsBV",
+   "name": "madr27_p126.mp4",
+   "bytes": 15883449,
+   "md5": "79aca24448ec6233c974e1d03fe8c1a6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1oJ3SHe_8CXaHEHgvqYcVxOy08dPDllg8&export=download&confirm=t",
-   "name": "m26.seg126.mp4",
-   "bytes": 21158489,
-   "md5": "d118991bbe620c19ca6d053e34f46973"
+   "url": "https://drive.google.com/uc?export=download&id=1EKLS1F_xEugSKrmA-hK5NZXkUGVrrcQN",
+   "name": "madr27_p127.mp4",
+   "bytes": 15507742,
+   "md5": "840df65d4b438bdeb76b47ca14a809f6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1MuwGvG-9fjsCLcqwqCZztzkj7Uz7KrdN&export=download&confirm=t",
-   "name": "m26.seg127.mp4",
-   "bytes": 21104392,
-   "md5": "d6906d6a5eaeffae3573f783e557f1bd"
+   "url": "https://drive.google.com/uc?export=download&id=1BNrZRsFilxU3nbhzTR8uHRDcx67tZiW5",
+   "name": "madr27_p128.mp4",
+   "bytes": 15086771,
+   "md5": "63193de6e2607390d1b0137fb10c81ac"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1DjXEsB5lewEXLTkDiIGJdYRwm5-Lh7em&export=download&confirm=t",
-   "name": "m26.seg128.mp4",
-   "bytes": 23310560,
-   "md5": "a2890b79e51cdd0a6453be5d64f8c1d5"
+   "url": "https://drive.google.com/uc?export=download&id=1Ju-HyD24JSMRxpU4rRjGMqEV9SYJ9cDy",
+   "name": "madr27_p129.mp4",
+   "bytes": 14863995,
+   "md5": "ebe6f0659f46ab7fddf62f3caa2319c7"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Wj24aQNRSgsVlhq04J0CTsFJFL0irrar&export=download&confirm=t",
-   "name": "m26.seg129.mp4",
-   "bytes": 20774286,
-   "md5": "3a2f4f11ae5a3f3e31701ba6b356e738"
+   "url": "https://drive.google.com/uc?export=download&id=13bF_AyKx0ZnJgjQmspWM32NtlNNxqdRM",
+   "name": "madr27_p130.mp4",
+   "bytes": 15047489,
+   "md5": "e0ff9213f27e88f9861be3a649ac0bfb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1uxJ8_IKQr4UmYJTkCtEDACxIRm5U1jSD&export=download&confirm=t",
-   "name": "m26.seg130.mp4",
-   "bytes": 22198958,
-   "md5": "44c61697a37e3aa671e8e05be0e9bd51"
+   "url": "https://drive.google.com/uc?export=download&id=1XgG_b99XOnsK8DS0fcdqRryaQC2tbOZU",
+   "name": "madr27_p131.mp4",
+   "bytes": 16030903,
+   "md5": "cbe843a7ccab9419319e5b2865065f35"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1bTOcLiVdwayDJ9hWU1uxBrPye0WrkMwN&export=download&confirm=t",
-   "name": "m26.seg131.mp4",
-   "bytes": 20936415,
-   "md5": "32efc375b4b32883ecf7fc0c56326dfb"
+   "url": "https://drive.google.com/uc?export=download&id=1OOn59cSPDX5z3ZAL2u_0CBmC1jycgkIZ",
+   "name": "madr27_p132.mp4",
+   "bytes": 16704257,
+   "md5": "6efcbd7efe1977bb6346db3becc26a1d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1aAi-V8ZTBVEmtGoY6THJcrSpoaN98K81&export=download&confirm=t",
-   "name": "m26.seg132.mp4",
-   "bytes": 21929979,
-   "md5": "d65d2b272ee9d8dd4f1b025364504724"
+   "url": "https://drive.google.com/uc?export=download&id=1WgttwRvJ5FJ3pBg8zZKLQ4jkoO_nJWXa",
+   "name": "madr27_p133.mp4",
+   "bytes": 16394626,
+   "md5": "b460c27853539ce93ecb95e00a540e7c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1c_VyP4Y39NGmkcIkuf370zDnWufe5flS&export=download&confirm=t",
-   "name": "m26.seg133.mp4",
-   "bytes": 20841813,
-   "md5": "36d0196bfe5bf1da53f1ab436be38bab"
+   "url": "https://drive.google.com/uc?export=download&id=1FgMobDoQc2QpzgrlO9hZzYvm-gF87IPy",
+   "name": "madr27_p134.mp4",
+   "bytes": 14886417,
+   "md5": "659eed76832e85d952b29db21eb6899a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1V6QOcZjEt0RFKQRahG7OS6B4653M8C0R&export=download&confirm=t",
-   "name": "m26.seg134.mp4",
-   "bytes": 20993187,
-   "md5": "0d05b6a06d61c77ed59f31507a00ef4e"
+   "url": "https://drive.google.com/uc?export=download&id=1DZhlNMPXVTm66BblYaWHu-VmVkRIt9Uf",
+   "name": "madr27_p135.mp4",
+   "bytes": 15870257,
+   "md5": "0effc4eac0540e7f5266807646a51507"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1dNN0WT2cVU1c4Yze8jVR07BZnBdvlT3a&export=download&confirm=t",
-   "name": "m26.seg135.mp4",
-   "bytes": 22173342,
-   "md5": "3a81e3357a1ebc33f7fd1604046543ac"
+   "url": "https://drive.google.com/uc?export=download&id=15GhzB4J6enpxCnuG0Tmq1NGJFaOf0rtt",
+   "name": "madr27_p136.mp4",
+   "bytes": 14764455,
+   "md5": "d328e8085127422983eaa9fdc4437683"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1UAwnREOcqE8s-thl-4rQkPbOxIV-CbvR&export=download&confirm=t",
-   "name": "m26.seg136.mp4",
-   "bytes": 21567513,
-   "md5": "4b62953a3ac28bbeb1dd6269b9ccb60d"
+   "url": "https://drive.google.com/uc?export=download&id=1vj75LXG11j99b5HE-RlTAScmgQpV3Xyg",
+   "name": "madr27_p137.mp4",
+   "bytes": 14780453,
+   "md5": "aba533152748b8f7bf5c6ac7155f0c4a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1StIHhdixgxc_VH5FraVupDtpkduZo8lN&export=download&confirm=t",
-   "name": "m26.seg137.mp4",
-   "bytes": 21186259,
-   "md5": "baba79fb090871cc3132f0e59abfc5bc"
+   "url": "https://drive.google.com/uc?export=download&id=15HrPvhcvVzFIRn-OdWBNanFhZ2guBZy4",
+   "name": "madr27_p138.mp4",
+   "bytes": 15949189,
+   "md5": "94ea2a9ad5eca7db996837829b84aa69"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1UjeSqs4lkp2D5ZgmELZCXPZIIvUYQPuk&export=download&confirm=t",
-   "name": "m26.seg138.mp4",
-   "bytes": 22158173,
-   "md5": "d03e68d4930074bbfad4d54f02fac36b"
+   "url": "https://drive.google.com/uc?export=download&id=1n5c4-Q95sfC4zP4I44nLb5g7WKA8w9Ut",
+   "name": "madr27_p139.mp4",
+   "bytes": 16538408,
+   "md5": "a7c046506aceb947983847fd88a90638"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14kr9npRe0V1CUL-JyyW8xSES_lscZ1Qy&export=download&confirm=t",
-   "name": "m26.seg139.mp4",
-   "bytes": 20795526,
-   "md5": "cadcd9c003c2958a486973529e0dbcc5"
+   "url": "https://drive.google.com/uc?export=download&id=1cmhqebE5JdGENpBjcpwOtm2oBGlhsj11",
+   "name": "madr27_p140.mp4",
+   "bytes": 15076491,
+   "md5": "75bdcc439b1afb30003f17ddec46979b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1RG3878k4rKXx7V4fKdJz_YwNd7w88Xgl&export=download&confirm=t",
-   "name": "m26.seg140.mp4",
-   "bytes": 22233851,
-   "md5": "5fa760a68422b1dfed2515d9b8a7d8e4"
+   "url": "https://drive.google.com/uc?export=download&id=1WDEYmjLWCAxstYI136Mh2l6Qvfv5Wydw",
+   "name": "madr27_p141.mp4",
+   "bytes": 14845576,
+   "md5": "8d48c4d8dcaa8d99c657cb8ab38c8e92"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1UL5LuT7wJ_ToksItdgXCGHi4lbLbCWAj&export=download&confirm=t",
-   "name": "m26.seg141.mp4",
-   "bytes": 22222647,
-   "md5": "eaef6792e75bc83a5664fe4c106111a2"
+   "url": "https://drive.google.com/uc?export=download&id=1eQgXQFmc2Q9q7GacYesqtZ4dEFmKW-cA",
+   "name": "madr27_p142.mp4",
+   "bytes": 14777941,
+   "md5": "d0a4047f7a267f72af7cbe63ef806adf"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1LeCLJTrp6w8-JaBTvUvVC2Z2wFFosez-&export=download&confirm=t",
-   "name": "m26.seg142.mp4",
-   "bytes": 20033004,
-   "md5": "483381c4e71fe3b93d62caa89ae2dfba"
+   "url": "https://drive.google.com/uc?export=download&id=1v0NWowrh3Pf2RcWDtGXBDeFz4vcNh-4C",
+   "name": "madr27_p143.mp4",
+   "bytes": 15257932,
+   "md5": "fee0e3d894bfe8b4cdbb44e6285b67e9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Ui7B4Z0qJyhKYc2Dvpa99ELPCYX3BC1V&export=download&confirm=t",
-   "name": "m26.seg143.mp4",
-   "bytes": 23000589,
-   "md5": "480383c5cef04b7d32aa4676e9566e75"
+   "url": "https://drive.google.com/uc?export=download&id=1Xf8YeeHkX1ELqfOCdni79FHBA4_qqXbt",
+   "name": "madr27_p144.mp4",
+   "bytes": 16417146,
+   "md5": "cff0df0376d8219036da9eb54d65497c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1FKvtIYcA4bVqGPCxJmRF-gYtODehjPWE&export=download&confirm=t",
-   "name": "m26.seg144.mp4",
-   "bytes": 20918925,
-   "md5": "a331d8aff703641973e8bf5ce7f7fc7a"
+   "url": "https://drive.google.com/uc?export=download&id=1qspnQK2pyqGm2-Lr6BC5e1MPgeSS_ILA",
+   "name": "madr27_p145.mp4",
+   "bytes": 16338065,
+   "md5": "2cb6e42f654b1afafb6acc3aa1ac8d4d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ewAI-OyJnpMu4R16qENnKC3tXsSP9G1E&export=download&confirm=t",
-   "name": "m26.seg145.mp4",
-   "bytes": 22501456,
-   "md5": "772e83f1d1df204c9b6eff96e9ecfaf5"
+   "url": "https://drive.google.com/uc?export=download&id=1qZR8dcaXjiLJQH7FCKcjXfE8CmLDnXq5",
+   "name": "madr27_p146.mp4",
+   "bytes": 15094518,
+   "md5": "f79a08c473faa1d2de67aad6aa36d04e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1HIOLYkmlphGdCOoQ-KC4uINOxU5t6MYk&export=download&confirm=t",
-   "name": "m26.seg146.mp4",
-   "bytes": 20970953,
-   "md5": "bba6c4845e154268dbe37c2c5ec562e2"
+   "url": "https://drive.google.com/uc?export=download&id=1uI1KZeIhwv6lftAUhmVB6mjxJL8eRzKn",
+   "name": "madr27_p147.mp4",
+   "bytes": 15003416,
+   "md5": "aeb80e0455f1c81a074ae3525c4ccff9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1RCNYGzU7PZs9tXufG7Gv366JdUdoDuDz&export=download&confirm=t",
-   "name": "m26.seg147.mp4",
-   "bytes": 20157029,
-   "md5": "af94286f9d87328ef54377f8d5625622"
+   "url": "https://drive.google.com/uc?export=download&id=12JLYy2oS_gOjmBAAieOAu_rVhq1FeXDe",
+   "name": "madr27_p148.mp4",
+   "bytes": 15062502,
+   "md5": "7508fafc55d626eaf16abe8b78ec8d37"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1EX6V4HnIbmX5KKlyxgM2AyDXFXa0MV3u&export=download&confirm=t",
-   "name": "m26.seg148.mp4",
-   "bytes": 22955916,
-   "md5": "a98b93fc79933d28e2b01aff30bf18f3"
+   "url": "https://drive.google.com/uc?export=download&id=10AtNLsohCkPN6OQ-dXDppbkRz6gBqrPP",
+   "name": "madr27_p149.mp4",
+   "bytes": 15544075,
+   "md5": "30d8567b34f3aa2c1cf009a24ee26c03"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1OQde3j4xmTZK08jNdwl9iBjiGZ7f0ZYJ&export=download&confirm=t",
-   "name": "m26.seg149.mp4",
-   "bytes": 20101308,
-   "md5": "6928f125617a03c4a739ab4878fc6e7b"
+   "url": "https://drive.google.com/uc?export=download&id=1_OlbiTiuzR7aJRelbxeN1FVJ6OIJcFkZ",
+   "name": "madr27_p150.mp4",
+   "bytes": 16286069,
+   "md5": "65fed6c8d2580b5a4de9d30ceac8892b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1R7GhEM7qP2mCkC-A7N3NC4q6SrjQbgw6&export=download&confirm=t",
-   "name": "m26.seg150.mp4",
-   "bytes": 21616378,
-   "md5": "b7ae728fab8d32cf06f9d764b72dfdd7"
+   "url": "https://drive.google.com/uc?export=download&id=1YNF-6gwkdpTyH6oCl8Ux-Ki9YeiibZ21",
+   "name": "madr27_p151.mp4",
+   "bytes": 16419245,
+   "md5": "7406bcc736909bf9bbf7a8cdc0ede553"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1NuBupv7Vb3_lJYwUh7_b56bE240dqnHr&export=download&confirm=t",
-   "name": "m26.seg151.mp4",
-   "bytes": 23278090,
-   "md5": "dc3cbe07c410340f785af7b0beb60145"
+   "url": "https://drive.google.com/uc?export=download&id=1qPDbGeTvNbJeICBuEQ1fK9ACybmAAz8x",
+   "name": "madr27_p152.mp4",
+   "bytes": 16060504,
+   "md5": "e82dd177d5d78551aec3f6fbf7fb861b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1qvyBIQJvMOV_tGDfZ5Ac60hQVpsLh56r&export=download&confirm=t",
-   "name": "m26.seg152.mp4",
-   "bytes": 21893046,
-   "md5": "13b59396cf6d6e7b8f09f941c72c42e9"
+   "url": "https://drive.google.com/uc?export=download&id=1Shd1020m2ZKmrN-4ThQ_yDXg0X-qZe7s",
+   "name": "madr27_p153.mp4",
+   "bytes": 15538396,
+   "md5": "59b56a3d80990159e5b0be0a742d8b3c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=13nw7L9-15RMorLME8xRAOgkWY963kw6v&export=download&confirm=t",
-   "name": "m26.seg153.mp4",
-   "bytes": 20504508,
-   "md5": "d4c8ae768a9ff28aa5b6decbf6d55eda"
+   "url": "https://drive.google.com/uc?export=download&id=1mtuKZY8dHyAtL3w-oxcBMNdDEZ34l2N5",
+   "name": "madr27_p154.mp4",
+   "bytes": 15612089,
+   "md5": "bcc10f54991dd3a88a2b28f8a9bdb879"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1wM9PsRr9JgpqjjptKSPUUOWCsjIdiplu&export=download&confirm=t",
-   "name": "m26.seg154.mp4",
-   "bytes": 22672072,
-   "md5": "1d4e0f6e17daa412663f1c7d6ec603f0"
+   "url": "https://drive.google.com/uc?export=download&id=184sAxgsjj9GBIOE7uvzgPkc-e2-985pb",
+   "name": "madr27_p155.mp4",
+   "bytes": 14897625,
+   "md5": "49d2aea0154bb002f2e506118a4ce68e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1IZb_4ksGnpO3VnBKS3QghiAk8mFJIEvh&export=download&confirm=t",
-   "name": "m26.seg155.mp4",
-   "bytes": 20436896,
-   "md5": "62e94071a0dc30360c43f91e8bf331d4"
+   "url": "https://drive.google.com/uc?export=download&id=1kxQHz5lMdijH5Q9JLJMT-maPGKoHX6pN",
+   "name": "madr27_p156.mp4",
+   "bytes": 15518103,
+   "md5": "14184362d44648bed5f82bd8a52ae129"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1QW4E1XKUAMsygRHL8-Ml8qx3ZpQK9ciO&export=download&confirm=t",
-   "name": "m26.seg156.mp4",
-   "bytes": 21918239,
-   "md5": "94d7beae0244b54bad70d8bef95a8b72"
+   "url": "https://drive.google.com/uc?export=download&id=1kt5Yu-YJ2eEjFC0V78qjMwIS1eDyCdvq",
+   "name": "madr27_p157.mp4",
+   "bytes": 16531913,
+   "md5": "5dda9d1c0063b7a3406534dd64e140be"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=16vVb9qIwv0QcZRnhsFCenEM0wubDn55w&export=download&confirm=t",
-   "name": "m26.seg157.mp4",
-   "bytes": 21778263,
-   "md5": "ca7e6c5f079ca6874d22fee85e43685e"
+   "url": "https://drive.google.com/uc?export=download&id=1OcM-wk14OOgborZcfqQhZyxdVXvnRUBj",
+   "name": "madr27_p158.mp4",
+   "bytes": 16318452,
+   "md5": "447b32f9ee6d7e494cf14a375b7a67bc"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=16tFGeBU7J0S_1zrxLMIkTNv3aR56jWVu&export=download&confirm=t",
-   "name": "m26.seg158.mp4",
-   "bytes": 21294772,
-   "md5": "ce633b55da49b1e5b7a67ac1262ce5c7"
+   "url": "https://drive.google.com/uc?export=download&id=1edX9a2zW5pSwKXW57k21c45lkZ2Tv3hf",
+   "name": "madr27_p159.mp4",
+   "bytes": 18463690,
+   "md5": "31293ebcc9e5bcbe829b85b79e0a4f3f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1au1qINLsVv1uaJDPqu34_EXo0KZ82Zse&export=download&confirm=t",
-   "name": "m26.seg159.mp4",
-   "bytes": 21294539,
-   "md5": "2604850537d34d65c7117ef3079af770"
+   "url": "https://drive.google.com/uc?export=download&id=1q5kGT7xj4aasQ_JBI6jskuYfV-kGjbxr",
+   "name": "madr27_p160.mp4",
+   "bytes": 19329923,
+   "md5": "21b75e340c334352895c1c779bb47adb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1F_zyK7OpGMLZXwNKZSqja27c2rEghBh1&export=download&confirm=t",
-   "name": "m26.seg160.mp4",
-   "bytes": 21361827,
-   "md5": "1cf4b492aa4b7f3dcac28127093d8734"
+   "url": "https://drive.google.com/uc?export=download&id=11na3lmu0Y8y7FqD2NnE99PXo4VduWg--",
+   "name": "madr27_p161.mp4",
+   "bytes": 18867503,
+   "md5": "6979ec1000dbd58c42e4d30d1e443c61"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Y2JK5HtldqGBJQVxvhw6gPxaPKgiADJd&export=download&confirm=t",
-   "name": "m26.seg161.mp4",
-   "bytes": 22211091,
-   "md5": "606f43200539074ada66b8777fa0aa26"
+   "url": "https://drive.google.com/uc?export=download&id=1wzb7PmvefmGN4-dFJLPmik5hVljzk-Yp",
+   "name": "madr27_p162.mp4",
+   "bytes": 18578430,
+   "md5": "5b1bd66b8d06e708582dc838d06fc25e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1wnybLN3zApT0uSaZFR81_8A6vd6cIyIS&export=download&confirm=t",
-   "name": "m26.seg162.mp4",
-   "bytes": 21377658,
-   "md5": "764a5e228ff56712929281d9a37ef6fd"
+   "url": "https://drive.google.com/uc?export=download&id=1NwN0_rUQ4ot61mytCzgw-KDccd8oEf2U",
+   "name": "madr27_p163.mp4",
+   "bytes": 18311475,
+   "md5": "48dd156a2ca0b21d38178b3d9a7a6255"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=15Tq9GCX_Q1zFZCgKZy4OAjggt17k1HOm&export=download&confirm=t",
-   "name": "m26.seg163.mp4",
-   "bytes": 21500198,
-   "md5": "79f7c657d60aebbbc6f91a130f136136"
+   "url": "https://drive.google.com/uc?export=download&id=1s8vkDqhZnAHBQTc80lYJBMKTx4b6tTmb",
+   "name": "madr27_p164.mp4",
+   "bytes": 18739543,
+   "md5": "45fcd3a96bf6d9afc58c5adcec69d9fd"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ycGsnflDnjqrfXdEk4G0ySTAJ-tRtvzo&export=download&confirm=t",
-   "name": "m26.seg164.mp4",
-   "bytes": 21430013,
-   "md5": "cb0d55bebd0d8251c284fd7f7056a0cf"
+   "url": "https://drive.google.com/uc?export=download&id=1dnF6hkPlbQNcUJRx2pKXrP7vEgvPQzId",
+   "name": "madr27_p165.mp4",
+   "bytes": 18924121,
+   "md5": "d1ff86593cd417bf6caf0a568bc748e7"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1tj7nlAi78tlQ3XLdVmNveEG95kjG46Q1&export=download&confirm=t",
-   "name": "m26.seg165.mp4",
-   "bytes": 21459740,
-   "md5": "e6542f6677dbf90e725b6b8d8b3ff9b0"
+   "url": "https://drive.google.com/uc?export=download&id=193wo5s8rMBNqU6d7sL0psjoriXHePQp0",
+   "name": "madr27_p166.mp4",
+   "bytes": 18452915,
+   "md5": "f7a2e202f5a5a7c5e6a21da723388e22"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Yial7MLhfJuWhi10UhulforsBC9HF3RE&export=download&confirm=t",
-   "name": "m26.seg166.mp4",
-   "bytes": 21398004,
-   "md5": "273835fbb806341d46ec8854af220043"
+   "url": "https://drive.google.com/uc?export=download&id=1H40PX0teootR8szjujToRgtRsQW_PFgz",
+   "name": "madr27_p167.mp4",
+   "bytes": 18434193,
+   "md5": "5556c2f39a9d1c6d5af2a09300a43190"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14l-mcHy-1Rszg-LLbWQD-VNDfsyn5epn&export=download&confirm=t",
-   "name": "m26.seg167.mp4",
-   "bytes": 21482123,
-   "md5": "08acd7b8c48d001504d16734d299ffac"
+   "url": "https://drive.google.com/uc?export=download&id=1xuwoGqf8U61vILK1_rmJb1QUWOLyCqcC",
+   "name": "madr27_p168.mp4",
+   "bytes": 18865143,
+   "md5": "5bd1f10e3bb3e753a6ea02eb3488f028"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1bWJWwbw6DmKhIb5ysdC-b-0sgky_j_m0&export=download&confirm=t",
-   "name": "m26.seg168.mp4",
-   "bytes": 21366661,
-   "md5": "34ffe9aad63ba553fc8100a201f0b679"
+   "url": "https://drive.google.com/uc?export=download&id=1w_IkxFxpe2flEOY9uMP2L7iKkAKdNI75",
+   "name": "madr27_p169.mp4",
+   "bytes": 18790031,
+   "md5": "ab77f448c2312e147622b62190aed2d6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1mk2EKU3TQNDjuwXZ8BEjDttlOf6qbeOM&export=download&confirm=t",
-   "name": "m26.seg169.mp4",
-   "bytes": 21374037,
-   "md5": "1d076f06af41b97b2345785c5a6713d0"
+   "url": "https://drive.google.com/uc?export=download&id=1fz1BEcnz1j7Aafu-CyYzTEUAaLzdvUYU",
+   "name": "madr27_p170.mp4",
+   "bytes": 18299141,
+   "md5": "1762888d9b8ad27a11c4690bc17e1f47"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=18yxbRZRttSqnAE48j-Mj-h88zIDb4xQo&export=download&confirm=t",
-   "name": "m26.seg170.mp4",
-   "bytes": 21469635,
-   "md5": "f79a9fa1b2f98a0b57aa23843251a0d5"
+   "url": "https://drive.google.com/uc?export=download&id=1o7GkUytaSZG-P_WwfsjtoOqLD3DZhxgW",
+   "name": "madr27_p171.mp4",
+   "bytes": 18697301,
+   "md5": "872c329cf7b85f01c39ce5cc0b9ebf30"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1IcdFNJSsibpRY8tXFv-4DKrWf2xRY0Wg&export=download&confirm=t",
-   "name": "m26.seg171.mp4",
-   "bytes": 21437325,
-   "md5": "966ca9e052d960288a49674e7fe599e7"
+   "url": "https://drive.google.com/uc?export=download&id=1DzWQWFa9IR2SS0me5aO4EKZaJfC7fZSi",
+   "name": "madr27_p172.mp4",
+   "bytes": 19101327,
+   "md5": "62335894e3ca4b965b82e24ff58045df"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ndF2xyfnk3Anbua_p9E-DhLYcowLuxLM&export=download&confirm=t",
-   "name": "m26.seg172.mp4",
-   "bytes": 21632677,
-   "md5": "23c129eaa0e1873a1c54285f6caf6a79"
+   "url": "https://drive.google.com/uc?export=download&id=1SVbSK9__WXG2H2c8waERsbFKWI1iO9b6",
+   "name": "madr27_p173.mp4",
+   "bytes": 18830486,
+   "md5": "74d5b626e32d0d0ff3f8dc4e91de4930"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1iLquMoM-odtnY1YrDZoYAt37TxUeOvYS&export=download&confirm=t",
-   "name": "m26.seg173.mp4",
-   "bytes": 20539499,
-   "md5": "70633e30fd9957614fadae2b0ca4dd1b"
+   "url": "https://drive.google.com/uc?export=download&id=1bt4Qx1ymk5helmk28r4vzw95ZH4UGGSI",
+   "name": "madr27_p174.mp4",
+   "bytes": 18603005,
+   "md5": "f2ffcea64747ffa415742d4d4a459100"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ehwKT72PSEco-1rYRbiP_pd3ZU5N6h5w&export=download&confirm=t",
-   "name": "m26.seg174.mp4",
-   "bytes": 21477055,
-   "md5": "bdfb19c5cedc65d0655e9a8bf564a2dd"
+   "url": "https://drive.google.com/uc?export=download&id=1EzgCu3-HEqNhAqaTRteeiDg4_tqaJYJg",
+   "name": "madr27_p175.mp4",
+   "bytes": 18949770,
+   "md5": "d03ca7a5f9666ec734bd73f94607d09f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1PpA6hbDFcs_3euOiTPZluuiQbWuf6hD1&export=download&confirm=t",
-   "name": "m26.seg175.mp4",
-   "bytes": 21374495,
-   "md5": "da36f08cb5fe73819638195913e30b6d"
+   "url": "https://drive.google.com/uc?export=download&id=1fg9K00HG6bkqyIHKNZmWsd_r0c3-y3FV",
+   "name": "madr27_p176.mp4",
+   "bytes": 18796931,
+   "md5": "41fadfb68b70bee3df42a698c8afb467"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1dhkOwZvsH-blaKhvCHiWDTqI3X08RjPJ&export=download&confirm=t",
-   "name": "m26.seg176.mp4",
-   "bytes": 21456239,
-   "md5": "a13d980882c2a534c269f52eda377e7d"
+   "url": "https://drive.google.com/uc?export=download&id=12srowafC69b7c-PhRw2jBsiOp591cme2",
+   "name": "madr27_p177.mp4",
+   "bytes": 18747360,
+   "md5": "2b621a0e2af2e4332988a498149810a5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1qOVjtG9GD-axwfj-GP6vQq_JO8t5jSO6&export=download&confirm=t",
-   "name": "m26.seg177.mp4",
-   "bytes": 21468616,
-   "md5": "8e8fe3d1646afd894483a769cab05075"
+   "url": "https://drive.google.com/uc?export=download&id=1xZpfp-tsO9Xa5KNImzwdD4TXaqB40p3u",
+   "name": "madr27_p178.mp4",
+   "bytes": 18548894,
+   "md5": "861a6f1a45755a7877f8e50acf4c55ec"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1CwXU5f8YgKFd8EC0ESTsweR-qd1cRhSq&export=download&confirm=t",
-   "name": "m26.seg178.mp4",
-   "bytes": 21463746,
-   "md5": "9c71da8e98593e1ba9a5c1c31a8bdc31"
+   "url": "https://drive.google.com/uc?export=download&id=1bRxJlgcHxHeA8wSL65UPxowR7SUKzGNI",
+   "name": "madr27_p179.mp4",
+   "bytes": 18935112,
+   "md5": "3d7eee56d4c99012a68fbba8cb0897b8"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1INKNOXKeOZ8zDUb4aJVNI08zq7CltqSH&export=download&confirm=t",
-   "name": "m26.seg179.mp4",
-   "bytes": 21452218,
-   "md5": "b73f6e75e991bb279f2f3aa49cea76a7"
+   "url": "https://drive.google.com/uc?export=download&id=1qSRchbgXv0Iv-whb3ySGXkyJLHxHk36Q",
+   "name": "madr27_p180.mp4",
+   "bytes": 19268470,
+   "md5": "f82a22a528a0db50b765e3bc898d6f65"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1w3olBWq5RngvsESoFybo-R9yln3GdwAt&export=download&confirm=t",
-   "name": "m26.seg180.mp4",
-   "bytes": 21429382,
-   "md5": "fb3d5571a8c48eb3bafc6fcf9ed43cee"
+   "url": "https://drive.google.com/uc?export=download&id=1p19amxKP4ELGlMvt9pPcH-Pm4DACsYHb",
+   "name": "madr27_p181.mp4",
+   "bytes": 18777779,
+   "md5": "4d88d3d15ddfc7438dcfc06d1d0152c6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=10FkzgYz0FXI3rjpm4gJRnq6vT_ovzUP4&export=download&confirm=t",
-   "name": "m26.seg181.mp4",
-   "bytes": 21481732,
-   "md5": "eb154043accf9ca7b1c2c2224544dcbe"
+   "url": "https://drive.google.com/uc?export=download&id=1ObW3gEGc6lVm4rU3nJ1uXwTViE57b8Iy",
+   "name": "madr27_p182.mp4",
+   "bytes": 18713142,
+   "md5": "cf61f1deaa57c19c7e9591470e1aa825"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1uAiCPfrOo7fuy8hX0fn6otoQ68abKOBt&export=download&confirm=t",
-   "name": "m26.seg182.mp4",
-   "bytes": 21514630,
-   "md5": "04c660e1c95b11dfe339f8c4953914ba"
+   "url": "https://drive.google.com/uc?export=download&id=1dVDglbLAMG7fMzfGu3_f6I42ITT1MbwL",
+   "name": "madr27_p183.mp4",
+   "bytes": 19145522,
+   "md5": "2c77d2ba29e193af831afbfef6752b0b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1TgUFP4BaQYuZTru74rffxba4QHof1cg9&export=download&confirm=t",
-   "name": "m26.seg183.mp4",
-   "bytes": 21549775,
-   "md5": "5f0d4719edf2f13b9e26b422916a869f"
+   "url": "https://drive.google.com/uc?export=download&id=1C4sxmR_Jvr65pZsFWk8879cbf3VvTLeo",
+   "name": "madr27_p184.mp4",
+   "bytes": 18974082,
+   "md5": "582e31c784efd7507ba35ae439539617"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1_S3TXGGRQTOeDwzTOUvAgrypYtwl8d78&export=download&confirm=t",
-   "name": "m26.seg184.mp4",
-   "bytes": 21419463,
-   "md5": "cebce5705d1192e146cb2dda8fa1cf28"
+   "url": "https://drive.google.com/uc?export=download&id=1CxpfBvwjRWXoVXmuwFKtXzlQpP1-Yiou",
+   "name": "madr27_p185.mp4",
+   "bytes": 18756987,
+   "md5": "5be9bcbd64cb690950670ca002bac3df"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1vprns3_jQFJzVG8LzqlxAIvOB40O76R5&export=download&confirm=t",
-   "name": "m26.seg185.mp4",
-   "bytes": 22584849,
-   "md5": "7ad6694ebf70b7d59b3cb9e8945a7f1f"
+   "url": "https://drive.google.com/uc?export=download&id=1h4XCjzUX5puZzygXjNm_IZslwiPNsXtX",
+   "name": "madr27_p186.mp4",
+   "bytes": 19231092,
+   "md5": "4fb3b6370488d89bd0fae88a0623e8b2"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1SGfYdw-9lFKi4U9Y16fVNPAi0C0KnYY_&export=download&confirm=t",
-   "name": "m26.seg186.mp4",
-   "bytes": 21458039,
-   "md5": "82a9f450b904b694de0b61451ec8e2c7"
+   "url": "https://drive.google.com/uc?export=download&id=1Pa3OlA-4SHf9OABnj6OM5py1LsK9OkMs",
+   "name": "madr27_p187.mp4",
+   "bytes": 19856429,
+   "md5": "45c53e2857b22f8f8e3d77f1e6bcc7ba"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1aOOQYA9oTFK-fuIBxVssLSAiSUQ_jCzG&export=download&confirm=t",
-   "name": "m26.seg187.mp4",
-   "bytes": 21565681,
-   "md5": "5d96a31163b885c202f763f26b7a4fda"
+   "url": "https://drive.google.com/uc?export=download&id=1nsumAMaEyZwRBwYIwDVKJQ3izJl4dqy4",
+   "name": "madr27_p188.mp4",
+   "bytes": 19098115,
+   "md5": "20a8187d32029daa0cca77c9cba2fe2d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1K9PjBTV64ugnzx5OaJnhgUZshPe1fLvl&export=download&confirm=t",
-   "name": "m26.seg188.mp4",
-   "bytes": 20725259,
-   "md5": "31ed59a9381b76a61d1a6d08268b0afe"
+   "url": "https://drive.google.com/uc?export=download&id=1gMrD_CFM3gslM2UR9a__othKFxpKS_L0",
+   "name": "madr27_p189.mp4",
+   "bytes": 18255394,
+   "md5": "10ff89ca3e9a69e9a39190986690e393"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1IoQAQmul95YidKShTf1_dZNjg7DHR52F&export=download&confirm=t",
-   "name": "m26.seg189.mp4",
-   "bytes": 21563521,
-   "md5": "e3cf81559540b7e839599b4fe8a8628d"
+   "url": "https://drive.google.com/uc?export=download&id=1c-icujBQFBDHEDP09qkXQhIeH-QewcHv",
+   "name": "madr27_p190.mp4",
+   "bytes": 18474512,
+   "md5": "197179bd5176e3b225aa0e29ab86eb1a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1K2dOpFuSi0o67uXzwHYxBnD6fkWJ5y11&export=download&confirm=t",
-   "name": "m26.seg190.mp4",
-   "bytes": 21527668,
-   "md5": "b016bfaa465a12387eac29fcf843df0e"
+   "url": "https://drive.google.com/uc?export=download&id=16GYrI7W2tV1C-HzLWqAePVe4V0ZNQDIJ",
+   "name": "madr27_p191.mp4",
+   "bytes": 16818091,
+   "md5": "aab58e92fb1edfaed9e11ae65deb96d5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1pAwnn1-a3Y2U0I5nJpzBA_s_AKHd1aiJ&export=download&confirm=t",
-   "name": "m26.seg191.mp4",
-   "bytes": 21920513,
-   "md5": "2ae80eb64ea9411d0323781220dbe745"
+   "url": "https://drive.google.com/uc?export=download&id=1HBABezSw5a2aD5NFsDZhl5ZcQuY3kp3E",
+   "name": "madr27_p192.mp4",
+   "bytes": 15116691,
+   "md5": "75888019f1d2be0be160f6d8f1de813e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1xwMdLz5CP-2BXHDPU8M31JXSPfmPWbE0&export=download&confirm=t",
-   "name": "m26.seg192.mp4",
-   "bytes": 21057129,
-   "md5": "736e44ed10406deb88be9ef3b1d29fa9"
+   "url": "https://drive.google.com/uc?export=download&id=1pPLYWdyHAPRmfD09dsiDG3kpmBWizux0",
+   "name": "madr27_p193.mp4",
+   "bytes": 15835047,
+   "md5": "96931acc94568ad4dc1a6d4b0a782c50"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=15jhvZj69uztFUas2boUUQjs_B90cozpj&export=download&confirm=t",
-   "name": "m26.seg193.mp4",
-   "bytes": 22065475,
-   "md5": "e6709186e2d8f07f9b98f04f4d92ac2d"
+   "url": "https://drive.google.com/uc?export=download&id=1sek0mB9IRN8Il1l6pn-SDdB3FAsiT7gM",
+   "name": "madr27_p194.mp4",
+   "bytes": 16049906,
+   "md5": "f14de6931b0754a1131aaf88f2a04211"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1vcem21ynntVMwLsdfreX2Uphd0RNbgQv&export=download&confirm=t",
-   "name": "m26.seg194.mp4",
-   "bytes": 21497975,
-   "md5": "484f1a3fcc945685e1a0b1a8c36c3788"
+   "url": "https://drive.google.com/uc?export=download&id=1BG3Y1zBVZVWFuwP-nvKAZNvK8TAweB3r",
+   "name": "madr27_p195.mp4",
+   "bytes": 17096734,
+   "md5": "e2b809895fe596a678f5cb57009de355"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1aezpwiXvHoVQbdZDXo98tJHkiGdJvN0Z&export=download&confirm=t",
-   "name": "m26.seg195.mp4",
-   "bytes": 21714482,
-   "md5": "63c908a315d21ca46e955c1cc71ff13b"
+   "url": "https://drive.google.com/uc?export=download&id=1sZR4wkc3pjIQX-1ikJQgkuL8LNAK4pAA",
+   "name": "madr27_p196.mp4",
+   "bytes": 15877090,
+   "md5": "7069eea12ef4a16642d4b4dd6f49f931"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ZvYUrtXylI_sPkt9bPY0a_AWc1mS-nkI&export=download&confirm=t",
-   "name": "m26.seg196.mp4",
-   "bytes": 21894310,
-   "md5": "2b2d120e3e3460f39d8d19926e62e389"
+   "url": "https://drive.google.com/uc?export=download&id=1lMn4Wf1xinvhTlQZg0l3ZK2OaGdIKKTT",
+   "name": "madr27_p197.mp4",
+   "bytes": 15240136,
+   "md5": "58ecd14c64b15051aa50fb1f76abaef7"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1eTGCkKmcD5bJnNKPg7XyHkHzCyCR30le&export=download&confirm=t",
-   "name": "m26.seg197.mp4",
-   "bytes": 20408242,
-   "md5": "96d2149277cc67462d2b8710ae07b91b"
+   "url": "https://drive.google.com/uc?export=download&id=1ciRwJj5xw6OdUxwBV-YC9PmzCObJX4XK",
+   "name": "madr27_p198.mp4",
+   "bytes": 15819865,
+   "md5": "8eb75ee68052db982cda647fa0019cbc"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1cX_eHCTat1rznIj7_KAeUM4BWL0wa4Nv&export=download&confirm=t",
-   "name": "m26.seg198.mp4",
-   "bytes": 22248380,
-   "md5": "df46291e30ec81c4eef052e2044abd42"
+   "url": "https://drive.google.com/uc?export=download&id=1qAuEvbSERG7fiBX0AcnibLCIzZjozzVs",
+   "name": "madr27_p199.mp4",
+   "bytes": 15571341,
+   "md5": "dd7a1b1b34a0d7a03dc6ded7ba0f6019"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1-05ZL7kPnANCpyDpUMiKn6w4PZl-Q6UE&export=download&confirm=t",
-   "name": "m26.seg199.mp4",
-   "bytes": 21347657,
-   "md5": "5b33841546914f307bf36d270dc4a6cf"
+   "url": "https://drive.google.com/uc?export=download&id=1cPPcC216cz0JjIxbRNnXW3dgR_a6_-bK",
+   "name": "madr27_p200.mp4",
+   "bytes": 16377439,
+   "md5": "dc3631447c903a1562baae817f5329e5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1iuqoamyXhd233YG2W4R_TNBTjFWcgpXk&export=download&confirm=t",
-   "name": "m26.seg200.mp4",
-   "bytes": 21357711,
-   "md5": "561e1319b486c067db784ffa428c8d01"
+   "url": "https://drive.google.com/uc?export=download&id=1vQ-lhT0sx8cRaWi_xpebsyRywUln6cjk",
+   "name": "madr27_p201.mp4",
+   "bytes": 16414587,
+   "md5": "7f977b1d3a7ca25054b245422b0328cd"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1hxngV4dfbt1wSJrHIOJ0vmWMbKOwHAZz&export=download&confirm=t",
-   "name": "m26.seg201.mp4",
-   "bytes": 22294360,
-   "md5": "382fd0c7bf8a07510705f44040cc234f"
+   "url": "https://drive.google.com/uc?export=download&id=1hpTho03GUYapC4_S02mTfW_15hSrMsej",
+   "name": "madr27_p202.mp4",
+   "bytes": 16793424,
+   "md5": "24885200681b74f45fa38cc2f98f8511"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1x-qfv4rQ-A5LaGrzOllWVE2hLD2_ADKa&export=download&confirm=t",
-   "name": "m26.seg202.mp4",
-   "bytes": 22109176,
-   "md5": "1d3ce33c5fbffc8b4cdb8f935034ec27"
+   "url": "https://drive.google.com/uc?export=download&id=1JkQdyL3DDS5DvnbOC19UHB6lKbviXP3T",
+   "name": "madr27_p203.mp4",
+   "bytes": 15360456,
+   "md5": "3c346157f3b971f2e9d6ab47281ff18d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=125y_G4nIimuELxIQYjhklF9asHBrXkoi&export=download&confirm=t",
-   "name": "m26.seg203.mp4",
-   "bytes": 21705641,
-   "md5": "520eb53619b592669597c8e8f173e12a"
+   "url": "https://drive.google.com/uc?export=download&id=1yuBPZ7zfKN7jFBHCHvlzmvtNczgdP68k",
+   "name": "madr27_p204.mp4",
+   "bytes": 15235279,
+   "md5": "26177a97b1974529f70296875cf07420"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1J-pe9anHTKywiGvHJXkwdYUgwceIl3AM&export=download&confirm=t",
-   "name": "m26.seg204.mp4",
-   "bytes": 20680914,
-   "md5": "e3d613e380fe2b8937b3e05725d676f0"
+   "url": "https://drive.google.com/uc?export=download&id=13U4u9QDM-Hj3tbErvbZJPpyFYZAa6L_7",
+   "name": "madr27_p205.mp4",
+   "bytes": 15060626,
+   "md5": "416c883c8a0a21ec221557856b080a25"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1_fN5fyH7mCk0I7GTc2IL2dgNpBiNRUiU&export=download&confirm=t",
-   "name": "m26.seg205.mp4",
-   "bytes": 22123069,
-   "md5": "b8762c85367f797b9bcab10952064bb4"
+   "url": "https://drive.google.com/uc?export=download&id=179Lj1ftd17YcyT-3XdC8icM43IgbWQGO",
+   "name": "madr27_p206.mp4",
+   "bytes": 16701895,
+   "md5": "d7d4a6ad53760eed5c84b294ffee9385"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1LkEMTmttFKcHdsM-lUv47347ZS3P1usQ&export=download&confirm=t",
-   "name": "m26.seg206.mp4",
-   "bytes": 20480471,
-   "md5": "40795315b36fa5e3a71a36a8f7ff0597"
+   "url": "https://drive.google.com/uc?export=download&id=1Jn_BiZGHlc47N_hLka1myVufLzoiNKQP",
+   "name": "madr27_p207.mp4",
+   "bytes": 16072369,
+   "md5": "213b6af285aa56f7ccefaf6692f55dc6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Hl7dCIKbMxIvE7xI2bL7SNDfWCZew--Q&export=download&confirm=t",
-   "name": "m26.seg207.mp4",
-   "bytes": 21408762,
-   "md5": "ca1f8767a59a59ca08affddeac6c5b5e"
+   "url": "https://drive.google.com/uc?export=download&id=13Ba7SJHob3ndi3n6P4XERRBeslzvCV5U",
+   "name": "madr27_p208.mp4",
+   "bytes": 16593882,
+   "md5": "944a50e17adb07b0d00b66681bf79943"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1qySjZGAGid4J3sC6Xxp7eUgKwkfoHP29&export=download&confirm=t",
-   "name": "m26.seg208.mp4",
-   "bytes": 23421689,
-   "md5": "2d3daaf6653afdd54fa131233780e9a2"
+   "url": "https://drive.google.com/uc?export=download&id=1XSSXnr0084fwL2yR29JVbPHkGd7OJdxi",
+   "name": "madr27_p209.mp4",
+   "bytes": 15939025,
+   "md5": "d439bb752110c4493912ed92a96da42e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1y36MBx4hwkLIirdoosFFgA-jQEU77Yln&export=download&confirm=t",
-   "name": "m26.seg209.mp4",
-   "bytes": 21246124,
-   "md5": "4ce23f95aec2b92f10e2f041b83cc7e1"
+   "url": "https://drive.google.com/uc?export=download&id=1uETjz6SIuHle_Iup_Wqccom5-NUeRz2e",
+   "name": "madr27_p210.mp4",
+   "bytes": 15464327,
+   "md5": "250d3378c30298b024b171dc605e42bb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Mmbt3ISc3L5CTiIM6--9RK_IofmIcSwm&export=download&confirm=t",
-   "name": "m26.seg210.mp4",
-   "bytes": 20700435,
-   "md5": "7e2a606ddbd658fb36ca78d0c539df41"
+   "url": "https://drive.google.com/uc?export=download&id=18qkbMM7-1OaUZztPUpfXE_CGuoXFiI94",
+   "name": "madr27_p211.mp4",
+   "bytes": 15188351,
+   "md5": "6f0e2d349c3a5d82a6700eadaeb006e1"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1s34A8M9QgKeuCneql4AvJp1lPDBWKXsM&export=download&confirm=t",
-   "name": "m26.seg211.mp4",
-   "bytes": 21315409,
-   "md5": "f2305c18fbbff8e31aca325465e60aac"
+   "url": "https://drive.google.com/uc?export=download&id=1t3M-LnxikmrLLwbbZGtMj3GJ6N3z9Qa2",
+   "name": "madr27_p212.mp4",
+   "bytes": 16442564,
+   "md5": "c9f952445d20a87c3c9b710aed5338a1"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1AlQSM-c_aCa-xrgQ0qm4-YcXOpvYLEgu&export=download&confirm=t",
-   "name": "m26.seg212.mp4",
-   "bytes": 21491750,
-   "md5": "46d452c29fb7a8504b2c454d2ab0b056"
+   "url": "https://drive.google.com/uc?export=download&id=1CEeObCmnTQj3fXy0k3ip9ZlAThB9PXcB",
+   "name": "madr27_p213.mp4",
+   "bytes": 16450075,
+   "md5": "af5294f39d228dd672290b78f1e44565"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1odHR2Ac5RkAs0TBzadxi6HYYqb3OQ9ce&export=download&confirm=t",
-   "name": "m26.seg213.mp4",
-   "bytes": 23015408,
-   "md5": "6315f33ee46d1d2553ed310fda6ba9ec"
+   "url": "https://drive.google.com/uc?export=download&id=1AfFLIYDjN0NoFHxkW1XRbY6cAa73WrqO",
+   "name": "madr27_p214.mp4",
+   "bytes": 16699064,
+   "md5": "5452c138c4f581827a37827b9fd438b6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=15cSr9gkcpPW00BJowscC3nrsLXeFLg3Q&export=download&confirm=t",
-   "name": "m26.seg214.mp4",
-   "bytes": 20898467,
-   "md5": "bc872993c6eec084d7fb775b76716ebd"
+   "url": "https://drive.google.com/uc?export=download&id=17skUvz6ug_aytksnJRe3-rDgme5m0fcP",
+   "name": "madr27_p215.mp4",
+   "bytes": 15298896,
+   "md5": "e6f3b307290a039213c2d08e3fcad24a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Of1QuW95JXYLsTDY-51JP3ij__axUr1w&export=download&confirm=t",
-   "name": "m26.seg215.mp4",
-   "bytes": 21460105,
-   "md5": "c956043ee377591047b8275d5d2aa8b4"
+   "url": "https://drive.google.com/uc?export=download&id=1ZhEplbXFUPWjd6DagpwkFZezr1-NNeIe",
+   "name": "madr27_p216.mp4",
+   "bytes": 15199837,
+   "md5": "8b51710ce16b9140cde583aba34cf3f2"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1jkabTx-J6OHAHljSnQJpbXBjxuu9o9up&export=download&confirm=t",
-   "name": "m26.seg216.mp4",
-   "bytes": 21433229,
-   "md5": "4d8eb6ab0bcf927846fc2b0ca0fc7067"
+   "url": "https://drive.google.com/uc?export=download&id=14-NvJVxLgQYPVWGvb7o7VUNgNjQ9dlMu",
+   "name": "madr27_p217.mp4",
+   "bytes": 15339242,
+   "md5": "62f66df6cd1f1fbd1fe7b27be56d641f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=13yZ5W9p_53FWTh5zp6sGEW_pF7bTxh-F&export=download&confirm=t",
-   "name": "m26.seg217.mp4",
-   "bytes": 22075484,
-   "md5": "1e4f08760e4b975ead51013049938231"
+   "url": "https://drive.google.com/uc?export=download&id=1iYTw51VABhQh7D5Lkxsfu38Tf1DQV6Fi",
+   "name": "madr27_p218.mp4",
+   "bytes": 15964714,
+   "md5": "69fee6a5f0bf1f1c0922223c221ed5e9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1v_hkfPH9gsI8ye8tIZ5FLSg8hwi_D87y&export=download&confirm=t",
-   "name": "m26.seg218.mp4",
-   "bytes": 21664782,
-   "md5": "8b5d60fe11966f0bf99c2d1c74c616bb"
+   "url": "https://drive.google.com/uc?export=download&id=1RWSd557IrtPXK1yOQydoM7n41Iq_0GJK",
+   "name": "madr27_p219.mp4",
+   "bytes": 16407868,
+   "md5": "3d63cd911eb3a1205d99061579fee9a2"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1YI9KX_4317tqBqP8T-J3PkIED_wgLOft&export=download&confirm=t",
-   "name": "m26.seg219.mp4",
-   "bytes": 22496000,
-   "md5": "ca1f0d1514f600b73a846334f728c6d9"
+   "url": "https://drive.google.com/uc?export=download&id=1qlEV_IYLLMoHOjGIEIQazhRSCLWSaMwF",
+   "name": "madr27_p220.mp4",
+   "bytes": 16677978,
+   "md5": "62ae6a7ba1e04ca3ff5b99a98d6adeb9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1lET2oN9UtIldL7yGIZtykPwCdaxcum62&export=download&confirm=t",
-   "name": "m26.seg220.mp4",
-   "bytes": 21294701,
-   "md5": "289e4b30abf93c88e7c4a7060558fd82"
+   "url": "https://drive.google.com/uc?export=download&id=1tI_dCID72hDxE3J1x8x_N8HoPSmX3mug",
+   "name": "madr27_p221.mp4",
+   "bytes": 16066014,
+   "md5": "031536bc350e65647a4b9d538a779964"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ztSrLzu-HdTqS9QHeaQSzhs05r7fPdgQ&export=download&confirm=t",
-   "name": "m26.seg221.mp4",
-   "bytes": 21263886,
-   "md5": "ea5b73f672f6c32bd6659ce9173e7175"
+   "url": "https://drive.google.com/uc?export=download&id=1ahsQQyN7Hcl9yGb4UWWl1-xOYCSDNeYw",
+   "name": "madr27_p222.mp4",
+   "bytes": 15012628,
+   "md5": "55681de74216b4a162cd7227e3b8c25e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=19TpMEnMgf0tZjWYzh0B78BCIUNbzqT77&export=download&confirm=t",
-   "name": "m26.seg222.mp4",
-   "bytes": 22159718,
-   "md5": "e423089cea3b3c583f34ab28344138a3"
+   "url": "https://drive.google.com/uc?export=download&id=1F6VuvoEj_PTas-kZLgGmMpJeX2IykVd8",
+   "name": "madr27_p223.mp4",
+   "bytes": 15910515,
+   "md5": "d32888746a72afaf160d3af1d44a70c6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1BzFI5Gg28sCXKd8vQKZNkfZqoAVpSabT&export=download&confirm=t",
-   "name": "m26.seg223.mp4",
-   "bytes": 21241900,
-   "md5": "00f3dbb6dbaa3265df21a32430a8b1d1"
+   "url": "https://drive.google.com/uc?export=download&id=1T6b_hScf0Om-Iy0hXpEdEKwnWAmEqT4e",
+   "name": "madr27_p224.mp4",
+   "bytes": 15355698,
+   "md5": "c61354ced44f0574d75fa1d2a567e128"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1N997HAlc2yb63Au-jc9AQ-oef8xz5WBY&export=download&confirm=t",
-   "name": "m26.seg224.mp4",
-   "bytes": 20504027,
-   "md5": "2bdd47f53baa33e282b9500639309e92"
+   "url": "https://drive.google.com/uc?export=download&id=1bc16PrHmY6l9zueFs1YdB05mPucdM4DE",
+   "name": "madr27_p225.mp4",
+   "bytes": 16219621,
+   "md5": "11c97fb2f16950845d782ba6fa976776"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1YvtOiMUiyX5lkU6zWwh-0IFaGyGxlQOt&export=download&confirm=t",
-   "name": "m26.seg225.mp4",
-   "bytes": 22908296,
-   "md5": "0974107d042211023bd5fe628aea3491"
+   "url": "https://drive.google.com/uc?export=download&id=1dbJhfQq7UUzAj3imlOY3N-vhzw0wFf7Q",
+   "name": "madr27_p226.mp4",
+   "bytes": 16363770,
+   "md5": "e42021d4b402c8bc32bc815e580ce12a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14Bjgzpio0_rnDP-fexKQObXA-rzG8TPc&export=download&confirm=t",
-   "name": "m26.seg226.mp4",
-   "bytes": 21562974,
-   "md5": "d0e8d788ba5bb05a2bf511cd24198f97"
+   "url": "https://drive.google.com/uc?export=download&id=1ce5HGl6Tn1KvMSqbNnvuuCofHqjeaMxk",
+   "name": "madr27_p227.mp4",
+   "bytes": 16531508,
+   "md5": "96375fc9d76b7aae5008f885616dc0ba"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1JCurr3mM1eZAo8TE1BRWsJxmOOhF6_3Z&export=download&confirm=t",
-   "name": "m26.seg227.mp4",
-   "bytes": 21137872,
-   "md5": "37d82fa19b0e334e550fd00618aa6f6c"
+   "url": "https://drive.google.com/uc?export=download&id=1DYH6NcUWZZn45yVzwWNJdsGkugsRVwTC",
+   "name": "madr27_p228.mp4",
+   "bytes": 15291795,
+   "md5": "16d49067dd2bbd7a0cce324cde462a29"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1WYjc9LQfmrt5vmiENv9E6YWhZXvxTqWl&export=download&confirm=t",
-   "name": "m26.seg228.mp4",
-   "bytes": 22050411,
-   "md5": "05e0fbb726d30329e70cd0d4c919446a"
+   "url": "https://drive.google.com/uc?export=download&id=1D9vjDT_vzsBuNAep9bayI-7f-2Vyaxut",
+   "name": "madr27_p229.mp4",
+   "bytes": 15484218,
+   "md5": "e7e457b5787a9991be17fb46e8c8004a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1y8M3OlFKWt-aCZhge99-pRceGOXGADiA&export=download&confirm=t",
-   "name": "m26.seg229.mp4",
-   "bytes": 21003326,
-   "md5": "b2a1877b5c2089739847bb26308bf839"
+   "url": "https://drive.google.com/uc?export=download&id=18x86D7HLTT82u0vzXBP1TXtNn5BTmh7x",
+   "name": "madr27_p230.mp4",
+   "bytes": 14854705,
+   "md5": "7eb214af5d46381c4d25009b10df0fc0"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1_PXtDXf2e6n-3t5UbHjolBczfmgorsJ2&export=download&confirm=t",
-   "name": "m26.seg230.mp4",
-   "bytes": 22093802,
-   "md5": "d1a577c8ac665c89972a96ab29a00bef"
+   "url": "https://drive.google.com/uc?export=download&id=1jrCsWXTjUqCNvO58wuQ0HixPyFTAshi4",
+   "name": "madr27_p231.mp4",
+   "bytes": 16000042,
+   "md5": "51cbb8219b5c8b87c224c46db36158ac"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1z2tKg_e1W2pnk-GbIFvgND_2CXGo8gYn&export=download&confirm=t",
-   "name": "m26.seg231.mp4",
-   "bytes": 20832133,
-   "md5": "8c015348f730e968d9889c306ff98401"
+   "url": "https://drive.google.com/uc?export=download&id=1_jZhykKEgI7x6VL1ttO-LAm9tH3-CfBc",
+   "name": "madr27_p232.mp4",
+   "bytes": 16385665,
+   "md5": "4ba16722f0256687fe114fb6348f8fc3"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1LaoMoLxQ4RNfbSxd-1APPrKQosDQ3l6Z&export=download&confirm=t",
-   "name": "m26.seg232.mp4",
-   "bytes": 23274253,
-   "md5": "d29caff9880f222b5e41a9662cab9e28"
+   "url": "https://drive.google.com/uc?export=download&id=1TqPITHoAmyFHod-VNdfRNQQJVYxzIkxT",
+   "name": "madr27_p233.mp4",
+   "bytes": 16925123,
+   "md5": "90613084851404dcbe860d8a5ca47d8f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1QDHmsJebSfst7Tt66g6vv-N_FEMiuPew&export=download&confirm=t",
-   "name": "m26.seg233.mp4",
-   "bytes": 20822341,
-   "md5": "69156f8b32b018b04c63c81a1b1da86b"
+   "url": "https://drive.google.com/uc?export=download&id=100b54bbJ1Ne_NdD1n3dZt7eG-a1gU0ix",
+   "name": "madr27_p234.mp4",
+   "bytes": 15703914,
+   "md5": "a99ff90c328d7a8a72926441a4c76c3d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1tpx54yxLoV7a746sg9cNfFQDHFIrfHQM&export=download&confirm=t",
-   "name": "m26.seg234.mp4",
-   "bytes": 21998023,
-   "md5": "d3870da7b755ee5d1fc66d5520810344"
+   "url": "https://drive.google.com/uc?export=download&id=1idFfaXQut4gDXlmphhgN7tA-vcGQOD2j",
+   "name": "madr27_p235.mp4",
+   "bytes": 14980395,
+   "md5": "26acb49444d39530ce87a330b989068a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=18VcQXNFlSpkGx1By9asarYLgEM_yyh-p&export=download&confirm=t",
-   "name": "m26.seg235.mp4",
-   "bytes": 21138352,
-   "md5": "d88d2f798f349efff04f407e1e385854"
+   "url": "https://drive.google.com/uc?export=download&id=1M3m0v7-P5xnZZl8A63IQDvhQhR24dDDn",
+   "name": "madr27_p236.mp4",
+   "bytes": 14909936,
+   "md5": "ae1139201d8de65fbc6d3ba3c0de79cb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=18aeNj_bR1Vg2SLTyN5d20LcjEw7LU08U&export=download&confirm=t",
-   "name": "m26.seg236.mp4",
-   "bytes": 21566866,
-   "md5": "26b9b2f33478c533c845c5d0b45348bd"
+   "url": "https://drive.google.com/uc?export=download&id=1v3ry0YOOsC-nj38CSGlUOED3g29sLxjc",
+   "name": "madr27_p237.mp4",
+   "bytes": 15782742,
+   "md5": "fb82342a9bdd9dc9fc9db1dc190c2585"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1TcZoE0D5_VMRrl-tLU7dVrCFTJJ8CHJk&export=download&confirm=t",
-   "name": "m26.seg237.mp4",
-   "bytes": 22358480,
-   "md5": "bb2846e749df47a94ace39c5ee39596c"
+   "url": "https://drive.google.com/uc?export=download&id=1BsIpoD3quPMxFj90cbP8svQlqgH3dzGm",
+   "name": "madr27_p238.mp4",
+   "bytes": 17031477,
+   "md5": "ea02a29dc97645dba92de5b11fae0e22"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1hNcOMpGEhVCHt-EeL9fFas7Et0-382_l&export=download&confirm=t",
-   "name": "m26.seg238.mp4",
-   "bytes": 21292474,
-   "md5": "66002aedbb0040f7f9a3ccf702e5c5d9"
+   "url": "https://drive.google.com/uc?export=download&id=1LRRiQYqALARnsoKkcyJuFQJlIhkmacEh",
+   "name": "madr27_p239.mp4",
+   "bytes": 16861649,
+   "md5": "26ac9f25d059fec516a4cf33fc05ead4"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1BGujTdAkb3Rfu8gZMuAYWBomxnzwJVhl&export=download&confirm=t",
-   "name": "m26.seg239.mp4",
-   "bytes": 22224566,
-   "md5": "e3e5f32457f23a2c3b89af8a67f94ea8"
+   "url": "https://drive.google.com/uc?export=download&id=1STeQcjuDLtuLc-lfEIGl-R5fC6tN7AHG",
+   "name": "madr27_p240.mp4",
+   "bytes": 15929660,
+   "md5": "cce814dde8e0abadaa820a21d812d9b9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1PUBdDAvDjGhKhMJ7ktAvJY-U_W1PXNWU&export=download&confirm=t",
-   "name": "m26.seg240.mp4",
-   "bytes": 21922465,
-   "md5": "ec16f8ddff652702b635e1fed2a0c76c"
+   "url": "https://drive.google.com/uc?export=download&id=1KvKEDJnDvifrOa4_OJlVGz0x0go4mESi",
+   "name": "madr27_p241.mp4",
+   "bytes": 15915137,
+   "md5": "8edcf0ce7dd58ddacd8b48b072aba9b8"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1iEDyqbY5OtPDL_juyYqSzGsh3H1A2CY9&export=download&confirm=t",
-   "name": "m26.seg241.mp4",
-   "bytes": 20710094,
-   "md5": "ae372dae2f47741482d54db61010a5f0"
+   "url": "https://drive.google.com/uc?export=download&id=1s25CcVsAQFLe2FYG6_lWJueonqw0CEKZ",
+   "name": "madr27_p242.mp4",
+   "bytes": 15518632,
+   "md5": "f4af31ed0e4d57b438b94dfc0fa55fa1"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1-2Y2pq1wFOVrmTgwxzEFZbgNR629Gejv&export=download&confirm=t",
-   "name": "m26.seg242.mp4",
-   "bytes": 22639524,
-   "md5": "8ab18cbad5f6fa682a0cb861bc6b21b0"
+   "url": "https://drive.google.com/uc?export=download&id=1lHu1xBgyxIXFzbUouZIh27M86tGZg6UX",
+   "name": "madr27_p243.mp4",
+   "bytes": 15619085,
+   "md5": "0084fe439be397924d9064bc49285ccb"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1uD5HkZrFOUT4qJfceZERYGfrjjEl3f6M&export=download&confirm=t",
-   "name": "m26.seg243.mp4",
-   "bytes": 21385606,
-   "md5": "13fac4662eed14923e064a717da07f52"
+   "url": "https://drive.google.com/uc?export=download&id=1ccx5IuDzEL7KIme3csrg3MhRHowVc4fR",
+   "name": "madr27_p244.mp4",
+   "bytes": 16697084,
+   "md5": "b9f618cc2573ab3bb6fc5045134d45f5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=17ptu4co-k5mw2yV8eDfNOXbtXywIxORx&export=download&confirm=t",
-   "name": "m26.seg244.mp4",
-   "bytes": 21269398,
-   "md5": "81d7f8374fd1758550ee14a9013f8560"
+   "url": "https://drive.google.com/uc?export=download&id=1oDPcfGJWUIKClWAAssr3ylXrSeKXU95n",
+   "name": "madr27_p245.mp4",
+   "bytes": 18592433,
+   "md5": "6a3b41a9b5b87c47773689c3817538a0"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1XwgwWI7iT7valR9LS59QvYuOSYc0ZUCk&export=download&confirm=t",
-   "name": "m26.seg245.mp4",
-   "bytes": 21189276,
-   "md5": "ee3b299de0c1c90191d1897e84a6b4ea"
+   "url": "https://drive.google.com/uc?export=download&id=1Z_ECk8fcvVxPpNvXSGYU9Vs9E7lDzPLl",
+   "name": "madr27_p246.mp4",
+   "bytes": 19225438,
+   "md5": "d1b97ada7525c858bde99e6ffff40827"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1NpLUTpATdh6Bz7ETThGjp8H06lEvuwE8&export=download&confirm=t",
-   "name": "m26.seg246.mp4",
-   "bytes": 21552442,
-   "md5": "7520cad9889566208c2a1182a36afd10"
+   "url": "https://drive.google.com/uc?export=download&id=10WdLzfcVW74Gmm9XQ5zulCRePN0onuL_",
+   "name": "madr27_p247.mp4",
+   "bytes": 19118620,
+   "md5": "f8ac06356efacb4adfadd95ede2ad993"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1AxQAyM2uE1gLgLudnEtvJAfiOyrTLY7q&export=download&confirm=t",
-   "name": "m26.seg247.mp4",
-   "bytes": 22164233,
-   "md5": "06b4121b1920f6f58921c4930bc24e9b"
+   "url": "https://drive.google.com/uc?export=download&id=15d95KVoa4BCLjTZZON3f_W0weJTvHTdM",
+   "name": "madr27_p248.mp4",
+   "bytes": 18910444,
+   "md5": "6510fd67724bd60d6b3e8e8621d7ce2e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14KQHMJVoHCToW0WNRClJcY6ePMsLsd-K&export=download&confirm=t",
-   "name": "m26.seg248.mp4",
-   "bytes": 21466940,
-   "md5": "268e61c649280d3bca5fcf59f5b25d6c"
+   "url": "https://drive.google.com/uc?export=download&id=1SCEaBLX_pDGWeEaKfPv94BxPuaYmyl5I",
+   "name": "madr27_p249.mp4",
+   "bytes": 18540805,
+   "md5": "6c2f265f1d4040cff8245fc7fc222a91"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1oXnQeIeVS2ziyaSJuESOPjn5oz4TFhRj&export=download&confirm=t",
-   "name": "m26.seg249.mp4",
-   "bytes": 21494338,
-   "md5": "11897c5b99c088218444fa1ff9e2822b"
+   "url": "https://drive.google.com/uc?export=download&id=1lVf93yx6jymA97SOQHIIe2fkOam3GZOO",
+   "name": "madr27_p250.mp4",
+   "bytes": 18888988,
+   "md5": "8d301820fb3f4ab27acd7f26398135c6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ZIaZIObeFfNsgJr9gzBDNpVRcH--S76x&export=download&confirm=t",
-   "name": "m26.seg250.mp4",
-   "bytes": 21432455,
-   "md5": "f28c0ee89613da07780cc5d67b00c3c1"
+   "url": "https://drive.google.com/uc?export=download&id=1uf6ulHZCsPUN9yp_2QKLEi3_V3WFoWE8",
+   "name": "madr27_p251.mp4",
+   "bytes": 18830975,
+   "md5": "8ffbc3ea469110eda3dd55cb8139d278"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1sMTSLJCEwyWfpuQGuQYBpTi-zY3ohKNX&export=download&confirm=t",
-   "name": "m26.seg251.mp4",
-   "bytes": 21396517,
-   "md5": "d53b421c2fef52fb7582fedb2898f9b2"
+   "url": "https://drive.google.com/uc?export=download&id=10I1cEdIwtOP5mdg_D0OYSVdcq2jY0BJ4",
+   "name": "madr27_p252.mp4",
+   "bytes": 18595202,
+   "md5": "1b4fb2b17dc77bd37952b0b9e1175297"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1wow_rTimNwR18PUKEhClue5eh0p-71E8&export=download&confirm=t",
-   "name": "m26.seg252.mp4",
-   "bytes": 21463628,
-   "md5": "f20c8033b6e5eb8d541716f7a0d41025"
+   "url": "https://drive.google.com/uc?export=download&id=14jDHFko3bbt_7-RX-LlszVCfEcjljDEX",
+   "name": "madr27_p253.mp4",
+   "bytes": 18530189,
+   "md5": "b060d6ec0043de1b865696d7045621a6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1mfEI75Ck6IDca8Ax2jnELHdDfTyIYvOo&export=download&confirm=t",
-   "name": "m26.seg253.mp4",
-   "bytes": 21557538,
-   "md5": "b1bc070f2fcc5a889ab4f9ff922700c9"
+   "url": "https://drive.google.com/uc?export=download&id=1u_o7UJZbjJRmyItDPaYxDaSR_k5_Gx34",
+   "name": "madr27_p254.mp4",
+   "bytes": 19073425,
+   "md5": "c122ada90c05a36e30e9ec12de181871"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1HASvxvyve9qwz6zNU2yTx2emO08h4Evk&export=download&confirm=t",
-   "name": "m26.seg254.mp4",
-   "bytes": 21598801,
-   "md5": "14b545d8e90aa7b2b48e1e229c282c55"
+   "url": "https://drive.google.com/uc?export=download&id=1gvxnAIeJntzcWmDKKe0VWexWsS82ks5j",
+   "name": "madr27_p255.mp4",
+   "bytes": 18759388,
+   "md5": "9c25df2a62134549161d6874c93ef920"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1uoxdYQJ1oefN3x85OqV8Aqyg4xg1e1lh&export=download&confirm=t",
-   "name": "m26.seg255.mp4",
-   "bytes": 21335079,
-   "md5": "21a7cedfaeb0a879edff1ac82306f122"
+   "url": "https://drive.google.com/uc?export=download&id=15K08bQolIktvIe5kepNnDKcJLfynLb4p",
+   "name": "madr27_p256.mp4",
+   "bytes": 18372983,
+   "md5": "2dcac31943fe36e106f8712f8536d9d7"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Bz6wQIsbBy5Y8KJb4qQIpFwPmX23QDDc&export=download&confirm=t",
-   "name": "m26.seg256.mp4",
-   "bytes": 21361409,
-   "md5": "e9f048a9cf0b920daabaa823a02448be"
+   "url": "https://drive.google.com/uc?export=download&id=1KuEQLTpSYV7jJkeehoxzlWaQfdM0RTum",
+   "name": "madr27_p257.mp4",
+   "bytes": 18546229,
+   "md5": "54b75158b7131500825855d8b706057d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1jIpN5LD1HgvZBfYn6lrDkIo1CObXhEc7&export=download&confirm=t",
-   "name": "m26.seg257.mp4",
-   "bytes": 21452178,
-   "md5": "a55f666c8c263b6d1f29fe1bb236570c"
+   "url": "https://drive.google.com/uc?export=download&id=1etNjHoYPRXG9p_Dd4BLteQbkObyZGSCD",
+   "name": "madr27_p258.mp4",
+   "bytes": 19126911,
+   "md5": "f8c96917167f0d3b79c90a3f578cd5c2"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1EG54nxoTq1SBNXrh_UkVV6fzPui68iR1&export=download&confirm=t",
-   "name": "m26.seg258.mp4",
-   "bytes": 21652248,
-   "md5": "fb10761e20453c81b3e9a139ae883624"
+   "url": "https://drive.google.com/uc?export=download&id=1GWv8knkJjQWqCKwByEf9GouVQ0yfhu62",
+   "name": "madr27_p259.mp4",
+   "bytes": 18903576,
+   "md5": "95796676e46e6182feb3908d30933fd9"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1gOQvWUbZMygl-rr_3E1U-2l90nthlL2i&export=download&confirm=t",
-   "name": "m26.seg259.mp4",
-   "bytes": 20482845,
-   "md5": "fb0b75c03fa0bf768390226a66ef305b"
+   "url": "https://drive.google.com/uc?export=download&id=1pvHGj1P6dZUvu34sTvaXkO4G8nL86HrV",
+   "name": "madr27_p260.mp4",
+   "bytes": 18636030,
+   "md5": "e57530e77532572fed7c91d55e2b306a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1a8hY5B2h5SgWWVauAhPEmr_EjecxfLNA&export=download&confirm=t",
-   "name": "m26.seg260.mp4",
-   "bytes": 21615617,
-   "md5": "ba03e72503f60bcf9d5345fc9662bff8"
+   "url": "https://drive.google.com/uc?export=download&id=1EL3RuQ8ojeCQ5p5fn0P7vN1gKD4kLaPr",
+   "name": "madr27_p261.mp4",
+   "bytes": 18710015,
+   "md5": "85404943dc463875051781e4d37b10db"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14iTn_Gixupzfpqsw5gr0hlEWnG1wnAR6&export=download&confirm=t",
-   "name": "m26.seg261.mp4",
-   "bytes": 21411253,
-   "md5": "ba897c2a7d46393914e9e9885e69c0bb"
+   "url": "https://drive.google.com/uc?export=download&id=1hrM1dy5RUub1O91HAQYJu9QhQgTc0VT1",
+   "name": "madr27_p262.mp4",
+   "bytes": 18970944,
+   "md5": "7625d9a00cd110cc42acee96e1a404f5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ZR_2dPmyeHvxkp_aSvqWuemvQufSAfot&export=download&confirm=t",
-   "name": "m26.seg262.mp4",
-   "bytes": 21453866,
-   "md5": "d00ae21bcc736489c5cc7df7daa2620c"
+   "url": "https://drive.google.com/uc?export=download&id=19kl2ziW4GiCvmCsiex-ricHdTYXKtBFe",
+   "name": "madr27_p263.mp4",
+   "bytes": 18744874,
+   "md5": "c8a026f6e439c1759f8604c1d7f82c1c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1oPH34D9afSQH-dqwe4WB5SdILOOFY5FG&export=download&confirm=t",
-   "name": "m26.seg263.mp4",
-   "bytes": 21395278,
-   "md5": "ec300fab770eef1d496d6ca65485927f"
+   "url": "https://drive.google.com/uc?export=download&id=1O3MoUDUMHu1VEIbuZvXtHJB7-vh2ueKm",
+   "name": "madr27_p264.mp4",
+   "bytes": 18446062,
+   "md5": "e0eae748564ce6d6f91fb5e728832d1f"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1hqTQdBGAg5khMIUnD4KCqPjhaRNXYun4&export=download&confirm=t",
-   "name": "m26.seg264.mp4",
-   "bytes": 21484123,
-   "md5": "3a305c71fb8de72464d4e5f795e60d5d"
+   "url": "https://drive.google.com/uc?export=download&id=1T-rMHyd9mWfBCo8dEXELkglTATNLC--B",
+   "name": "madr27_p265.mp4",
+   "bytes": 18795811,
+   "md5": "d739857acbd7da09aefcbace0410f0b5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1gQvhC3HKlhQB5t2Ff-M-9SbZHkuSHsxF&export=download&confirm=t",
-   "name": "m26.seg265.mp4",
-   "bytes": 21391940,
-   "md5": "cf3ea6db044ef73a9281561e2fa342de"
+   "url": "https://drive.google.com/uc?export=download&id=1Q0Xj4k2YTJzAwhKKwW1Sig8T2yDwgxtm",
+   "name": "madr27_p266.mp4",
+   "bytes": 19114470,
+   "md5": "4b6011583f8c3b4b078c86fbf8c3ae3d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1pbQ_RAtH8AgVchEVwCy7u7xfP74jVIju&export=download&confirm=t",
-   "name": "m26.seg266.mp4",
-   "bytes": 21518219,
-   "md5": "1fde9dd2637071c580b408a9fe6b1f4e"
+   "url": "https://drive.google.com/uc?export=download&id=1b8ZqLLzp9ybdzx4XhJWGAQwykvP4Ioha",
+   "name": "madr27_p267.mp4",
+   "bytes": 18656893,
+   "md5": "420b1c3ae3e565791cec183a59a872ca"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=195IGFId8Uki_YKLRo7x1gRww05LD64ix&export=download&confirm=t",
-   "name": "m26.seg267.mp4",
-   "bytes": 21446780,
-   "md5": "ebeb2130ed0697e6c1b766c32d06dfa4"
+   "url": "https://drive.google.com/uc?export=download&id=10-WY31WeVe1A2i-ha2WA1wYXw8gqwdJs",
+   "name": "madr27_p268.mp4",
+   "bytes": 18637383,
+   "md5": "a80f0eecc40bec07d755db5aa092bbe8"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1TufTeSO1rSTRSc_oGg2mrQmF9rKceYtr&export=download&confirm=t",
-   "name": "m26.seg268.mp4",
-   "bytes": 21476192,
-   "md5": "e46d901d803c4368c18dc93ee01eeb8d"
+   "url": "https://drive.google.com/uc?export=download&id=1HbEJi6jxS1TyJ3NuXoByHzGKqFwnXt0B",
+   "name": "madr27_p269.mp4",
+   "bytes": 18956832,
+   "md5": "54119514bf421919f17a713c77977015"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1YLZqMpkfWA1v2GMhenhvOa2stnktX0oe&export=download&confirm=t",
-   "name": "m26.seg269.mp4",
-   "bytes": 21501368,
-   "md5": "56f88be513f129b8eb517e5de0bad38a"
+   "url": "https://drive.google.com/uc?export=download&id=1kqawEDCL_JVM3Gu5go6zgm6iIvSja5av",
+   "name": "madr27_p270.mp4",
+   "bytes": 18846359,
+   "md5": "52688002eca11b8367620118d07c09c7"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ijmSO2r7d5ATiZOZcivoP6CQQ59uug0A&export=download&confirm=t",
-   "name": "m26.seg270.mp4",
-   "bytes": 21477892,
-   "md5": "0e158b1360d08ccdcfa59a28fed68f83"
+   "url": "https://drive.google.com/uc?export=download&id=1yP2ylnv-fXKC88W5hxQIwAoigDPRv_G5",
+   "name": "madr27_p271.mp4",
+   "bytes": 18707000,
+   "md5": "b94f32b2d462d0bf4c14a782a833263e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1P-Bx2tPdKd00V15i1hT4LcS_-maXWzom&export=download&confirm=t",
-   "name": "m26.seg271.mp4",
-   "bytes": 22672937,
-   "md5": "ccf2719ef5ed126f0aab4f86fde58c42"
+   "url": "https://drive.google.com/uc?export=download&id=17w0diYdGRrzE-Wg-u3jRgt4OLFY-YkB2",
+   "name": "madr27_p272.mp4",
+   "bytes": 19037508,
+   "md5": "e7855493c5776df7ff19a962d3605476"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1U64IDtm_hXb3EWlioWkJnWeyzMndvjHL&export=download&confirm=t",
-   "name": "m26.seg272.mp4",
-   "bytes": 21445524,
-   "md5": "e20f05e3eb5ca06a7f64837fe06a2afc"
+   "url": "https://drive.google.com/uc?export=download&id=1JxZYoaQUgya9GYfOB8nWq_qudr_r0_El",
+   "name": "madr27_p273.mp4",
+   "bytes": 19575490,
+   "md5": "1f7cf3e2152e869f59fbcf58177b4575"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1TDFn5HnFFyqRdj-BF4wr0naC2WSuh74d&export=download&confirm=t",
-   "name": "m26.seg273.mp4",
-   "bytes": 21599394,
-   "md5": "57d3dcc8005346511d408b5626649348"
+   "url": "https://drive.google.com/uc?export=download&id=1TZ_3JcYzY6AaoxwD6Ksecu4RWvaUeB-k",
+   "name": "madr27_p274.mp4",
+   "bytes": 19317068,
+   "md5": "855baefd69548642197fa5ea5511f579"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1VDLXmvubrt55qD-xjlKG8cPpH8TlKGNW&export=download&confirm=t",
-   "name": "m26.seg274.mp4",
-   "bytes": 20639998,
-   "md5": "bbc36cf404167cf00fca8e445fe5853c"
+   "url": "https://drive.google.com/uc?export=download&id=10RpLbiR9tYNll-QlATfy4USMwBZt53q2",
+   "name": "madr27_p275.mp4",
+   "bytes": 18395863,
+   "md5": "6b9341b6cf4e611a73bb63dfe76c005d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1HbkaZ3YxT7Id3wUNyXGU6bd_MVqs_lzz&export=download&confirm=t",
-   "name": "m26.seg275.mp4",
-   "bytes": 21508784,
-   "md5": "977ae4259ceb128da8eda96ad74ef8a4"
+   "url": "https://drive.google.com/uc?export=download&id=1TwagvGg8F6QBheozv56vsxgJMYuDj6ao",
+   "name": "madr27_p276.mp4",
+   "bytes": 18236767,
+   "md5": "d5ec852c9a0ec7d67275fdf0299c3686"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1qscLQOxVFR8Gj3dw5ENvsQWnKTF6_-6b&export=download&confirm=t",
-   "name": "m26.seg276.mp4",
-   "bytes": 21622639,
-   "md5": "1f20e99ffa7a6ef90803f2b545c89e9d"
+   "url": "https://drive.google.com/uc?export=download&id=1XjP02fwOREIbGXLBp0wCdan__uhv2C3R",
+   "name": "madr27_p277.mp4",
+   "bytes": 17039710,
+   "md5": "c152eabfecd0e32aa8611aa77032074c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1AChNchBF4ik_iydQumxcUqoCBoeAEtVt&export=download&confirm=t",
-   "name": "m26.seg277.mp4",
-   "bytes": 21942446,
-   "md5": "32f5d28fb8562212b3df5a269e4ef7fe"
+   "url": "https://drive.google.com/uc?export=download&id=15_unicywUB4neS9bqpcn61G9GNPdKq3b",
+   "name": "madr27_p278.mp4",
+   "bytes": 14674705,
+   "md5": "2fec07b2da471eec209f987ca158fe66"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1g66MpZQdv92NDG3j0gqTLRLwAJ33CyUU&export=download&confirm=t",
-   "name": "m26.seg278.mp4",
-   "bytes": 21391878,
-   "md5": "38be67c69f698cb948c8a9d7e29ebdd8"
+   "url": "https://drive.google.com/uc?export=download&id=1gAT99Bq6-3KJ-etP2jMjXWEDdExhxXvf",
+   "name": "madr27_p279.mp4",
+   "bytes": 15213163,
+   "md5": "0d527870fe8aad76d7578275b943dc1c"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=15WAdMmh4mH3GjC0CzRyswaKoPALI6ODf&export=download&confirm=t",
-   "name": "m26.seg279.mp4",
-   "bytes": 21877513,
-   "md5": "274407a6c2e7ee87d10ef0b1f714f0e0"
+   "url": "https://drive.google.com/uc?export=download&id=1zBVmT5XQzNP1CPl0lfa_ojTCcUq1lh4v",
+   "name": "madr27_p280.mp4",
+   "bytes": 15107744,
+   "md5": "2d28fb0c8bbb5e0da8bf35d63f2a5093"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1i5P4UpKJVponc5OIAUl8T4iwkJ_O1j6k&export=download&confirm=t",
-   "name": "m26.seg280.mp4",
-   "bytes": 20214221,
-   "md5": "d1e6479d3757e7b634df7e49e4e5da0d"
+   "url": "https://drive.google.com/uc?export=download&id=1r_VDXf-on_fCCEQ8DmmFlvme_uh3KgtU",
+   "name": "madr27_p281.mp4",
+   "bytes": 16038867,
+   "md5": "e7aa84e7e76da411aeb6923a371ea4ec"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ZSBL2aIokaJFeFILWJsT5Pr_JuQDfuzP&export=download&confirm=t",
-   "name": "m26.seg281.mp4",
-   "bytes": 22575385,
-   "md5": "90a043d49e0f11303a22c55d01cc18f0"
+   "url": "https://drive.google.com/uc?export=download&id=1foqJkjjn8occqI63GhvJ1MLRRL5M9_zr",
+   "name": "madr27_p282.mp4",
+   "bytes": 16250522,
+   "md5": "6125b985787168f9447ff6223e1d7144"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1nCjeZwxdwVVtcFyPtxDu1isk05trbidX&export=download&confirm=t",
-   "name": "m26.seg282.mp4",
-   "bytes": 20872367,
-   "md5": "e4484d506313866ba86e1b693b26f991"
+   "url": "https://drive.google.com/uc?export=download&id=1m0y_THZQXv4EOcIl7JKfp_DmuoYHI7Y_",
+   "name": "madr27_p283.mp4",
+   "bytes": 16149814,
+   "md5": "e056964cb32f73965df06f5c05aa0230"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1pPO2HTrAENhSOleiQ3Sq4_8ebJ1yTdu7&export=download&confirm=t",
-   "name": "m26.seg283.mp4",
-   "bytes": 22023239,
-   "md5": "4699777a1fae22978bdefeaa4458defe"
+   "url": "https://drive.google.com/uc?export=download&id=1VHKhunyCWrLQI2mFakkzlAKndSdNkZzY",
+   "name": "madr27_p284.mp4",
+   "bytes": 14358887,
+   "md5": "3cd3a1e5bfa5438c9d253e2df5d38251"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ECDG107SRkRkdeeK1n_yHpw8b74Mdwja&export=download&confirm=t",
-   "name": "m26.seg284.mp4",
-   "bytes": 22214589,
-   "md5": "8aa0d1868ff0ef9729beebc965b53e31"
+   "url": "https://drive.google.com/uc?export=download&id=1U8HqECxG_0d5DrJPlpFrXyWkd1PwFaGz",
+   "name": "madr27_p285.mp4",
+   "bytes": 13924237,
+   "md5": "75087141ac8f97d1313be28d52bb715a"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1KtmMM3sEtk6J3e9ILcd0lAtoRYbp_wNt&export=download&confirm=t",
-   "name": "m26.seg285.mp4",
-   "bytes": 20971342,
-   "md5": "b9bb8753f4bd91c471b4fa35853f141d"
+   "url": "https://drive.google.com/uc?export=download&id=1VSdsl9GBTUE2qJ7C74SlRF23XEW9alnI",
+   "name": "madr27_p286.mp4",
+   "bytes": 14660170,
+   "md5": "890b221d87d24a61b23f3ed407f10b23"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1jm2NGY1qHiYf-of-tAzcXh9E2P64picf&export=download&confirm=t",
-   "name": "m26.seg286.mp4",
-   "bytes": 21208947,
-   "md5": "a257e20687c1ede478e586b084a361fb"
+   "url": "https://drive.google.com/uc?export=download&id=1ZFB8lQi0ZBl9rjxkU5QXpmkfIR9tM2Gt",
+   "name": "madr27_p287.mp4",
+   "bytes": 16451878,
+   "md5": "b6e1e6b880d67b3270d2ebb4f7e31b14"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1x63ufAmILqkjQ54AAsX2HVV506hCq2vV&export=download&confirm=t",
-   "name": "m26.seg287.mp4",
-   "bytes": 20639924,
-   "md5": "8a01105c062e6694bfe89d0e5a1ee846"
+   "url": "https://drive.google.com/uc?export=download&id=15OJSPlfiB-0joJR6pi3Lyfbzi-GEacKO",
+   "name": "madr27_p288.mp4",
+   "bytes": 17935291,
+   "md5": "792df6f7a4db319870fb181d9ce02990"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=12FXOpCK2RdaHshnxdUj_hZVYtat7nCAK&export=download&confirm=t",
-   "name": "m26.seg288.mp4",
-   "bytes": 22124079,
-   "md5": "5e82519a4bad6bbff38dcf5d876d8cec"
+   "url": "https://drive.google.com/uc?export=download&id=1kgGZkCq1W-eE-iNAp2jnK1VCR_pDoNVA",
+   "name": "madr27_p289.mp4",
+   "bytes": 17983094,
+   "md5": "cb3422997e39f3b7fc20da490b975925"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=18YWcDVxyDuXoz2NUU-u1CMYPxss9TiD3&export=download&confirm=t",
-   "name": "m26.seg289.mp4",
-   "bytes": 21418749,
-   "md5": "4df5606e20c887ef4405bd2002966169"
+   "url": "https://drive.google.com/uc?export=download&id=14OYKJKuqLoekevvm7cq-tTrPazdtAAzF",
+   "name": "madr27_p290.mp4",
+   "bytes": 17279920,
+   "md5": "b55c64127b3667d26fa1aec7f9da091d"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1iIl7fhk2xyeBdP48TrDexLdKhGfTUNVQ&export=download&confirm=t",
-   "name": "m26.seg290.mp4",
-   "bytes": 21425850,
-   "md5": "7c96cf87fad60d6e78edecaedb3193be"
+   "url": "https://drive.google.com/uc?export=download&id=1kv6rhhlhfAAeKCx-gKfmAKLAzsLyJLqY",
+   "name": "madr27_p291.mp4",
+   "bytes": 17716345,
+   "md5": "7178c2e1383ffdac0384db2ed1324e1e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1odHO9v9gew-THtmPbyclV4dNogc84P_u&export=download&confirm=t",
-   "name": "m26.seg291.mp4",
-   "bytes": 21488935,
-   "md5": "874c113aaf43c3499c78d8b8dfbaeebd"
+   "url": "https://drive.google.com/uc?export=download&id=1Mla9Nw0rP0lDTtSem9iFgDvHeYL9Cxu3",
+   "name": "madr27_p292.mp4",
+   "bytes": 18374867,
+   "md5": "d3151878bddf8d2c30622f3fdcb6ab8e"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1yYbvX9GrQxUCu1JPoaSpEjcabC7PiO8x&export=download&confirm=t",
-   "name": "m26.seg292.mp4",
-   "bytes": 21334493,
-   "md5": "c5c55bedf6ed5f42bdd6812349890a22"
+   "url": "https://drive.google.com/uc?export=download&id=1MGvSKS5XLfFUI1RpVG-wBFHdx6JULzE5",
+   "name": "madr27_p293.mp4",
+   "bytes": 17564613,
+   "md5": "e1346d029564fe3027c4e13fbf783127"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=19-SoXsa_tsY8xeVNSqC1FUVgy7o8M6cV&export=download&confirm=t",
-   "name": "m26.seg293.mp4",
-   "bytes": 21519644,
-   "md5": "acfe18a896cea8807a46e1a9d34f671b"
+   "url": "https://drive.google.com/uc?export=download&id=1ula_tDvif9-Jaz8oc9wlLmHx-79cmPMg",
+   "name": "madr27_p294.mp4",
+   "bytes": 17573384,
+   "md5": "9ba48fd1d06f5108b5734bfd02a2d349"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1GSP67wGNd7fg_16kmiNRL9cFl28HjJ0U&export=download&confirm=t",
-   "name": "m26.seg294.mp4",
-   "bytes": 21359627,
-   "md5": "e9dfc6f59558276c28ba654ecfdce1d5"
+   "url": "https://drive.google.com/uc?export=download&id=1FCPJ57iMUEWMAq4byEKhu275X_NIzm2F",
+   "name": "madr27_p295.mp4",
+   "bytes": 17515546,
+   "md5": "454c1ef4833cbe29b671d5349b769566"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1Hnw-OlRneMOlT5dpadZ3XkG7xpxqOxYt&export=download&confirm=t",
-   "name": "m26.seg295.mp4",
-   "bytes": 21404011,
-   "md5": "727f7cd70823a34606f48dbe3c2c51da"
+   "url": "https://drive.google.com/uc?export=download&id=1iIx1Bbmj8Tgwp2dYMHrzHXCyH_tnJb_u",
+   "name": "madr27_p296.mp4",
+   "bytes": 18154305,
+   "md5": "48b3d82e18007deaec34182b1ec00ee6"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1KW_Uwt3c3tn4BCUsVncc4CrkTYGzEFRj&export=download&confirm=t",
-   "name": "m26.seg296.mp4",
-   "bytes": 21460637,
-   "md5": "fab9b3c7264c518c6e4c5bd2e9975a11"
+   "url": "https://drive.google.com/uc?export=download&id=1B_ksZVMCnpIevUcxHukaNIvfi1O8YvBH",
+   "name": "madr27_p297.mp4",
+   "bytes": 17784204,
+   "md5": "6b13d67c31046c6af9ca088f7bc464f5"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1ilBQ2i4XzZviFifVr5Ee8EWowv3ocJyP&export=download&confirm=t",
-   "name": "m26.seg297.mp4",
-   "bytes": 21440780,
-   "md5": "0e894b0ff9075d68e642ff91e7b40eb4"
+   "url": "https://drive.google.com/uc?export=download&id=1K86u6HLB2oKaM0wlbKmlvKuRnI-BXVFd",
+   "name": "madr27_p298.mp4",
+   "bytes": 17426758,
+   "md5": "435f397159a186c66ac3ffd39b6c3483"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=14nxuM4L81g1zjZ4ojACMIxNzbuI9aWZu&export=download&confirm=t",
-   "name": "m26.seg298.mp4",
-   "bytes": 21459243,
-   "md5": "7a4e83167973407bad5bd724678fc6c3"
+   "url": "https://drive.google.com/uc?export=download&id=1UAiUkepyqse20klTgIQ1kfbWM1q3wqnt",
+   "name": "madr27_p299.mp4",
+   "bytes": 18092348,
+   "md5": "e5593aa88aa2293340f6db9df9b4410b"
   },
   {
    "kind": "master",
-   "url": "https://drive.usercontent.google.com/download?id=1tXUhP2LFchaKctt7l9vjW4TF7gSqI9nK&export=download&confirm=t",
-   "name": "m26.seg299.mp4",
-   "bytes": 20810885,
-   "md5": "fed461fbf48479b151c0b6e7fe3bee2c"
+   "url": "https://drive.google.com/uc?export=download&id=1i8h5q_fXbSwerKs7adA2Aw9DtUj8KBs2",
+   "name": "madr27_p300.mp4",
+   "bytes": 18196858,
+   "md5": "df2f53fbe8439431be805be5b1409e86"
   }
  ]
 }
