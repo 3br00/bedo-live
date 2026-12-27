@@ -31,6 +31,7 @@ Usage
 """
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -88,12 +89,49 @@ def load_font(paths, size):
     return ImageFont.load_default()
 
 
+try:
+    from zoneinfo import ZoneInfo
+    CAIRO = ZoneInfo("Africa/Cairo")
+except Exception:                      # no tzdata on the box: Cairo is +02:00
+    CAIRO = datetime.timezone(datetime.timedelta(hours=2))
+
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+# Noto Naskh Arabic has no Latin punctuation at all: it draws a box for ? ; ( ) - /
+# and for the ellipsis. A word that is Arabic is set in that font, so those
+# characters are mapped to their Arabic forms before the word is measured.
+AR_FIX = {"?": "؟", ";": "؛", "%": "٪", "(": "", ")": "",
+          "-": " ", "/": " ", "…": ".", "▲": "", "▼": ""}
+
+
+def ar_digits(s):
+    """Latin digits -> the Arabic-Indic digits the programme's own cards use."""
+    return s.translate(AR_DIGITS)
+
+
+def fix_arabic_words(s):
+    out = []
+    for w in s.split(" "):
+        if AR_RE.search(w):
+            for a, b in AR_FIX.items():
+                w = w.replace(a, b)
+            w = w.strip()
+        if w:
+            out.append(w)
+    return " ".join(out)
+
+
+def cairo_now():
+    return datetime.datetime.now(CAIRO)
+
+
 def clean_text(s, limit=180):
     s = EMOJI.sub("", s or "").replace("\u200b", "")
     s = re.sub(r"https?://\S+", "[link]", s)
     s = re.sub(r"\s+", " ", s).strip()
+    s = fix_arabic_words(s)
     if len(s) > limit:
-        s = s[: limit - 1] + "…"
+        s = s[: limit - 2] + ".."
     return s
 
 
@@ -398,9 +436,36 @@ class Renderer:
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
 
-        # The subscriber card is off: the baked packs already burn a subscriber
-        # line and a clock in this corner, and the card stacked on top of them.
-        # The overlay draws the chat panel only, below the baked clock card.
+        # ---- live badge, Cairo clock, subscriber count (top strip) ---------- #
+        # Nothing on the picture bakes a clock any more: this is the only clock,
+        # and it is the real Cairo time, never the runner's UTC.
+        STRIP = CHAT_Y - 24
+        d.rounded_rectangle([0, 0, W - 1, STRIP], radius=18,
+                            fill=(6, 8, 12, 190), outline=(90, 100, 120, 120), width=2)
+        d.rounded_rectangle([14, 12, 92, 40], radius=8, fill=(220, 30, 45, 235))
+        pw = self.wrap("مباشر".split(" "), 70, 15)[0]
+        self.draw_line(d, pw[0], pw[1], 17, 15, (255, 255, 255, 255), 26, 88)
+        clock = ar_digits(cairo_now().strftime("%H:%M:%S"))
+        fclk = self.f(42, True, True)
+        d.text((W - 18 - fclk.getlength(clock), -4), clock, font=fclk,
+               fill=(246, 248, 252, 255))
+        city = self.wrap("القاهرة".split(" "), 120, 14)[0]
+        self.draw_line(d, city[0], city[1], 50, 14, (150, 165, 185, 255), 0, W - 20)
+
+        # subscriber count, with a delta chip for ten minutes after it moves
+        if subs is None:
+            sline = "المشتركون —"
+            scol = (150, 165, 185, 255)
+        else:
+            sline = ("المشتركون "
+                     + ar_digits(str(subs)))
+            scol = (235, 238, 244, 255) if (subs_ok and (now - subs_ok) < 180) else (150, 165, 185, 255)
+        sw = self.wrap(sline.split(" "), 230, 17)[0]
+        self.draw_line(d, sw[0], sw[1], 66, 17, scol, 70, 320)
+        if delta and changed and (now - changed) < 600:
+            dtxt = ("+ " if delta > 0 else "- ") + ar_digits(str(abs(delta)))
+            dcol = (70, 220, 120, 255) if delta > 0 else (255, 120, 110, 255)
+            d.text((16, 68), dtxt, font=self.f(15, False, True), fill=dcol)
 
         # ---- chat panel --------------------------------------------------- #
         top = CHAT_Y
@@ -416,7 +481,7 @@ class Renderer:
             blink = int(now * 2) % 2 == 0
             col2 = (255, 190, 60, 255) if blink else (140, 110, 40, 255)
             d.ellipse([W - 178, top + 20, W - 166, top + 32], fill=col2)
-            sw = self.wrap("بنحاول نوصل تاني…".split(" "), 150, 15)[0]
+            sw = self.wrap("بنحاول نوصل تاني".split(" "), 150, 15)[0]
             self.draw_line(d, sw[0], sw[1], top + 17, 15, col2, W - 158, W - 16)
         else:
             d.ellipse([W - 100, top + 20, W - 88, top + 32], fill=(70, 220, 120, 255))
@@ -445,7 +510,7 @@ class Renderer:
             if shown >= 7:
                 break
         if not msgs:
-            ew = self.wrap("مستنيين أول رسالة…".split(" "), W - 60, 16)[0]
+            ew = self.wrap("مستنيين أول رسالة".split(" "), W - 60, 16)[0]
             self.draw_line(d, ew[0], ew[1], H - 70, 16, (150, 160, 180, 255), 20, W - 20)
         return img
 
