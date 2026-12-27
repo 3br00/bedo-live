@@ -437,6 +437,8 @@ class Renderer:
         d = ImageDraw.Draw(img)
 
         # ---- live badge, Cairo clock, subscriber count (top strip) ---------- #
+        # One مباشر badge for the whole picture, and it lives here. The chat
+        # panel below carries the words and the connection state, nothing else.
         # Nothing on the picture bakes a clock any more: this is the only clock,
         # and it is the real Cairo time, never the runner's UTC.
         STRIP = CHAT_Y - 24
@@ -449,10 +451,8 @@ class Renderer:
         fclk = self.f(42, True, True)
         d.text((W - 18 - fclk.getlength(clock), -4), clock, font=fclk,
                fill=(246, 248, 252, 255))
-        city = self.wrap("القاهرة".split(" "), 120, 14)[0]
-        self.draw_line(d, city[0], city[1], 50, 14, (150, 165, 185, 255), 0, W - 20)
 
-        # subscriber count, with a delta chip for ten minutes after it moves
+        # subscriber count, right under the clock, where the eye already is
         if subs is None:
             sline = "المشتركون —"
             scol = (150, 165, 185, 255)
@@ -460,22 +460,19 @@ class Renderer:
             sline = ("المشتركون "
                      + ar_digits(str(subs)))
             scol = (235, 238, 244, 255) if (subs_ok and (now - subs_ok) < 180) else (150, 165, 185, 255)
-        sw = self.wrap(sline.split(" "), 230, 17)[0]
-        self.draw_line(d, sw[0], sw[1], 66, 17, scol, 70, 320)
+        sw = self.wrap(sline.split(" "), 200, 17)[0]
+        self.draw_line(d, sw[0], sw[1], 54, 17, scol, W - 218, W - 18)
         if delta and changed and (now - changed) < 600:
             dtxt = ("+ " if delta > 0 else "- ") + ar_digits(str(abs(delta)))
             dcol = (70, 220, 120, 255) if delta > 0 else (255, 120, 110, 255)
-            d.text((16, 68), dtxt, font=self.f(15, False, True), fill=dcol)
+            d.text((W - 262, 56), dtxt, font=self.f(15, False, True), fill=dcol)
 
         # ---- chat panel --------------------------------------------------- #
         top = CHAT_Y
         d.rounded_rectangle([0, top, W - 1, H - 1], radius=18,
                             fill=(6, 8, 12, 170), outline=(90, 100, 120, 120), width=2)
-        d.rounded_rectangle([14, top + 12, 92, top + 40], radius=8, fill=(220, 30, 45, 235))
-        pw = self.wrap("مباشر".split(" "), 70, 15)[0]
-        self.draw_line(d, pw[0], pw[1], top + 17, 15, (255, 255, 255, 255), 26, 88)
         hw = self.wrap("الشات الحي".split(" "), 200, 15)[0]
-        self.draw_line(d, hw[0], hw[1], top + 17, 15, (190, 200, 215, 255), 106, 300)
+        self.draw_line(d, hw[0], hw[1], top + 17, 15, (215, 222, 232, 255), 16, 220)
         stale = (now - ok_at) > 20 if ok_at else True
         if stale:
             blink = int(now * 2) % 2 == 0
