@@ -70,6 +70,9 @@ on:
       use_show:
         description: '1 builds the show from the committed show-v2.json; only when asked for by name'
         default: '0'
+      dry:
+        description: 'true runs the overlay push to a local file, no YouTube, to prove the burn-in'
+        default: 'false'
 
 concurrency:
   group: daily-show-v2
@@ -1137,7 +1140,7 @@ jobs:
           ls -l bedo-live-overlay/
 
       - name: Push with the live overlay (reconnects for up to 3h)
-        if: steps.mode.outputs.finished != 'true' && steps.overlay.outputs.overlay == '1' && (github.event_name == 'schedule' || github.event.inputs.push == 'true')
+        if: steps.mode.outputs.finished != 'true' && steps.overlay.outputs.overlay == '1' && (github.event_name == 'schedule' || github.event.inputs.push == 'true' || github.event.inputs.dry == 'true')
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
