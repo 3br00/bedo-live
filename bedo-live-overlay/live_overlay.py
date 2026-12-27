@@ -323,7 +323,10 @@ def chat_thread(state, forced_video):
 # --------------------------------------------------------------------------- #
 # subscriber count (public number on the channel page)
 # --------------------------------------------------------------------------- #
-SUBS_RE = re.compile(r'"([\d][\d.,]*)\s*([KMB]?)\s*subscribers?"')
+# YouTube moved the count: the channel page no longer carries subscriberCountText,
+# it carries an accessibilityLabel like "407 subscribers, 341 videos". Keep both.
+SUBS_RE = re.compile(r'"accessibilityLabel":"([\d][\d.,]*)\s*([KMB]?)\s*subscribers?')
+SUBS_RE_LEGACY = re.compile(r'"([\d][\d.,]*)\s*([KMB]?)\s*subscribers?"')
 
 
 def parse_count(num, suffix):
@@ -335,7 +338,7 @@ def subs_thread(state, interval):
     while True:
         try:
             _, html = http_get(f"https://www.youtube.com/{state.channel}?hl=en")
-            m = SUBS_RE.search(html)
+            m = SUBS_RE.search(html) or SUBS_RE_LEGACY.search(html)
             if m:
                 state.set_subs(parse_count(m.group(1), m.group(2)))
                 log(event="subs", value=state.subs)
