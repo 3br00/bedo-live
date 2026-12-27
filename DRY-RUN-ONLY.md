@@ -1,9 +1,14 @@
 # overlay-on is a dry-run branch
 
-This branch exists to prove the live overlay path before it goes anywhere near a
-real broadcast. It is never dispatched with push=true.
+**overlay-on must never be dispatched with push=true, by anyone, for any reason.**
+It carries a manifest that says 27 December over 26 December parts, so if it ever
+airs, yesterday's show goes out labelled as tonight's.
 
-Two things on it that must not reach main:
+Burn after use. Once the dry run is green and tonight's manifest is on main, the
+air branch is created fresh from main carrying nothing but overlay_on.txt, and
+this branch is deleted or left untouched and never dispatched again.
+
+Two things on this branch must not reach main:
 
 - `overlay_on.txt` switches the overlay push on. Main has no such file, which is
   what makes main the kill switch.
