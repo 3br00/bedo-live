@@ -48,6 +48,16 @@ OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
 
 WANT="${SECONDS_TO_PUSH:-7200}"
 
+# --- the closing card at the end of the master ----------------------------
+# The overlay drops its chat panel here. On 27 Dec the translucent panel sat
+# over the end card's date line and dimmed the one line that tells a viewer
+# when to come back, and the chat is empty at that point anyway. Measured from
+# the aired replay: the card runs from about 6896 s to the end of a 7200 s
+# master, so 304 s.
+END_CARD_SECONDS="${END_CARD_SECONDS:-304}"
+HIDE_CHAT_AT=$(awk -v w="$WANT" -v e="$END_CARD_SECONDS" 'BEGIN{printf "%.0f", (w>e ? w-e : 0)}')
+echo "chat panel hides at ${HIDE_CHAT_AT}s (end card ${END_CARD_SECONDS}s of a ${WANT}s master)"
+
 # --- geometry: the overlay region is 560x830 on a 1080p frame --------------
 set_geometry() {
   if [ "$TARGET" = "720" ]; then
@@ -95,7 +105,8 @@ fi
 # --- overlay writer, restarted if it ever exits ---------------------------
 start_overlay() {
   ( while :; do
-      python3 "$HERE/live_overlay.py" --pipe "$PIPE" --channel "$CHANNEL" --fps 10
+      python3 "$HERE/live_overlay.py" --pipe "$PIPE" --channel "$CHANNEL" --fps 10 \
+                --hide-chat-after "$HIDE_CHAT_AT"
       echo "overlay exited rc=$? - restarting in 2s"
       sleep 2
     done ) >> /tmp/overlay.log 2>&1 &
