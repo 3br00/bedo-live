@@ -48,6 +48,35 @@ OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
 
 WANT="${SECONDS_TO_PUSH:-7200}"
 
+# --- refuse a mis-stamped master, before anything is started -------------- #
+# The container can declare 30 fps and step something else: on 28 Dec a master
+# stepped 0.017067 s per frame while claiming 30/1, which would have played the
+# night at double speed and run out of picture. The step is measured from the
+# packets, never from the declared rate, and there is deliberately no bypass
+# flag: a different rate is a change to this guard with a reason, not a switch
+# flipped at midnight.
+PTS_STEP=$(ffprobe -v error -select_streams v:0 -show_entries packet=pts_time -of csv=p=0 -read_intervals "%+#60" "$MASTER" 2>/dev/null | sort -n | awk 'NF{ if (p != "") { d = $1 - p; if (d > 0) print d } p = $1 }' | sort -n | awk '{a[NR]=$1} END{ if (NR) printf "%.6f", a[int((NR+1)/2)] }')
+DECLARED=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$MASTER" 2>/dev/null | head -1)
+FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$MASTER" 2>/dev/null | tr -dc '0-9')
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MASTER" 2>/dev/null | cut -d. -f1)
+BYTES=$(stat -c%s "$MASTER" 2>/dev/null)
+NA=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$MASTER" 2>/dev/null | wc -l)
+PTS_OK=$(awk -v s="${PTS_STEP:-0}" 'BEGIN{ print (s >= 0.0330 && s <= 0.03367) ? 1 : 0 }')
+DRIFT_OK=$(awk -v f="${FRAMES:-0}" -v s="${PTS_STEP:-0}" -v d="${DUR:-0}" 'BEGIN{ if (f>0 && s>0) { x = f*s - d; if (x<0) x=-x; print (x <= 1.0) ? 1 : 0 } else print 0 }')
+echo "master PTS check: step ${PTS_STEP:-unmeasured}s over up to 60 packets, declared ${DECLARED:-unknown}, ${FRAMES:-0} frames against ${DUR:-0}s, ${BYTES:-0} bytes, audio streams ${NA}"
+if [ "${PTS_OK:-0}" != "1" ] || [ "${DRIFT_OK:-0}" != "1" ] || [ "${NA:-0}" -lt 1 ]; then
+  FPS=$(awk -v s="${PTS_STEP:-0}" 'BEGIN{ if (s>0) printf "%.1f", 1/s; else printf "unmeasured" }')
+  if [ "${PTS_OK:-0}" != "1" ]; then
+    WHY="PTS step is ${PTS_STEP:-unmeasured}s (${FPS} fps), not 1/30 (0.033333s)"
+  elif [ "${DRIFT_OK:-0}" != "1" ]; then
+    WHY="${FRAMES:-0} frames at ${PTS_STEP:-0}s do not add up to the ${DUR:-0}s it claims"
+  else
+    WHY="it has no audio stream"
+  fi
+  echo "::error::master refused: ${WHY}. Refusing to stream a mis-stamped master: the file is ${BYTES:-0} bytes, claims ${DUR:-0}s, declares ${DECLARED:-unknown} and carries ${FRAMES:-0} frames. Pushed to air this plays at the wrong speed and runs out of picture mid-night. Re-mux to 30 fps CFR and dispatch again."
+  exit 1
+fi
+
 # --- the closing card at the end of the master ----------------------------
 # The overlay drops its chat panel here. On 27 Dec the translucent panel sat
 # over the end card's date line and dimmed the one line that tells a viewer
