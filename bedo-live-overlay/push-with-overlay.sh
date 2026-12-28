@@ -191,12 +191,11 @@ PY
     fi
   fi
 
-DEADLINE=$(python3 -c "
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
-now = datetime.now(timezone.utc)
-print(int(now.astimezone(ZoneInfo('Africa/Cairo')).replace(hour=20, minute=10, second=0, microsecond=0).timestamp()))
-")
+# Reconnects are allowed until this push's own end plus a quarter of an hour.
+# It used to be a fixed 20:10 Cairo, which was fine for a two-hour show and is a
+# show-killer for a four-hour one: nothing could be recovered after ten minutes
+# in. Relative to WANT, a long show gets the same protection a short one had.
+DEADLINE=$(( $(date +%s) + WANT + 900 ))
 
 attempt=0
 while :; do
@@ -274,7 +273,7 @@ while :; do
     echo "::warning::the connection did not hold (rc=$RC after ${RAN}s)"
   fi
   if [ "$(date +%s)" -ge "$DEADLINE" ]; then
-    echo "::error::could not hold the connection by 20:10 Cairo after $attempt attempts"
+    echo "::error::could not hold the connection within ${WANT}s of the push start after $attempt attempts"
     echo "--- last encoder output"; tail -40 /tmp/push.log || true
     echo "--- overlay log"; tail -30 /tmp/overlay.log || true
     exit 1
