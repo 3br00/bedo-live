@@ -664,7 +664,7 @@ def clock_self_test(digits="arabic"):
     ok = a != b
     print(("ok   " if ok else "FAIL ") + "advances after a minute: %s -> %s" % (a, b), flush=True)
     bad += 0 if ok else 1
-    f = load_font(LATIN_B, 15)
+    f = load_font(LATIN_B, CLOCK_SIZE)
     w = f.getlength(clock_text(at(2026, 12, 28, 20, 0, 0), digits))
     ok = w > 10
     print(("ok   " if ok else "FAIL ") + "draws a non-empty clock (width %.1f px)" % w, flush=True)
