@@ -70,9 +70,18 @@ on:
       use_show:
         description: '1 builds the show from the committed show-v2.json; only when asked for by name'
         default: '0'
+      slot:
+        description: 'two-job split: a or b. Empty means the single-job night, exactly as before'
+        default: ''
+      push_at:
+        description: 'wait target as HH:MM:SS Cairo. Empty means 19:58:40'
+        default: ''
+      show_path:
+        description: 'manifest to air, copied over show-v2.json. Empty means show-v2.json as committed'
+        default: ''
 
 concurrency:
-  group: daily-show-v2
+  group: daily-show-v2${{ github.event.inputs.slot && format('-{0}', github.event.inputs.slot) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -96,6 +105,7 @@ jobs:
         env:
           FORCE: ${{ github.event.inputs.force || '0' }}
           GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.inputs.slot || '' }}
         run: |
           set -uo pipefail
           case "${FORCE}" in 1|true|yes) echo "force is on - the duplicate check is skipped"; exit 0 ;; esac
@@ -104,7 +114,12 @@ jobs:
           repo = os.environ.get("GITHUB_REPOSITORY", "")
           me = int(os.environ.get("GITHUB_RUN_ID", "0"))
           tok = os.environ.get("GH_TOKEN", "")
-          url = "https://api.github.com/repos/%s/actions/workflows/daily-show.yml/runs?per_page=40" % repo
+          # with no slot this keeps the exact behaviour it has always had, including its
+          # habit of watching the retired daily-show.yml; with a slot it watches the
+          # workflow that actually runs and ignores the other half of the night.
+          mine = os.environ.get("SLOT", "")
+          slug = "3-daily-show-v2.yml" if mine else "daily-show.yml"
+          url = "https://api.github.com/repos/%s/actions/workflows/%s/runs?per_page=40" % (repo, slug)
           req = urllib.request.Request(url, headers={"Authorization": "Bearer %s" % tok,
                                                      "Accept": "application/vnd.github+json"})
           try:
@@ -116,6 +131,8 @@ jobs:
           others = []
           for r in data.get("workflow_runs", []):
               if int(r.get("id", 0)) == me:
+                  continue
+              if mine and str((r.get("inputs") or {}).get("slot", "")) != mine:
                   continue
               created = datetime.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
               if (now - created).total_seconds() > 8 * 3600:
@@ -162,6 +179,23 @@ jobs:
           echo "disk ok: ${FREE} MB free, ${NEED_MB} MB needed"
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version | head -1
+
+      - name: Adopt the manifest for this slot
+        if: github.event.inputs.show_path != ''
+        run: |
+          set -euo pipefail
+          SRC="${{ github.event.inputs.show_path }}"
+          if [ ! -f "$SRC" ]; then
+            echo "::error::show_path is ${SRC} but no such file is in the repo at this ref"
+            exit 1
+          fi
+          if [ "$SRC" = "show-v2.json" ]; then
+            echo "show_path is show-v2.json itself - nothing to copy"
+          else
+            cp "$SRC" show-v2.json
+            echo "airing ${SRC}, copied over show-v2.json"
+          fi
+          sha256sum show-v2.json
 
       - name: Select the master mode, or stop
         id: mode
@@ -1095,10 +1129,14 @@ jobs:
             JOINTS=$(python3 -c "import json;print(max(1,int(json.load(open('show-v2.json')).get('master_parts',1))))" 2>/dev/null || echo 1)
           fi
           TOLF=$(( JOINTS + 1 ))
-          if [ "${FR:-0}" -ge $(( 216000 - TOLF )) ] && [ "${FR:-0}" -le $(( 216000 + TOLF )) ]; then
-            good "frames ${FR} (expected 216000, tolerance ${TOLF} for ${JOINTS} joins)"
+          # the expected frame count follows the run's own length, for the same reason the
+          # duration check above does: 216000 is the two-hour figure and a four-hour master
+          # is 432000, which this check would otherwise refuse after the build was paid for.
+          FR_EXPECT=$(( GATE_WANT * 30 ))
+          if [ "${FR:-0}" -ge $(( FR_EXPECT - TOLF )) ] && [ "${FR:-0}" -le $(( FR_EXPECT + TOLF )) ]; then
+            good "frames ${FR} (expected ${FR_EXPECT}, tolerance ${TOLF} for ${JOINTS} joins)"
           else
-            bad "frames ${FR:-none}, expected 216000 plus or minus ${TOLF} for ${JOINTS} joins"
+            bad "frames ${FR:-none}, expected ${FR_EXPECT} plus or minus ${TOLF} for ${JOINTS} joins"
           fi
           SR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 master.mp4 2>/dev/null)
           CH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 master.mp4 2>/dev/null)
@@ -1120,6 +1158,8 @@ jobs:
         # an empty or missing input must WAIT, not skip: on 19 Dec a dispatch with no
         # wait_for_start skipped the step and the show went out 84 minutes early
         if: github.event_name == 'schedule' || github.event.inputs.wait_for_start != 'false'
+        env:
+          PUSH_AT: ${{ github.event.inputs.push_at || '19:58:40' }}
         run: |
           python3 - <<'PY'
           import time
@@ -1132,7 +1172,9 @@ jobs:
           # press again and the broadcast is live at 20:00. Measured 20 Dec: a
           # 20:00:00 push plus a Go live press at 20:04 went live at 20:06:20,
           # which cost the live audience the first six minutes of the master.
-          target = now.astimezone(ZoneInfo("Africa/Cairo")).replace(hour=19, minute=58, second=40, microsecond=0)
+          import os
+          hh, mm, ss = [int(x) for x in os.environ.get("PUSH_AT", "19:58:40").split(":")]
+          target = now.astimezone(ZoneInfo("Africa/Cairo")).replace(hour=hh, minute=mm, second=ss, microsecond=0)
           wait = (target - now).total_seconds()
           print(f"target {target.isoformat()}  waiting {wait:.0f}s", flush=True)
           if wait < -60:
@@ -1369,3 +1411,4 @@ jobs:
                   sys.exit(1)
               time.sleep(60)
           PY
+
