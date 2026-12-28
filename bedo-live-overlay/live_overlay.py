@@ -606,7 +606,7 @@ def open_pipe(path):
 
 CLOCK_DIGITS = "arabic"
 CLOCK_ON = True
-CLOCK_SIZE = 15
+CLOCK_SIZE = 18
 
 
 def clock_skew_check(timeout=5.0):
