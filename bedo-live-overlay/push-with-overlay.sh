@@ -53,8 +53,8 @@ WANT="${SECONDS_TO_PUSH:-7200}"
 # over the end card's date line and dimmed the one line that tells a viewer
 # when to come back, and the chat is empty at that point anyway. Measured from
 # the aired replay: the card runs from about 6896 s to the end of a 7200 s
-# master, so 304 s.
-END_CARD_SECONDS="${END_CARD_SECONDS:-304}"
+# master, so 321 s.
+END_CARD_SECONDS="${END_CARD_SECONDS:-321}"
 HIDE_CHAT_AT=$(awk -v w="$WANT" -v e="$END_CARD_SECONDS" 'BEGIN{printf "%.0f", (w>e ? w-e : 0)}')
 echo "chat panel hides at ${HIDE_CHAT_AT}s (end card ${END_CARD_SECONDS}s of a ${WANT}s master)"
 
