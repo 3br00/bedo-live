@@ -136,6 +136,30 @@ jobs:
       - name: Check out the repo (the pack links and the overlay live here)
         uses: actions/checkout@v4
 
+      - name: Make room on the runner, and refuse if there is not enough
+        env:
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
+        run: |
+          set -uo pipefail
+          free_mb () { df -Pm / | awk 'NR==2{print $4}'; }
+          echo "disk free before: $(free_mb) MB"
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL /usr/local/share/boost 2>/dev/null || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          sudo apt-get clean >/dev/null 2>&1 || true
+          FREE=$(free_mb)
+          echo "disk free after:  ${FREE} MB"
+          # The build holds the parts and the joined block at the same time, so the
+          # peak is twice the show's bytes. Measured 27 Dec: 5,057,745,873 bytes for
+          # 7200 s, which is 702,466 B/s, so 1.4 MB per second of show for both copies.
+          # Plus about 1.5 GB for the toolchain and the artifact.
+          WANT="${SECONDS_TO_PUSH:-7200}"
+          NEED_MB=$(( WANT * 140 / 100 + 1500 ))
+          echo "this run needs about ${NEED_MB} MB (a ${WANT}s show, parts and block at once, plus toolchain)"
+          if [ "$FREE" -lt "$NEED_MB" ]; then
+            echo "::error::only ${FREE} MB free on the runner but this push needs about ${NEED_MB} MB - refusing to build into a full disk and die at 19:40"
+            exit 1
+          fi
+          echo "disk ok: ${FREE} MB free, ${NEED_MB} MB needed"
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version | head -1
 
@@ -972,6 +996,7 @@ jobs:
       - name: Pre-air gate
         env:
           FINISHED_MASTER: ${{ github.event.inputs.bulletin_mp4 }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
         run: |
           set -uo pipefail
           FAIL=0
@@ -980,7 +1005,10 @@ jobs:
 
           if [ ! -s master.mp4 ]; then bad "no master.mp4"; exit 1; fi
           MD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 master.mp4)
-          if [ "$(printf '%.0f' "$MD")" != "7200" ]; then bad "master is ${MD}s, not 7200"; else good "duration ${MD}s"; fi
+          # the length is the run's own input, never a literal: a four-hour show
+          # must not fail the gate on a hard-coded 7200.
+          GATE_WANT="${SECONDS_TO_PUSH:-7200}"
+          if [ "$(printf '%.0f' "$MD")" != "$GATE_WANT" ]; then bad "master is ${MD}s, not ${GATE_WANT}"; else good "duration ${MD}s"; fi
 
           VW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 master.mp4)
           VH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 master.mp4)
@@ -1136,7 +1164,7 @@ jobs:
           python3 -m pip install -q --break-system-packages pillow
           ls -l bedo-live-overlay/
 
-      - name: Push with the live overlay (reconnects for up to 3h)
+      - name: Push with the live overlay (reconnects until the push ends)
         if: steps.mode.outputs.finished != 'true' && steps.overlay.outputs.overlay == '1' && (github.event_name == 'schedule' || github.event.inputs.push == 'true')
         env:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
@@ -1145,7 +1173,21 @@ jobs:
           OVERLAY: '1'
           MIN_SPEED: '1.5'
           CHANNEL: '@3brrhman'
-        run: bash bedo-live-overlay/push-with-overlay.sh
+          JOB_BUDGET_MINUTES: '360'
+        run: |
+          set -uo pipefail
+          # the same guard the fallback push has: never start a push the job clock
+          # cannot finish. 25 Dec hit the six-hour wall 52 minutes into the show.
+          NOW=$(date +%s); START=${JOB_T0:-$NOW}
+          BUDGET=$(( ${JOB_BUDGET_MINUTES:-360} * 60 )); SPENT=$(( NOW - START ))
+          WANT="${SECONDS_TO_PUSH:-7200}"; NEED=$(( WANT + 600 ))
+          if [ $(( SPENT + NEED )) -gt "$BUDGET" ]; then
+            echo "job started ${SPENT}s ago, budget ${BUDGET}s, this push needs ${NEED}s"
+            echo "::error::only $(( BUDGET - SPENT ))s of job budget left but the push needs ${NEED}s - refusing to go on air and die mid-show."
+            exit 1
+          fi
+          echo "budget ok: ${SPENT}s spent, $(( BUDGET - SPENT ))s left, push needs ${NEED}s"
+          bash bedo-live-overlay/push-with-overlay.sh
 
       - name: Push (reconnects for up to 3h, then fails loudly)
         id: push
@@ -1178,7 +1220,9 @@ jobs:
           OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
           [ "${DO_PUSH}" = "false" ] && OUT="/tmp/show-test.flv"
           # relative deadline: never a fixed clock time, so a late show still reconnects
-          DEADLINE=$(( $(date +%s) + 10800 ))
+          # relative to this push's own length, never a fixed clock time: a four-hour
+          # show gets four hours of reconnect room plus a quarter hour of grace.
+          DEADLINE=$(( $(date +%s) + WANT + 900 ))
           PUSHED=0          # media seconds that actually reached YouTube
           attempt=0
           while :; do
