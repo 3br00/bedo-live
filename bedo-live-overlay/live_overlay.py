@@ -434,84 +434,83 @@ class Renderer:
             self.cache.clear()
         return img
 
-    def frame(self, state, now):
+    def frame(self, state, now, hide_chat=False):
         msgs, subs, delta, changed, ok_at, err, subs_ok = state.snapshot()
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
 
-        # ---- live badge, Cairo clock, subscriber count (top strip) ---------- #
+        # ---- live badge and subscriber count (top strip) -------------------- #
         # One مباشر badge for the whole picture, and it lives here. The chat
         # panel below carries the words and the connection state, nothing else.
-        # Nothing on the picture bakes a clock any more: this is the only clock,
-        # and it is the real Cairo time, never the runner's UTC.
+        # No clock on the picture on purpose. The overlay used to burn real
+        # Cairo time here, which counts from when the push starts, so on 27 Dec
+        # it sat about a minute behind the programme's own clock all night and
+        # looked like two clocks disagreeing. The programme's clock is the only
+        # time on screen. One clock cannot disagree with itself.
         STRIP = CHAT_Y - 24
         d.rounded_rectangle([0, 0, W - 1, STRIP], radius=18,
                             fill=(6, 8, 12, 190), outline=(90, 100, 120, 120), width=2)
         d.rounded_rectangle([14, 12, 92, 40], radius=8, fill=(220, 30, 45, 235))
         pw = self.wrap("مباشر".split(" "), 70, 15)[0]
         self.draw_line(d, pw[0], pw[1], 17, 15, (255, 255, 255, 255), 26, 88)
-        clock = ar_digits(cairo_now().strftime("%H:%M:%S"))
-        fclk = self.f(42, True, True)
-        d.text((W - 18 - fclk.getlength(clock), -4), clock, font=fclk,
-               fill=(246, 248, 252, 255))
-
-        # subscriber count, right under the clock, where the eye already is
-        if subs is None:
-            sline = "المشتركون —"
-            scol = (150, 165, 185, 255)
-        else:
+        # Subscriber count, top right where the clock used to be. Nothing on
+        # the picture that is not true: no placeholder dash while the first
+        # count is still in flight, the line simply appears with the number.
+        if subs is not None:
             sline = ("المشتركون "
                      + ar_digits(str(subs)))
             scol = (235, 238, 244, 255) if (subs_ok and (now - subs_ok) < 180) else (150, 165, 185, 255)
-        sw = self.wrap(sline.split(" "), 200, 17)[0]
-        self.draw_line(d, sw[0], sw[1], 54, 17, scol, W - 218, W - 18)
+            sw = self.wrap(sline.split(" "), 200, 17)[0]
+            self.draw_line(d, sw[0], sw[1], 54, 17, scol, W - 218, W - 18)
         if delta and changed and (now - changed) < 600:
             dtxt = ("+ " if delta > 0 else "- ") + ar_digits(str(abs(delta)))
             dcol = (70, 220, 120, 255) if delta > 0 else (255, 120, 110, 255)
             d.text((W - 262, 56), dtxt, font=self.f(15, False, True), fill=dcol)
 
-        # ---- chat panel --------------------------------------------------- #
-        top = CHAT_Y
-        d.rounded_rectangle([0, top, W - 1, H - 1], radius=18,
-                            fill=(6, 8, 12, 170), outline=(90, 100, 120, 120), width=2)
-        hw = self.wrap("الشات الحي".split(" "), 200, 15)[0]
-        self.draw_line(d, hw[0], hw[1], top + 17, 15, (215, 222, 232, 255), 16, 220)
-        stale = (now - ok_at) > 20 if ok_at else True
-        if stale:
-            blink = int(now * 2) % 2 == 0
-            col2 = (255, 190, 60, 255) if blink else (140, 110, 40, 255)
-            d.ellipse([W - 178, top + 20, W - 166, top + 32], fill=col2)
-            sw = self.wrap("بنحاول نوصل تاني".split(" "), 150, 15)[0]
-            self.draw_line(d, sw[0], sw[1], top + 17, 15, col2, W - 158, W - 16)
-        else:
-            d.ellipse([W - 100, top + 20, W - 88, top + 32], fill=(70, 220, 120, 255))
-            cw = self.wrap("متصل".split(" "), 70, 15)[0]
-            self.draw_line(d, cw[0], cw[1], top + 17, 15, (150, 200, 170, 255), W - 80, W - 16)
+        # ---- chat panel (dropped on the end card) -------------------------- #
+        if not hide_chat:
+            # ---- chat panel --------------------------------------------------- #
+            top = CHAT_Y
+            d.rounded_rectangle([0, top, W - 1, H - 1], radius=18,
+                                fill=(6, 8, 12, 170), outline=(90, 100, 120, 120), width=2)
+            hw = self.wrap("الشات الحي".split(" "), 200, 15)[0]
+            self.draw_line(d, hw[0], hw[1], top + 17, 15, (215, 222, 232, 255), 16, 220)
+            stale = (now - ok_at) > 20 if ok_at else True
+            if stale:
+                blink = int(now * 2) % 2 == 0
+                col2 = (255, 190, 60, 255) if blink else (140, 110, 40, 255)
+                d.ellipse([W - 178, top + 20, W - 166, top + 32], fill=col2)
+                sw = self.wrap("بنحاول نوصل تاني".split(" "), 150, 15)[0]
+                self.draw_line(d, sw[0], sw[1], top + 17, 15, col2, W - 158, W - 16)
+            else:
+                d.ellipse([W - 100, top + 20, W - 88, top + 32], fill=(70, 220, 120, 255))
+                cw = self.wrap("متصل".split(" "), 70, 15)[0]
+                self.draw_line(d, cw[0], cw[1], top + 17, 15, (150, 200, 170, 255), W - 80, W - 16)
 
-        y = H - 16
-        shown = 0
-        for seq, author, text, ts in reversed(msgs):
-            b = self.bubble(author, text)
-            y -= b.height
-            if y < top + 54:
-                break
-            x, alpha = 12, 255
-            a = now - ts
-            if a < 0.35:                       # slide-in from the right
-                k = a / 0.35
-                x = 12 + int(46 * (1 - k) ** 2)
-                alpha = int(255 * (0.25 + 0.75 * k))
-            if alpha < 255:
-                b = b.copy()
-                b.putalpha(b.split()[3].point(lambda v: v * alpha // 255))
-            img.alpha_composite(b, (x, y))
-            y -= 8
-            shown += 1
-            if shown >= 7:
-                break
-        if not msgs:
-            ew = self.wrap("مستنيين أول رسالة".split(" "), W - 60, 16)[0]
-            self.draw_line(d, ew[0], ew[1], H - 70, 16, (150, 160, 180, 255), 20, W - 20)
+            y = H - 16
+            shown = 0
+            for seq, author, text, ts in reversed(msgs):
+                b = self.bubble(author, text)
+                y -= b.height
+                if y < top + 54:
+                    break
+                x, alpha = 12, 255
+                a = now - ts
+                if a < 0.35:                       # slide-in from the right
+                    k = a / 0.35
+                    x = 12 + int(46 * (1 - k) ** 2)
+                    alpha = int(255 * (0.25 + 0.75 * k))
+                if alpha < 255:
+                    b = b.copy()
+                    b.putalpha(b.split()[3].point(lambda v: v * alpha // 255))
+                img.alpha_composite(b, (x, y))
+                y -= 8
+                shown += 1
+                if shown >= 7:
+                    break
+            if not msgs:
+                ew = self.wrap("مستنيين أول رسالة".split(" "), W - 60, 16)[0]
+                self.draw_line(d, ew[0], ew[1], H - 70, 16, (150, 160, 180, 255), 20, W - 20)
         return img
 
 
@@ -534,6 +533,8 @@ def main():
     ap.add_argument("--duration", type=float, default=0, help="0 = run forever")
     ap.add_argument("--sim-subs", default="", help="t:value,t:value, seconds from start")
     ap.add_argument("--dump-dir", default="")
+    ap.add_argument("--hide-chat-after", type=float, default=0.0,
+                    help="seconds from start after which the chat panel is not drawn (0 = never)")
     ap.add_argument("--dump-every", type=float, default=1.0, help="seconds between dumps")
     args = ap.parse_args()
 
@@ -558,6 +559,7 @@ def main():
     next_t = start
     last_dump = -99
     frames = 0
+    hidden = False
     while True:
         elapsed = time.monotonic() - start
         if args.duration and elapsed >= args.duration:
@@ -567,7 +569,11 @@ def main():
             state.set_subs(v)
             log(event="sim_subs", value=v)
         now = time.time()
-        frame = renderer.frame(state, now)
+        hide_chat = bool(args.hide_chat_after) and elapsed >= args.hide_chat_after
+        if hide_chat and not hidden:
+            hidden = True
+            log(event="chat_hidden", at=round(elapsed, 1))
+        frame = renderer.frame(state, now, hide_chat=hide_chat)
         if args.dump_dir and elapsed - last_dump >= args.dump_every:
             last_dump = elapsed
             frame.save(os.path.join(args.dump_dir, f"f_{elapsed:05.1f}.png"))
