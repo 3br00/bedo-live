@@ -1,7 +1,8 @@
 name: daily-show-v2
 run-name: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.push != 'true') && 'daily-show dry run' || 'daily-show' }}
 
-# Pushes the 20:00 Africa/Cairo show to YouTube: the bulletin, then the film, 7200 seconds.
+# Pushes the 20:00 Africa/Cairo show to YouTube: the bulletin, then the film, for
+# SECONDS_TO_PUSH seconds (7200 by default, 14400 for the four-hour channel).
 # A run must name its master: bulletin_mp4 plus bulletin_md5 for a built bulletin,
 # or use_packs=1 for the pack list, or use_finished=1 for the private manifest.
 # A run that names none of them stops at the mode step; it never falls back to a
@@ -948,7 +949,7 @@ jobs:
           rm -f src*.bin
           echo "--- the timeline that goes on air (kind, start, seconds)"
           cat timeline.txt
-      - name: Assemble the two-hour master with -c copy
+      - name: Assemble the master with -c copy
         if: steps.mode.outputs.finished != 'true'
         env:
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
@@ -1231,7 +1232,7 @@ jobs:
           echo "budget ok: ${SPENT}s spent, $(( BUDGET - SPENT ))s left, push needs ${NEED}s"
           bash bedo-live-overlay/push-with-overlay.sh
 
-      - name: Push (reconnects for up to 3h, then fails loudly)
+      - name: Push (reconnects until the push ends, then fails loudly)
         id: push
         if: (steps.mode.outputs.finished == 'true' || steps.overlay.outputs.overlay != '1') && (github.event_name == 'schedule' || github.event.inputs.push == 'true')
         env:
@@ -1306,7 +1307,7 @@ jobs:
               echo "::warning::the connection did not hold (rc=$RC after ${RAN}s); reconnecting at ${PUSHED}s"
             fi
             if [ "$(date +%s)" -ge "$DEADLINE" ]; then
-              echo "::error::could not hold the connection within 3h of the push start after $attempt attempts"
+              echo "::error::could not hold the connection within ${WANT}s of the push start after $attempt attempts"
               echo "--- last encoder output"
               tail -40 /tmp/push.log || true
               exit 1
