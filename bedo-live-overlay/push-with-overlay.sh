@@ -73,7 +73,18 @@ if [ "${PTS_OK:-0}" != "1" ] || [ "${DRIFT_OK:-0}" != "1" ] || [ "${NA:-0}" -lt 
   else
     WHY="it has no audio stream"
   fi
-  echo "::error::master refused: ${WHY}. Refusing to stream a mis-stamped master: the file is ${BYTES:-0} bytes, claims ${DUR:-0}s, declares ${DECLARED:-unknown} and carries ${FRAMES:-0} frames. Pushed to air this plays at the wrong speed and runs out of picture mid-night. Re-mux to 30 fps CFR and dispatch again."
+  echo "::error::master refused: ${WHY}. step=${PTS_STEP:-unmeasured}s frames=${FRAMES:-0} duration=${DUR:-0}s declared=${DECLARED:-unknown} bytes=${BYTES:-0} audio=${NA:-0}. Nothing was pushed and the stream was not started."
+  echo "master refused: ${WHY}"
+  echo "  measured PTS step  ${PTS_STEP:-unmeasured}s (${FPS} fps), median over up to 60 packets"
+  echo "  frames             ${FRAMES:-0}"
+  echo "  claimed duration   ${DUR:-0}s"
+  echo "  declared rate      ${DECLARED:-unknown}"
+  echo "  file size          ${BYTES:-0} bytes"
+  echo "  audio streams      ${NA:-0}"
+  echo "to fix: remux to 30 fps CFR with a fixed timescale, then dispatch again."
+  echo "  guaranteed:  ffmpeg -i IN.mp4 -r 30 -fps_mode cfr -c:v libx264 -preset veryfast -crf 18 -c:a copy OUT.mp4"
+  echo "  only if the frames are already right and the timestamps are not:"
+  echo "               ffmpeg -i IN.mp4 -c copy -video_track_timescale 90000 -fps_mode cfr OUT.mp4"
   exit 1
 fi
 
