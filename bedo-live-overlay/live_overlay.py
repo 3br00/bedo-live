@@ -32,6 +32,7 @@ Usage
 
 import argparse
 import datetime
+import email.utils
 import json
 import os
 import re
@@ -174,6 +175,17 @@ def sanitise_words(s):
         if w2:
             out.append(w2)
     return " ".join(out)
+
+
+def clock_text(now, digits="arabic"):
+    # The programme clock: true Cairo wall time, HH:MM. Drawn from the wall clock
+    # at the moment of drawing, never from a frame count and never from the
+    # master's position: a reconnect restarts the master from its first frame, so
+    # both of those rewind while the night does not. Past midnight it reads 00:0x,
+    # which is the truth; a position clock reading 20:00 at half past midnight
+    # would be a lie on screen.
+    t = datetime.datetime.fromtimestamp(now, CAIRO).strftime("%H:%M")
+    return ar_digits(t) if digits == "arabic" else t
 
 
 def cairo_now():
@@ -416,6 +428,9 @@ class Renderer:
     def __init__(self):
         self.cache = {}
         self.fonts = {}
+        self._clock_txt = None
+        self._clock_font = None
+        self._clock_w = 0.0
 
     def f(self, size, arabic, bold=True):
         key = (size, arabic, bold)
@@ -508,6 +523,17 @@ class Renderer:
         d.rounded_rectangle([14, 12, 92, 40], radius=8, fill=(220, 30, 45, 235))
         pw = self.wrap("مباشر".split(" "), 70, 15)[0]
         self.draw_line(d, pw[0], pw[1], 17, 15, (255, 255, 255, 255), 26, 88)
+        # The programme clock sits beside the badge, one unit with it, and the
+        # subscriber count keeps the top right. True Cairo wall time, recomputed
+        # every frame, so a slow tick or a stalled network call cannot make it
+        # drift or freeze: the next frame simply draws the right time again.
+        ctxt = clock_text(now, CLOCK_DIGITS) if CLOCK_ON else None
+        if ctxt != self._clock_txt:
+            self._clock_txt = ctxt
+            self._clock_font = self.f(CLOCK_SIZE, False, True)
+            self._clock_w = self._clock_font.getlength(ctxt) if ctxt else 0.0
+        if CLOCK_ON and self._clock_font is not None:
+            d.text((104, 17), ctxt, font=self._clock_font, fill=(235, 238, 244, 255))
         # Subscriber count, top right where the clock used to be. Nothing on
         # the picture that is not true: no placeholder dash while the first
         # count is still in flight, the line simply appears with the number.
@@ -578,6 +604,75 @@ def open_pipe(path):
     return f
 
 
+CLOCK_DIGITS = "arabic"
+CLOCK_ON = True
+CLOCK_SIZE = 15
+
+
+def clock_skew_check(timeout=5.0):
+    # Compare the box clock with an HTTP Date header once, log it, never correct
+    # it. A runner is NTP-disciplined, so this should be a second or two. If it is
+    # not, the clock on screen is wrong and the honest response is to say so in the
+    # log, not to quietly add an offset that nobody can see.
+    import urllib.request
+    try:
+        req = urllib.request.Request("https://www.youtube.com/", method="HEAD",
+                                     headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            date = r.headers.get("Date")
+        if not date:
+            log(event="clock_skew", ok=False, reason="no Date header")
+            return None
+        remote = email.utils.parsedate_to_datetime(date).timestamp()
+        skew = time.time() - remote
+        log(event="clock_skew", seconds=round(skew, 2), ok=abs(skew) <= 5.0)
+        if abs(skew) > 5.0:
+            print("::warning::the box clock is %.1fs from the HTTP Date header - the on-screen clock will be wrong by that much" % skew, flush=True)
+        return skew
+    except Exception as e:
+        log(event="clock_skew", ok=False, error=str(e)[:120])
+        return None
+
+
+def clock_self_test(digits="arabic"):
+    # Prove the clock before a build is dispatched. Returns 0 or 1. Checks the
+    # boundaries a night crosses: the minute before air, the hour, the last minute
+    # of the night, midnight, and that a minute later reads a minute later. Also
+    # checks the drawn width is non-zero: a clock drawing nothing is a silent
+    # failure rather than a visible one.
+    def at(y, mo, d, h, mi, s):
+        return datetime.datetime(y, mo, d, h, mi, s, tzinfo=CAIRO).timestamp()
+
+    cases = [
+        ("minute before air", at(2026, 12, 28, 19, 59, 59), "19:59"),
+        ("air", at(2026, 12, 28, 20, 0, 0), "20:00"),
+        ("end of hour one", at(2026, 12, 28, 20, 59, 59), "20:59"),
+        ("half past ten", at(2026, 12, 28, 22, 30, 3), "22:30"),
+        ("last minute", at(2026, 12, 28, 23, 59, 59), "23:59"),
+        ("past midnight", at(2026, 12, 29, 0, 0, 1), "00:00"),
+        ("late start", at(2026, 12, 28, 20, 3, 12), "20:03"),
+    ]
+    bad = 0
+    for name, ts, want in cases:
+        got = clock_text(ts, digits)
+        latin = clock_text(ts, "latin")
+        ok = (latin == want) and (len(got) == len(want))
+        print(("ok   " if ok else "FAIL ") + "%s: %s (latin %s, want %s)" % (name, got, latin, want), flush=True)
+        bad += 0 if ok else 1
+    a = clock_text(at(2026, 12, 28, 20, 0, 0), digits)
+    b = clock_text(at(2026, 12, 28, 20, 1, 0), digits)
+    ok = a != b
+    print(("ok   " if ok else "FAIL ") + "advances after a minute: %s -> %s" % (a, b), flush=True)
+    bad += 0 if ok else 1
+    f = load_font(LATIN_B, 15)
+    w = f.getlength(clock_text(at(2026, 12, 28, 20, 0, 0), digits))
+    ok = w > 10
+    print(("ok   " if ok else "FAIL ") + "draws a non-empty clock (width %.1f px)" % w, flush=True)
+    bad += 0 if ok else 1
+    print("clock self-test: %s" % ("PASS" if bad == 0 else "%d FAILURES" % bad), flush=True)
+    return 0 if bad == 0 else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pipe", default="none")
@@ -588,10 +683,21 @@ def main():
     ap.add_argument("--duration", type=float, default=0, help="0 = run forever")
     ap.add_argument("--sim-subs", default="", help="t:value,t:value, seconds from start")
     ap.add_argument("--dump-dir", default="")
+    ap.add_argument("--clock", default="on", choices=("on", "off"),
+                    help="off airs with no clock at all, the agreed fallback when the clock cannot be proven")
+    ap.add_argument("--clock-digits", default="arabic", choices=("arabic", "latin"),
+                    help="arabic (default) draws the Arabic-Indic digits the cards use")
+    ap.add_argument("--self-test", action="store_true",
+                    help="check the clock arithmetic and exit; non-zero on any failure")
     ap.add_argument("--hide-chat-after", type=float, default=0.0,
                     help="seconds from start after which the chat panel is not drawn (0 = never)")
     ap.add_argument("--dump-every", type=float, default=1.0, help="seconds between dumps")
     args = ap.parse_args()
+    global CLOCK_DIGITS, CLOCK_ON
+    CLOCK_DIGITS = args.clock_digits
+    CLOCK_ON = (args.clock == "on")
+    if args.self_test:
+        sys.exit(clock_self_test(args.clock_digits))
 
     state = State(args.channel)
     renderer = Renderer()
@@ -606,6 +712,8 @@ def main():
     if args.dump_dir:
         os.makedirs(args.dump_dir, exist_ok=True)
 
+    if CLOCK_ON:
+        threading.Thread(target=clock_skew_check, daemon=True).start()
     threading.Thread(target=chat_thread, args=(state, args.video_id), daemon=True).start()
     threading.Thread(target=subs_thread, args=(state, args.subs_interval), daemon=True).start()
 
