@@ -888,6 +888,12 @@ jobs:
           if [ "$i" -eq 0 ]; then echo "::error::show-v2.json lists no items"; exit 1; fi
           echo "download: $i items, $(for k in $(seq 1 "$i"); do stat -c%s "src$k.bin"; done | awk '{s+=$1}END{print s}') bytes in $(( $(date +%s) - TDL0 ))s"
 
+          # the number nobody could prove: free disk with every part on the runner and
+          # the joined block not yet written. 27 Dec measured 5.06 GB of parts, so a
+          # four-hour night is 10.1 GB of parts and twice that at the peak.
+          echo "--- disk with the parts on disk, before the join"
+          df -Pm / | awk 'NR==2{print "free MB:", $4, " used MB:", $3, " total MB:", $2}'
+          du -sm . 2>/dev/null | awk '{print "work dir MB:", $1}' || true
           rm -f block.mp4
           if [ "$i" -eq 1 ]; then cp b1.mp4 block.mp4; else
             ffmpeg -hide_banner -nostdin -loglevel error -y -f concat -safe 0 -i blocklist.txt -c copy block.mp4 || { echo "::error::joining the show block failed"; exit 1; }
