@@ -121,6 +121,61 @@ def fix_arabic_words(s):
     return " ".join(out)
 
 
+# --- a character the drawing face cannot draw is a box on air -------------- #
+# Noto Naskh has no Latin punctuation (U+2014 and friends). A chat message can
+# glue any character to an Arabic word, and that routes the whole word to that
+# face, which then draws a box. Nothing else in this file draws unbounded text,
+# so the fix lives in clean_text alone: a character the face that will draw its
+# word has no glyph for becomes a space. A glyph is "missing" when it renders
+# exactly like the font's own notdef box (U+E000, which neither face maps).
+_NOTDEF = "\ue000"
+_GLYPH_OK = {}
+
+
+def face_table(arabic, bold=True):
+    return (ARABIC_B if bold else ARABIC) if arabic else (LATIN_B if bold else LATIN)
+
+
+def _draws(path, ch, size=21):
+    # True when this face draws something of its own for ch. Compares the
+    # character's bitmap with the same face's notdef box, rendered the same way.
+    # getmask() returns a bare ImagingCore on current Pillow, so the comparison
+    # goes through a real image and works on any Pillow version.
+    key = (path, ch)
+    if key not in _GLYPH_OK:
+        try:
+            f = load_font([path], size)
+
+            def render(c):
+                im = Image.new("L", (size * 4, size * 4), 0)
+                ImageDraw.Draw(im).text((0, 0), c, font=f, fill=255)
+                return im.tobytes()
+
+            _GLYPH_OK[key] = (render(ch) != render(_NOTDEF)) or not ch.strip()
+        except Exception as e:
+            # fail open (keep the character) but say so, so a box on air can be
+            # traced to a broken check rather than to nothing at all
+            log(event="glyph_check_failed", path=path, char="U+%04X" % ord(ch), error=str(e)[:120])
+            _GLYPH_OK[key] = True
+    return _GLYPH_OK[key]
+
+
+def sanitise_words(s):
+    out = []
+    for w in s.split(" "):
+        if not w:
+            continue
+        f = load_font(face_table(bool(AR_RE.search(w))), 21)
+        path = getattr(f, "path", None)
+        if path is None or all(_draws(path, c) for c in w):
+            out.append(w)
+            continue
+        w2 = "".join(c if _draws(path, c) else " " for c in w).strip()
+        if w2:
+            out.append(w2)
+    return " ".join(out)
+
+
 def cairo_now():
     return datetime.datetime.now(CAIRO)
 
@@ -130,6 +185,7 @@ def clean_text(s, limit=180):
     s = re.sub(r"https?://\S+", "[link]", s)
     s = re.sub(r"\s+", " ", s).strip()
     s = fix_arabic_words(s)
+    s = sanitise_words(s)
     if len(s) > limit:
         s = s[: limit - 2] + ".."
     return s
@@ -364,8 +420,7 @@ class Renderer:
     def f(self, size, arabic, bold=True):
         key = (size, arabic, bold)
         if key not in self.fonts:
-            table = (ARABIC_B if bold else ARABIC) if arabic else (LATIN_B if bold else LATIN)
-            self.fonts[key] = load_font(table, size)
+            self.fonts[key] = load_font(face_table(arabic, bold), size)
         return self.fonts[key]
 
     def word_font(self, word, size, bold=True):
