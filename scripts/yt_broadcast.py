@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Create tonight's YouTube live broadcast, bind it to the persistent stream, or delete a test one.
+
+Why this exists: the workflow never created a broadcast. It pushed to the reusable
+stream key and YouTube created the broadcast on ingest, inheriting the previous
+night's title, description and privacy. On 28 Dec that put a four-hour show on
+air private, titled with a bulletin from the 14th, and it had to be fixed by hand
+in Studio while it was already live.
+
+Everything here is env-driven so no secret is ever written down:
+  YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   OAuth client
+  STREAM_KEY                                          the stream key the push uses
+  MODE            create | delete
+  META            path to the night's meta json (see build_title/build_description)
+  DESC_BASE       path to the standing description text
+  SCHEDULED_START ISO8601 with offset, e.g. 2026-12-29T20:00:00+02:00
+  TEST            1 to create a private throwaway instead of the night's broadcast
+  BROADCAST_ID    required for delete
+
+Exit codes: 0 ok, 1 anything failed (the run must stop before the push).
+"""
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+API = "https://www.googleapis.com/youtube/v3/"
+BRAND = "بيدو AI"
+HOOK_MAX = 48
+
+
+def env(name, required=True, default=""):
+    v = os.environ.get(name, default)
+    if required and not v:
+        die("missing environment variable %s" % name)
+    return v
+
+
+def die(msg):
+    print("::error::yt_broadcast: %s" % msg, flush=True)
+    sys.exit(1)
+
+
+def token():
+    d = urllib.parse.urlencode({
+        "client_id": env("YT_CLIENT_ID"),
+        "client_secret": env("YT_CLIENT_SECRET"),
+        "refresh_token": env("YT_REFRESH_TOKEN"),
+        "grant_type": "refresh_token",
+    }).encode()
+    try:
+        return json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", data=d, timeout=30).read())["access_token"]
+    except urllib.error.HTTPError as e:
+        die("token refresh failed: %s %s" % (e.code, e.read().decode("utf-8", "replace")[:300]))
+    except Exception as e:
+        die("token refresh failed: %s" % e)
+
+
+def call(tok, method, path, params=None, body=None):
+    url = API + path
+    if params:
+        url = url + "?" + urllib.parse.urlencode(params)
+    data = None
+    headers = {"Authorization": "Bearer " + tok}
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        return json.loads(urllib.request.urlopen(req, timeout=60).read())
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:600]
+        die("%s %s failed: %s %s" % (method, path, e.code, detail))
+    except Exception as e:
+        die("%s %s failed: %s" % (method, path, e))
+
+
+def load_json(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        die("cannot read %s: %s" % (path, e))
+
+
+def find_stream(tok):
+    key = env("STREAM_KEY")
+    res = call(tok, "GET", "liveStreams", {"part": "id,snippet,cdn,status", "mine": "true", "maxResults": "50"})
+    items = res.get("items") or []
+    for it in items:
+        ing = (it.get("cdn") or {}).get("ingestionInfo") or {}
+        if ing.get("streamName") == key:
+            print("stream: %s (%s)" % (it["id"], (it.get("snippet") or {}).get("title", "")), flush=True)
+            return it["id"]
+    die("no liveStream matches the STREAM_KEY secret (%d streams on the channel); refusing to create a broadcast that nothing can bind to" % len(items))
+
+
+def build_title(meta):
+    hook = (meta.get("lead_hook") or "").strip()
+    if not hook:
+        die("meta has no lead_hook - the title is the night's lead hook and this run will not invent one")
+    if len(hook) > HOOK_MAX:
+        die("lead_hook is %d characters, over the %d limit: %s" % (len(hook), HOOK_MAX, hook))
+    return "%s | %s" % (hook, BRAND)
+
+
+def cairo_clock(hhmm):
+    """24h HH:MM -> the 12h form the description template uses, e.g. 20:04 -> 08:04 م."""
+    m = re.match(r"^([01][0-9]|2[0-3]):([0-5][0-9])$", hhmm.strip())
+    if not m:
+        die("segment start %r is not HH:MM in 24-hour Cairo time" % hhmm)
+    h, mi = int(m.group(1)), m.group(2)
+    suffix = "ص" if h < 12 else "م"
+    h12 = h % 12
+    if h12 == 0:
+        h12 = 12
+    return "%02d:%s %s" % (h12, mi, suffix)
+
+
+def build_description(meta, base_path):
+    try:
+        with open(base_path, "r", encoding="utf-8") as f:
+            base = f.read().strip()
+    except Exception as e:
+        die("cannot read the description base %s: %s" % (base_path, e))
+    if not base:
+        die("the description base %s is empty" % base_path)
+
+    segs = meta.get("segments") or []
+    if not segs:
+        die("meta has no segments - the description's table would keep its placeholders")
+
+    lines = base.split("\n")
+    seg_rows = [i for i, l in enumerate(lines) if re.match(r"^\u2022\s+\d{2}:\d{2}\s+(ص|م)\s+\u2014\s+", l)]
+    if len(seg_rows) != len(segs):
+        die("the base has %d segment rows but the meta has %d segments - refusing to guess which line is which"
+            % (len(seg_rows), len(segs)))
+
+    source_start = None
+    source_end = None
+    handle_start = None
+    for i, l in enumerate(lines):
+        if l.startswith("\U0001f517"):
+            source_start = i + 1
+        elif source_start is not None and source_end is None and l.startswith("\U0001f4ac"):
+            source_end = i
+        if l.startswith("\U0001f4ac"):
+            handle_start = i + 1
+
+    sources = meta.get("sources") or []
+    handles = meta.get("handles") or []
+    hashtags = meta.get("hashtags") or []
+    if not sources:
+        die("meta has no sources - the description's source block would keep its placeholders")
+    if source_start is None or source_end is None:
+        die("could not find the source block in the description base")
+
+    last_hash = None
+    for i in range(len(lines) - 1, -1, -1):
+        if lines[i].strip().startswith("#"):
+            last_hash = i
+            break
+
+    out = []
+    for i, l in enumerate(lines):
+        if i in seg_rows:
+            seg = segs[seg_rows.index(i)]
+            title = (seg.get("title") or "").strip()
+            if not title:
+                die("segment %d has no title" % (seg_rows.index(i) + 1))
+            row = re.sub(r"^\u2022\s+\d{2}:\d{2}\s+(ص|م)", "\u2022 " + cairo_clock(seg.get("start", "")), l, count=1)
+            row = re.sub(r"(\u2014\s+).*$", lambda mm: mm.group(1) + title, row, count=1)
+            out.append(row)
+            continue
+        if source_start <= i < source_end:
+            if i == source_start:
+                for src in sources:
+                    out.append("\u2022 " + src.strip())
+            continue
+        if handle_start is not None and i == handle_start - 1 and out and out[-1].strip():
+            out.append("")
+        if handle_start is not None and i == handle_start:
+            for h in handles:
+                out.append("\u2022 " + h.strip())
+            continue
+        if handle_start is not None and i > handle_start and l.strip().startswith("\u2022"):
+            continue
+        if last_hash is not None and i == last_hash:
+            if hashtags:
+                out.append(" ".join(hashtags))
+            continue
+        out.append(l)
+
+    text = "\n".join(out)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+
+    if "[" in text or "]" in text:
+        die("the finished description still contains a bracket placeholder - refusing to publish it")
+
+    if len(text) > 4900:
+        die("the description is %d characters, over YouTube's 4900 limit" % len(text))
+    return text
+
+
+def create(tok, stream_id, title, description, start, privacy):
+    body = {
+        "snippet": {"title": title, "description": description, "scheduledStartTime": start},
+        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
+        "contentDetails": {"enableAutoStart": True, "enableAutoStop": True, "enableDvr": True, "latencyPreference": "normal"},
+    }
+    b = call(tok, "POST", "liveBroadcasts", {"part": "snippet,status,contentDetails"}, body)
+    bid = b.get("id")
+    if not bid:
+        die("liveBroadcasts.insert returned no id: %r" % (b,))
+    call(tok, "POST", "liveBroadcasts/bind", {"part": "id,contentDetails,status", "id": bid, "streamId": stream_id})
+    print("broadcast: %s  https://youtube.com/live/%s" % (bid, bid), flush=True)
+    print("title: %s" % title, flush=True)
+    print("privacy: %s  autoStart: true  scheduled: %s" % (privacy, start), flush=True)
+    print("description: %d characters" % len(description), flush=True)
+    return bid
+
+
+def main():
+    mode = env("MODE", default="create")
+    tok = token()
+    if mode == "delete":
+        bid = env("BROADCAST_ID")
+        call(tok, "DELETE", "liveBroadcasts", {"id": bid})
+        print("deleted broadcast %s" % bid, flush=True)
+        return
+    stream_id = find_stream(tok)
+    meta = load_json(env("META"))
+    title = build_title(meta)
+    if env("TEST", default="0") == "1":
+        title = "TEST - do not air - " + title
+        privacy = "private"
+    else:
+        privacy = "public"
+    description = build_description(meta, env("DESC_BASE"))
+    bid = create(tok, stream_id, title, description, env("SCHEDULED_START"), privacy)
+    print("BROADCAST_ID=%s" % bid, flush=True)
+
+
+if __name__ == "__main__":
+    main()
