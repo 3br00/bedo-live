@@ -120,7 +120,7 @@ jobs:
           echo "neutralizing ${BROADCAST_ID} (no delete)"
           python3 scripts/yt_broadcast.py
       - name: Delete the throwaway
-        if: ${{ github.event.inputs.selftest == '' && github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
+        if: ${{ github.event.inputs.inspect == '' && github.event.inputs.selftest == '' && github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
