@@ -367,7 +367,8 @@ def selftest(tok):
     # than taking a date from the caller.
     import datetime as _dt
     _tz = _dt.timezone(_dt.timedelta(hours=2))
-    _start = (_dt.datetime.now(_tz) + _dt.timedelta(hours=1)).replace(microsecond=0).isoformat()
+    _off = int(env("SELFTEST_START_OFFSET", required=False, default="3600"))
+    _start = (_dt.datetime.now(_tz) + _dt.timedelta(seconds=_off)).replace(microsecond=0).isoformat()
     print("selftest scheduled start: %s" % _start, flush=True)
     bbody = {
         "snippet": {"title": "selftest - do not air - %s" % env("SELFTEST_TAG", required=False, default="probe"),
