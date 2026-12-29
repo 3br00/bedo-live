@@ -59,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create a throwaway private broadcast
-        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' && github.event.inputs.tonight == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -76,7 +76,7 @@ jobs:
           grep -o 'BROADCAST_ID=.*' /tmp/create.out | cut -d= -f2 > /tmp/bid
           echo "made $(cat /tmp/bid)"
       - name: Show what was created
-        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' && github.event.inputs.tonight == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
