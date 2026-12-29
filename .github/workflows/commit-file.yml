@@ -1,0 +1,54 @@
+name: commit-file
+# Commits a file from a public Drive link into the repository, verbatim.
+# Exists because the repository's web editor cannot take a ~180 KB JSON without
+# hanging, and the parts manifest is exactly that size. The file lands byte for
+# byte as it was uploaded, which is what "verbatim" should mean anyway.
+on:
+  workflow_dispatch:
+    inputs:
+      drive_id:
+        description: "Drive file id to fetch"
+        required: true
+      path:
+        description: "path in the repo to write, e.g. show-v2.json"
+        required: true
+      message:
+        description: "commit message"
+        required: false
+        default: "commit a file from Drive"
+permissions:
+  contents: write
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fetch, commit and push
+        env:
+          DRIVE_ID: ${{ github.event.inputs.drive_id }}
+          TARGET: ${{ github.event.inputs.path }}
+          MSG: ${{ github.event.inputs.message }}
+        run: |
+          set -euo pipefail
+          curl -sSL --fail "https://drive.usercontent.google.com/download?id=${DRIVE_ID}&export=download&confirm=t" -o /tmp/incoming
+          SZ=$(stat -c%s /tmp/incoming)
+          echo "fetched ${SZ} bytes"
+          if [ "$SZ" -lt 1000 ]; then echo "::error::the fetch returned ${SZ} bytes, that is not the file"; exit 1; fi
+          cp /tmp/incoming "$TARGET"
+          md5sum "$TARGET"
+          git config user.name "bedo-live bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add "$TARGET"
+          git commit -m "$MSG" || { echo "nothing changed - the file is already identical"; exit 0; }
+          git push
+      - name: Read back what landed on main
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          echo "--- md5 of the file on main:"
+          git show origin/main:"${{ github.event.inputs.path }}" | md5sum
+          echo "--- md5 of what was fetched:"
+          md5sum /tmp/incoming
