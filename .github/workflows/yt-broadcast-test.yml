@@ -13,13 +13,17 @@ on:
         description: "delete this broadcast id instead of creating one (cleanup of an orphan)"
         required: false
         default: ""
+      neutralize_id:
+        description: "take this broadcast out of the air path without deleting it: private, autoStart false, scheduled far future, unbound"
+        required: false
+        default: ""
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Create a throwaway private broadcast
-        if: ${{ github.event.inputs.delete_id == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -36,7 +40,7 @@ jobs:
           grep -o 'BROADCAST_ID=.*' /tmp/create.out | cut -d= -f2 > /tmp/bid
           echo "made $(cat /tmp/bid)"
       - name: Show what was created
-        if: ${{ github.event.inputs.delete_id == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -61,8 +65,21 @@ jobs:
           print("READBACK description_chars=%d" % len(b["snippet"].get("description", "")))
           print("READBACK description_head=%s" % b["snippet"].get("description", "")[:120].replace("\n", " / "))
           PY
+      - name: Neutralize a broadcast (no delete)
+        if: ${{ github.event.inputs.neutralize_id != '' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MODE: neutralize
+          BROADCAST_ID: ${{ github.event.inputs.neutralize_id }}
+          NEUTRAL_SCHEDULED_START: "2030-01-01T00:00:00+02:00"
+        run: |
+          set -euo pipefail
+          echo "neutralizing ${BROADCAST_ID} (no delete)"
+          python3 scripts/yt_broadcast.py
       - name: Delete the throwaway
-        if: ${{ github.event.inputs.delete_id != '' || github.event.inputs.keep != '1' }}
+        if: ${{ github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
