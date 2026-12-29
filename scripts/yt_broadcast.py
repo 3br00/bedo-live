@@ -577,10 +577,20 @@ def retitle(tok):
         die("broadcast %s not found" % bid)
     sn = it.get("snippet") or {}
     st = it.get("status") or {}
+    # A blank NEW_DESC means "keep what is there", not "blank it". The workflow
+    # input defaults to an empty string, and env() only falls back when the
+    # variable is absent, so on 29 Dec this path wrote an empty description over
+    # a 2,001-character one. Never again: keep the current text, and refuse
+    # outright rather than publish an empty description.
+    desc = env("NEW_DESC", required=False, default="").strip()
+    if not desc:
+        desc = (sn.get("description") or "").strip()
+    if not desc:
+        die("refusing to write an empty description on %s" % bid)
     body = {
         "id": bid,
         "snippet": {"title": title,
-                    "description": env("NEW_DESC", required=False, default=sn.get("description") or ""),
+                    "description": desc,
                     "scheduledStartTime": sn.get("scheduledStartTime")},
         "status": {"privacyStatus": st.get("privacyStatus") or "public", "selfDeclaredMadeForKids": False},
     }
