@@ -1,0 +1,60 @@
+name: origin-gate-test
+# Proves the origin gate in bedo-live-overlay/push-with-overlay.sh inside Actions,
+# with a synthetic master and no push: it must wait to origin, start, and report
+# the skew; and it must refuse an origin that is already in the past.
+on:
+  workflow_dispatch:
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make a 20s 30fps master and a meta whose origin is 10s ahead
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "testsrc2=size=320x180:rate=30:duration=20" \
+            -f lavfi -i "sine=frequency=440:duration=20" -c:v libx264 -preset ultrafast -pix_fmt yuv420p \
+            -c:a aac -shortest -y master.mp4
+          python3 - <<'PY'
+          import json, datetime
+          tz = datetime.timezone(datetime.timedelta(hours=2))
+          now = datetime.datetime.now(tz)
+          json.dump({"date": now.strftime("%Y-%m-%d"),
+                     "origin": (now + datetime.timedelta(seconds=10)).strftime("%H:%M:%S")},
+                    open("show-meta.json", "w"))
+          print("origin", json.load(open("show-meta.json"))["origin"], "Cairo")
+          PY
+      - name: The gate must wait to origin and start on it
+        env:
+          DO_PUSH: "false"
+          OVERLAY: "0"
+          SECONDS_TO_PUSH: "6"
+          ORIGIN_ENFORCE: "1"
+          SHOW_META: show-meta.json
+          MASTER: master.mp4
+        run: |
+          set -euo pipefail
+          rm -f /tmp/show-test.flv
+          bash bedo-live-overlay/push-with-overlay.sh 2>&1 | tee pos.log
+          grep -q 'first frame sent' pos.log
+          grep -qE 'waiting [0-9]+s before the first packet' pos.log
+      - name: The gate must refuse an origin already in the past
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, datetime
+          tz = datetime.timezone(datetime.timedelta(hours=2))
+          now = datetime.datetime.now(tz)
+          json.dump({"date": now.strftime("%Y-%m-%d"),
+                     "origin": (now - datetime.timedelta(seconds=200)).strftime("%H:%M:%S")},
+                    open("show-meta.json", "w"))
+          PY
+          rm -f /tmp/show-test.flv
+          set +e
+          DO_PUSH=false OVERLAY=0 SECONDS_TO_PUSH=6 ORIGIN_ENFORCE=1 SHOW_META=show-meta.json \
+            MASTER=master.mp4 bash bedo-live-overlay/push-with-overlay.sh > neg.log 2>&1
+          rc=$?
+          set -e
+          cat neg.log | grep -E 'origin .* Cairo was|::error'
+          echo "negative run exited ${rc} (expected 1)"
+          test "$rc" -eq 1
