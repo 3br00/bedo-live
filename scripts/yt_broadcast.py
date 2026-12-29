@@ -10,7 +10,7 @@ in Studio while it was already live.
 Everything here is env-driven so no secret is ever written down:
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   OAuth client
   STREAM_KEY                                          the stream key the push uses
-  MODE            create | delete | neutralize | selftest
+  MODE            create | delete | neutralize | selftest | delstream
   NEUTRAL_SCHEDULED_START  far-future ISO8601 used by neutralize (default 2030-01-01T00:00:00+02:00)
   META            path to the night's meta json (see build_title/build_description)
   DESC_BASE       path to the standing description text
@@ -330,6 +330,19 @@ def selftest(tok):
     reaches an environment the show uses. Nothing in here reads STREAM_KEY.
     """
     seconds = int(env("SELFTEST_SECONDS", required=False, default="30"))
+    # Sweep anything a previous self-test left behind, so a failed setup cannot
+    # leave a stream on the channel for the rest of the evening.
+    ok, old = try_call(tok, "GET", "liveStreams", {"part": "id,snippet", "mine": "true", "maxResults": "50"})
+    swept = 0
+    if ok:
+        for it in (old.get("items") or []):
+            title = ((it.get("snippet") or {}).get("title") or "")
+            if title.startswith("selftest - do not air"):
+                okd, _ = try_call(tok, "DELETE", "liveStreams", {"id": it["id"]})
+                print("selftest sweep: %s %s" % (it["id"], "deleted" if okd else "delete FAILED"), flush=True)
+                swept += 1
+    print("selftest sweep: %d leftover stream(s) removed" % swept, flush=True)
+
     stream_body = {
         "snippet": {"title": "selftest - do not air - %s" % env("SELFTEST_TAG", required=False, default="probe")},
         "cdn": {"frameRate": "variable", "resolution": "variable", "ingestionType": "rtmp"},
@@ -342,21 +355,40 @@ def selftest(tok):
         die("liveStreams.insert returned no id or no ingestion key")
     print("selftest stream created: %s (key held in memory only)" % sid, flush=True)
 
+    # YouTube refuses a scheduled start far from now ("must be close enough to
+    # the current date"), so the self-test schedules itself an hour out rather
+    # than taking a date from the caller.
+    import datetime as _dt
+    _tz = _dt.timezone(_dt.timedelta(hours=2))
+    _start = (_dt.datetime.now(_tz) + _dt.timedelta(hours=1)).replace(microsecond=0).isoformat()
+    print("selftest scheduled start: %s" % _start, flush=True)
     bbody = {
         "snippet": {"title": "selftest - do not air - %s" % env("SELFTEST_TAG", required=False, default="probe"),
-                    "scheduledStartTime": env("SCHEDULED_START")},
+                    "scheduledStartTime": _start},
         "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False},
         "contentDetails": {"enableAutoStart": False, "enableAutoStop": False, "enableDvr": True,
                            "recordFromStart": False, "enableEmbed": False, "enableContentEncryption": False,
                            "latencyPreference": "normal",
                            "monitorStream": {"enableMonitorStream": True, "broadcastStreamDelayMs": 0}},
     }
-    bc = call(tok, "POST", "liveBroadcasts", {"part": "snippet,status,contentDetails"}, bbody)
-    bid = bc.get("id")
-    if not bid:
-        die("liveBroadcasts.insert returned no id")
-    call(tok, "POST", "liveBroadcasts/bind", {"part": "id,contentDetails,status", "id": bid, "streamId": sid})
-    print("selftest broadcast created and bound: %s (private, autoStart false)" % bid, flush=True)
+    bid = None
+    try:
+        okb, bc = try_call(tok, "POST", "liveBroadcasts", {"part": "snippet,status,contentDetails"}, bbody)
+        if not okb:
+            die("liveBroadcasts.insert failed: %s" % bc)
+        bid = bc.get("id")
+        if not bid:
+            die("liveBroadcasts.insert returned no id")
+        okbind, bindr = try_call(tok, "POST", "liveBroadcasts/bind",
+                                 {"part": "id,contentDetails,status", "id": bid, "streamId": sid})
+        if not okbind:
+            die("bind failed: %s" % bindr)
+        print("selftest broadcast created and bound: %s (private, autoStart false)" % bid, flush=True)
+    except SystemExit:
+        # whatever happened, the stream this run created must not survive it
+        try_call(tok, "DELETE", "liveStreams", {"id": sid})
+        print("selftest stream deleted after a failed setup: %s" % sid, flush=True)
+        raise
 
     def report(label):
         ok, r = try_call(tok, "GET", "liveBroadcasts", {"part": "id,status,contentDetails", "id": bid})
@@ -402,6 +434,13 @@ def main():
         bid = env("BROADCAST_ID")
         call(tok, "DELETE", "liveBroadcasts", {"id": bid})
         print("deleted broadcast %s" % bid, flush=True)
+        return
+    if mode == "delstream":
+        sid = env("STREAM_ID")
+        ok, r = try_call(tok, "DELETE", "liveStreams", {"id": sid})
+        print("stream %s delete: %s%s" % (sid, "ok" if ok else "FAILED", "" if ok else ": " + str(r)), flush=True)
+        if not ok:
+            die("could not delete stream %s" % sid)
         return
     if mode == "selftest":
         selftest(tok)
