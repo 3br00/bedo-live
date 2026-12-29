@@ -463,8 +463,17 @@ def inspect(tok):
     if not ok:
         die("liveBroadcasts.list failed: %s" % res)
     found = 0
+    today = __import__("datetime").datetime.now(__import__("datetime").timezone(
+        __import__("datetime").timedelta(hours=2))).strftime("%Y-%m-%d")
     for b in (res.get("items") or []):
         cd = b.get("contentDetails") or {}
+        sn = b.get("snippet") or {}
+        st0 = b.get("status") or {}
+        # anything scheduled for today is worth seeing whether or not it is bound
+        if str(sn.get("scheduledStartTime") or "").startswith(today):
+            print("TODAY broadcast=%s scheduled=%s lifecycle=%s bound=%s title=%s"
+                  % (b.get("id"), sn.get("scheduledStartTime"), st0.get("lifeCycleStatus"),
+                     cd.get("boundStreamId") or "NONE", sn.get("title")), flush=True)
         if cd.get("boundStreamId") != sid:
             continue
         found += 1
