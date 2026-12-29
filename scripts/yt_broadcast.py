@@ -10,7 +10,7 @@ in Studio while it was already live.
 Everything here is env-driven so no secret is ever written down:
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   OAuth client
   STREAM_KEY                                          the stream key the push uses
-  MODE            create | delete | neutralize
+  MODE            create | delete | neutralize | selftest
   NEUTRAL_SCHEDULED_START  far-future ISO8601 used by neutralize (default 2030-01-01T00:00:00+02:00)
   META            path to the night's meta json (see build_title/build_description)
   DESC_BASE       path to the standing description text
@@ -22,6 +22,7 @@ Exit codes: 0 ok, 1 anything failed (the run must stop before the push).
 """
 import json
 import os
+import subprocess
 import re
 import sys
 import urllib.error
@@ -318,6 +319,82 @@ def create(tok, stream_id, title, description, start, privacy):
     return bid
 
 
+
+def selftest(tok):
+    """Prove the RTMP path without touching the show.
+
+    Creates its own live stream (its own key), its own private broadcast with
+    auto-start off, pushes for SELFTEST_SECONDS, reads the health and the
+    lifecycle, then deletes both. The key is created here, used here and
+    destroyed here: it is never printed, never written to a file and never
+    reaches an environment the show uses. Nothing in here reads STREAM_KEY.
+    """
+    seconds = int(env("SELFTEST_SECONDS", required=False, default="30"))
+    stream_body = {
+        "snippet": {"title": "selftest - do not air - %s" % env("SELFTEST_TAG", required=False, default="probe")},
+        "cdn": {"frameRate": "variable", "resolution": "variable", "ingestionType": "rtmp"},
+        "contentDetails": {"isReusable": False},
+    }
+    st = call(tok, "POST", "liveStreams", {"part": "id,snippet,cdn,status,contentDetails"}, stream_body)
+    sid = st.get("id")
+    key = ((st.get("cdn") or {}).get("ingestionInfo") or {}).get("streamName")
+    if not sid or not key:
+        die("liveStreams.insert returned no id or no ingestion key")
+    print("selftest stream created: %s (key held in memory only)" % sid, flush=True)
+
+    bbody = {
+        "snippet": {"title": "selftest - do not air - %s" % env("SELFTEST_TAG", required=False, default="probe"),
+                    "scheduledStartTime": env("SCHEDULED_START")},
+        "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False},
+        "contentDetails": {"enableAutoStart": False, "enableAutoStop": False, "enableDvr": True,
+                           "recordFromStart": False, "enableEmbed": False, "enableContentEncryption": False,
+                           "latencyPreference": "normal",
+                           "monitorStream": {"enableMonitorStream": True, "broadcastStreamDelayMs": 0}},
+    }
+    bc = call(tok, "POST", "liveBroadcasts", {"part": "snippet,status,contentDetails"}, bbody)
+    bid = bc.get("id")
+    if not bid:
+        die("liveBroadcasts.insert returned no id")
+    call(tok, "POST", "liveBroadcasts/bind", {"part": "id,contentDetails,status", "id": bid, "streamId": sid})
+    print("selftest broadcast created and bound: %s (private, autoStart false)" % bid, flush=True)
+
+    def report(label):
+        ok, r = try_call(tok, "GET", "liveBroadcasts", {"part": "id,status,contentDetails", "id": bid})
+        lc = ((r.get("items") or [{}])[0].get("status") or {}).get("lifeCycleStatus") if ok else "unreadable"
+        ok2, s2 = try_call(tok, "GET", "liveStreams", {"part": "id,status", "id": sid})
+        ss = (s2.get("items") or [{}])[0].get("status") or {} if ok2 else {}
+        health = (ss.get("healthStatus") or {}).get("status")
+        print("SELFTEST %s lifecycle=%s streamStatus=%s health=%s"
+              % (label, lc, ss.get("streamStatus"), health), flush=True)
+        return lc, health
+
+    report("before-push")
+    pushed = None
+    if seconds > 0:
+        url = "rtmps://a.rtmp.youtube.com/live2/" + key
+        cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error",
+               "-re", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30",
+               "-f", "lavfi", "-i", "sine=frequency=440", "-t", str(seconds),
+               "-c:v", "libx264", "-preset", "veryfast", "-b:v", "2500k", "-pix_fmt", "yuv420p",
+               "-c:a", "aac", "-b:a", "128k", "-f", "flv", url]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=seconds + 120)
+            pushed = r.returncode
+            tail = (r.stderr or "").strip().splitlines()[-3:]
+            print("selftest push rc=%d%s" % (pushed, ("" if not tail else " | " + " / ".join(tail))), flush=True)
+        except Exception as e:
+            print("selftest push raised %s" % e, flush=True)
+    report("after-push")
+
+    okb, _ = try_call(tok, "DELETE", "liveBroadcasts", {"id": bid})
+    print("selftest broadcast delete: %s" % ("ok" if okb else "FAILED"), flush=True)
+    oks, _ = try_call(tok, "DELETE", "liveStreams", {"id": sid})
+    print("selftest stream delete: %s" % ("ok" if oks else "FAILED"), flush=True)
+    print("SELFTEST done stream=%s broadcast=%s pushed=%s" % (sid, bid, pushed), flush=True)
+    if not (okb and oks):
+        die("the throwaway was not fully cleaned up - check the channel for %s / %s" % (bid, sid))
+
+
 def main():
     mode = env("MODE", default="create")
     tok = token()
@@ -325,6 +402,9 @@ def main():
         bid = env("BROADCAST_ID")
         call(tok, "DELETE", "liveBroadcasts", {"id": bid})
         print("deleted broadcast %s" % bid, flush=True)
+        return
+    if mode == "selftest":
+        selftest(tok)
         return
     if mode == "neutralize":
         neutralize(tok, env("BROADCAST_ID"))
