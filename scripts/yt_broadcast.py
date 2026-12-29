@@ -10,7 +10,7 @@ in Studio while it was already live.
 Everything here is env-driven so no secret is ever written down:
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   OAuth client
   STREAM_KEY                                          the stream key the push uses
-  MODE            create | delete | neutralize | selftest | delstream
+  MODE            create | delete | neutralize | selftest | delstream | inspect
   NEUTRAL_SCHEDULED_START  far-future ISO8601 used by neutralize (default 2030-01-01T00:00:00+02:00)
   META            path to the night's meta json (see build_title/build_description)
   DESC_BASE       path to the standing description text
@@ -342,6 +342,13 @@ def selftest(tok):
                 print("selftest sweep: %s %s" % (it["id"], "deleted" if okd else "delete FAILED"), flush=True)
                 swept += 1
     print("selftest sweep: %d leftover stream(s) removed" % swept, flush=True)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        try:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write("\n### RTMP self-test\n")
+        except Exception:
+            pass
 
     stream_body = {
         "snippet": {"title": "selftest - do not air - %s" % env("SELFTEST_TAG", required=False, default="probe")},
@@ -396,8 +403,16 @@ def selftest(tok):
         ok2, s2 = try_call(tok, "GET", "liveStreams", {"part": "id,status", "id": sid})
         ss = (s2.get("items") or [{}])[0].get("status") or {} if ok2 else {}
         health = (ss.get("healthStatus") or {}).get("status")
-        print("SELFTEST %s lifecycle=%s streamStatus=%s health=%s"
-              % (label, lc, ss.get("streamStatus"), health), flush=True)
+        line = ("SELFTEST %s lifecycle=%s streamStatus=%s health=%s"
+                % (label, lc, ss.get("streamStatus"), health))
+        print(line, flush=True)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            try:
+                with open(summary, "a", encoding="utf-8") as f:
+                    f.write("- %s\n" % line)
+            except Exception:
+                pass
         return lc, health
 
     report("before-push")
@@ -410,10 +425,23 @@ def selftest(tok):
                "-c:v", "libx264", "-preset", "veryfast", "-b:v", "2500k", "-pix_fmt", "yuv420p",
                "-c:a", "aac", "-b:a", "128k", "-f", "flv", url]
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=seconds + 120)
-            pushed = r.returncode
-            tail = (r.stderr or "").strip().splitlines()[-3:]
-            print("selftest push rc=%d%s" % (pushed, ("" if not tail else " | " + " / ".join(tail))), flush=True)
+            # run the push in the background so health and lifecycle can be read
+            # WHILE it is live, which is the only moment they mean anything
+            proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            import time as _time
+            for tick in range(1, 5):
+                _time.sleep(max(3, seconds // 5))
+                if proc.poll() is not None:
+                    break
+                report("during-push-%d" % tick)
+            try:
+                _, err = proc.communicate(timeout=seconds + 120)
+            except Exception:
+                proc.kill()
+                _, err = proc.communicate()
+            pushed = proc.returncode
+            tail = (err or "").strip().splitlines()[-3:]
+            print("selftest push rc=%s%s" % (pushed, ("" if not tail else " | " + " / ".join(tail))), flush=True)
         except Exception as e:
             print("selftest push raised %s" % e, flush=True)
     report("after-push")
@@ -427,6 +455,32 @@ def selftest(tok):
         die("the throwaway was not fully cleaned up - check the channel for %s / %s" % (bid, sid))
 
 
+def inspect(tok):
+    """Read tonight's broadcast through the show's own stream. Read-only."""
+    sid = find_stream(tok)
+    ok, res = try_call(tok, "GET", "liveBroadcasts",
+                       {"part": "id,snippet,status,contentDetails", "mine": "true", "maxResults": "50"})
+    if not ok:
+        die("liveBroadcasts.list failed: %s" % res)
+    found = 0
+    for b in (res.get("items") or []):
+        cd = b.get("contentDetails") or {}
+        if cd.get("boundStreamId") != sid:
+            continue
+        found += 1
+        st = b.get("status") or {}
+        print("INSPECT broadcast=%s" % b.get("id"), flush=True)
+        print("INSPECT title=%s" % (b.get("snippet") or {}).get("title"), flush=True)
+        print("INSPECT privacy=%s lifecycle=%s recordingStatus=%s"
+              % (st.get("privacyStatus"), st.get("lifeCycleStatus"), st.get("recordingStatus")), flush=True)
+        print("INSPECT autoStart=%s autoStop=%s recordFromStart=%s enableDvr=%s"
+              % (cd.get("enableAutoStart"), cd.get("enableAutoStop"),
+                 cd.get("recordFromStart"), cd.get("enableDvr")), flush=True)
+        print("INSPECT scheduled=%s" % (b.get("snippet") or {}).get("scheduledStartTime"), flush=True)
+    if not found:
+        print("INSPECT no broadcast is bound to the show's stream right now", flush=True)
+
+
 def main():
     mode = env("MODE", default="create")
     tok = token()
@@ -434,6 +488,9 @@ def main():
         bid = env("BROADCAST_ID")
         call(tok, "DELETE", "liveBroadcasts", {"id": bid})
         print("deleted broadcast %s" % bid, flush=True)
+        return
+    if mode == "inspect":
+        inspect(tok)
         return
     if mode == "delstream":
         sid = env("STREAM_ID")
