@@ -13,6 +13,10 @@ on:
         description: "delete this broadcast id instead of creating one (cleanup of an orphan)"
         required: false
         default: ""
+      inspect:
+        description: "1 reads tonight's broadcast through the show's stream, read-only"
+        required: false
+        default: ""
       selftest:
         description: "1 runs the RTMP self-test: its own stream, its own private broadcast, autoStart off, push, read, delete"
         required: false
@@ -35,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create a throwaway private broadcast
-        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -52,7 +56,7 @@ jobs:
           grep -o 'BROADCAST_ID=.*' /tmp/create.out | cut -d= -f2 > /tmp/bid
           echo "made $(cat /tmp/bid)"
       - name: Show what was created
-        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -77,6 +81,17 @@ jobs:
           print("READBACK description_chars=%d" % len(b["snippet"].get("description", "")))
           print("READBACK description_head=%s" % b["snippet"].get("description", "")[:120].replace("\n", " / "))
           PY
+      - name: Inspect tonight's broadcast (read-only)
+        if: ${{ github.event.inputs.inspect != '' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          STREAM_KEY: ${{ secrets.STREAM_KEY }}
+          MODE: inspect
+        run: |
+          set -euo pipefail
+          python3 scripts/yt_broadcast.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: RTMP self-test on its own stream and broadcast
         if: ${{ github.event.inputs.selftest != '' }}
         env:
