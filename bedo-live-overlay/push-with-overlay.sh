@@ -142,6 +142,28 @@ else
   echo "overlay disabled - preflight skipped"
 fi
 
+# --- the overlay's own log has to reach the job log -------------------------
+# The writer's stderr goes to /tmp/overlay.log on the runner and nothing ever
+# uploaded it: on 28 Dec the chat never connected, the panel said so all night,
+# and the reason could not be read from outside because it existed only on that
+# box. Every event that decides whether the chat works is echoed here as it
+# happens; polls are counted in the summary rather than printed, they are one
+# every two seconds and would bury the log.
+overlay_summary() {
+  [ -f /tmp/overlay.log ] || return 0
+  echo "--- overlay log: $(wc -l < /tmp/overlay.log 2>/dev/null) lines on the runner"
+  for ev in resolve_none resolved chat_open chat_error poll; do
+    n=$(grep -c "\"event\": \"$ev\"" /tmp/overlay.log 2>/dev/null)
+    echo "overlay events: $ev = ${n:-0}"
+  done
+  echo "--- overlay chat errors (first 5)"
+  grep '"event": "chat_error"' /tmp/overlay.log 2>/dev/null | head -5
+  echo "--- overlay resolved (first 3)"
+  grep '"event": "resolved"' /tmp/overlay.log 2>/dev/null | head -3
+  echo "--- overlay last 5 lines"
+  tail -5 /tmp/overlay.log 2>/dev/null
+}
+
 # --- overlay writer, restarted if it ever exits ---------------------------
 start_overlay() {
   ( while :; do
@@ -151,7 +173,12 @@ start_overlay() {
       sleep 2
     done ) >> /tmp/overlay.log 2>&1 &
   OV_LOOP=$!
-  trap 'kill "$OV_LOOP" 2>/dev/null; pkill -P "$OV_LOOP" 2>/dev/null' EXIT
+  # mirror the writer's own events into this log as they happen
+  ( tail -n +1 -F /tmp/overlay.log 2>/dev/null \
+      | grep --line-buffered -E '"event": "(resolve_none|resolved|chat_open|chat_error)"' \
+      | while IFS= read -r l; do echo "overlay: ${l}"; done ) &
+  OV_REPORT=$!
+  trap 'overlay_summary; kill "$OV_LOOP" "$OV_REPORT" 2>/dev/null; pkill -P "$OV_LOOP" 2>/dev/null' EXIT
   for _ in $(seq 1 40); do [ -p "$PIPE" ] && break; sleep 0.5; done
   if [ -p "$PIPE" ]; then echo "overlay pipe ready: $PIPE"; else echo "::warning::overlay pipe missing - pushing without overlay"; OVERLAY=0; fi
 }
