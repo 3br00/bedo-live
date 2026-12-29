@@ -10,7 +10,7 @@ in Studio while it was already live.
 Everything here is env-driven so no secret is ever written down:
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   OAuth client
   STREAM_KEY                                          the stream key the push uses
-  MODE            create | delete | neutralize | selftest | delstream | inspect
+  MODE            create | delete | neutralize | selftest | delstream | inspect | tonight
   NEUTRAL_SCHEDULED_START  far-future ISO8601 used by neutralize (default 2030-01-01T00:00:00+02:00)
   META            path to the night's meta json (see build_title/build_description)
   DESC_BASE       path to the standing description text
@@ -490,6 +490,70 @@ def inspect(tok):
         print("INSPECT no broadcast is bound to the show's stream right now", flush=True)
 
 
+
+def create_tonight(tok):
+    """Create and bind tonight's real broadcast. Additive: nothing the show's
+    create path calls is touched. Parameters come from the environment so the
+    same code proves itself with a private throwaway and then does the real one.
+      TONIGHT_TITLE, TONIGHT_DESC   title and description, built by the caller
+      TONIGHT_START                 ISO8601 with offset, e.g. 2026-12-29T19:55:00+02:00
+      TONIGHT_PRIVACY               public | unlisted | private
+      TONIGHT_AUTOSTART             1 or 0
+    Binds to the stream whose streamName is STREAM_KEY. Read-only use of the key.
+    """
+    sid = find_stream(tok)
+    meta = load_json(env("META"))
+    title = build_title(meta)
+    desc = build_description(meta, env("DESC_BASE"))
+    start = env("TONIGHT_START")
+    privacy = env("TONIGHT_PRIVACY", required=False, default="public")
+    auto = env("TONIGHT_AUTOSTART", required=False, default="0") == "1"
+    body = {
+        "snippet": {"title": title, "description": desc, "scheduledStartTime": start},
+        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
+        "contentDetails": {"enableAutoStart": auto, "enableAutoStop": False, "enableDvr": True,
+                           "recordFromStart": True, "enableEmbed": True,
+                           "latencyPreference": "normal",
+                           "monitorStream": {"enableMonitorStream": True, "broadcastStreamDelayMs": 0}},
+    }
+    ok, b = try_call(tok, "POST", "liveBroadcasts", {"part": "snippet,status,contentDetails"}, body)
+    if not ok:
+        die("liveBroadcasts.insert failed: %s" % b)
+    bid = b.get("id")
+    if not bid:
+        die("liveBroadcasts.insert returned no id")
+    ok2, r2 = try_call(tok, "POST", "liveBroadcasts/bind",
+                       {"part": "id,contentDetails,status", "id": bid, "streamId": sid})
+    if not ok2:
+        die("bind of %s to %s failed: %s" % (bid, sid, r2))
+    print("TONIGHT created and bound: broadcast=%s stream=%s" % (bid, sid), flush=True)
+    # read it back rather than echoing what was asked for
+    ok3, rb = try_call(tok, "GET", "liveBroadcasts", {"part": "id,snippet,status,contentDetails", "id": bid})
+    if not ok3:
+        die("readback of %s failed: %s" % (bid, rb))
+    it = (rb.get("items") or [{}])[0]
+    cd, st, sn = it.get("contentDetails") or {}, it.get("status") or {}, it.get("snippet") or {}
+    for line in [
+        "READBACK id=%s" % it.get("id"),
+        "READBACK boundStream=%s" % (cd.get("boundStreamId") or "NONE"),
+        "READBACK scheduled=%s" % sn.get("scheduledStartTime"),
+        "READBACK privacy=%s" % st.get("privacyStatus"),
+        "READBACK lifecycle=%s" % st.get("lifeCycleStatus"),
+        "READBACK autoStart=%s" % cd.get("enableAutoStart"),
+        "READBACK recordFromStart=%s" % cd.get("recordFromStart"),
+        "READBACK title=%s" % sn.get("title"),
+        "READBACK description_chars=%d" % len(sn.get("description") or ""),
+    ]:
+        print(line, flush=True)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            try:
+                with open(summary, "a", encoding="utf-8") as f:
+                    f.write("- %s\n" % line)
+            except Exception:
+                pass
+
+
 def main():
     mode = env("MODE", default="create")
     tok = token()
@@ -497,6 +561,9 @@ def main():
         bid = env("BROADCAST_ID")
         call(tok, "DELETE", "liveBroadcasts", {"id": bid})
         print("deleted broadcast %s" % bid, flush=True)
+        return
+    if mode == "tonight":
+        create_tonight(tok)
         return
     if mode == "inspect":
         inspect(tok)
