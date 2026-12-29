@@ -1,0 +1,28 @@
+بث بيدو AI المباشر — تغطية يومية وأربع ساعات من برامج وأخبار الذكاء الاصطناعي، يوميًا من 8:00 مساءً إلى 12:00 منتصف الليل بتوقيت القاهرة (EET).
+
+📌 جدول فقرات اليوم (بتوقيت القاهرة):
+• 07:55 م — البداية
+• 08:00 م — نشرة الأخبار
+• 10:00 م — جرّبها
+• 11:00 م — حقيقة أم خرافة
+• 11:51 م — أسئلة الناس
+• 11:59 م — ختام النشرة
+
+🔗 مصادر حلقة اليوم (كل رقم بمصدره وتاريخه):
+• Xinhua (english.news.cn) — 28 December 2026: https://english.news.cn/20261228/8da61002ce054943b336062eeeba8564/c.html
+• LiteLoaderCC technical report (GitHub) — 27 December 2026: https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/README.en.md
+• Addy Osmani on X — 27 December 2026: https://x.com/addyosmani/status/2137276318526148657
+• Google DeepMind blog — 27 December 2026: https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/
+• US Department of Justice, Office of Public Affairs — 23 December 2026: https://www.justice.gov/opa/pr/justice-department-secures-relief-colorados-algorithmic-discrimination-law
+• OpenAI Deployment Safety Hub (Sound System Card) — 23 December 2026: https://deploymentsafety.openai.com/sound/introduction
+• OpenAI (A Sonnet for Another Machine) — 23 December 2026: https://openai.com/index/surprising-agent-behavior-in-eim1/
+• OpenAI (Animating worlds) — 23 December 2026: https://openai.com/index/animating-worlds
+• Anthropic research (OSS Scanner) — 22 December 2026: https://www.anthropic.com/research/oss-scanner-dec-2026
+• Anthropic Safeguards blog (Agentic Backdoors via Pretraining Poisoning) — 22 December 2026: https://safeguards.anthropic.com/2026/agentic-backdoors/
+• Anthropic Alignment Blog (Working around monitors with CoT control) — 22 December 2026: https://alignment.anthropic.com/reports/working-around-monitors-with-cot-control/
+• Gemini Notebook Help (Create a notebook) — 2026: https://support.google.com/gemininotebook/answer/16206563?hl=en
+
+💬 للمتابعة والتواصل:
+• @3brrhman
+
+#ذكاء_اصطناعي #أخبار_الذكاء_الاصطناعي #بث_مباشر #بيدو_AI #تقنية
