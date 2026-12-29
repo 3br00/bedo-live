@@ -1,0 +1,45 @@
+name: patch-broadcast
+# Sets the scheduled start and the description on an existing broadcast, or
+# takes it live by hand when auto-start has not fired. Separate from
+# yt-broadcast-test.yml so nothing that workflow does can be disturbed by it.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "set or golive"
+        required: false
+        default: "set"
+      broadcast_id:
+        description: "broadcast to patch"
+        required: true
+      new_start:
+        description: "scheduled start, ISO8601 with offset (empty keeps current)"
+        required: false
+        default: ""
+      new_desc:
+        description: "description (empty rebuilds it from the meta)"
+        required: false
+        default: ""
+      meta_path:
+        description: "meta used to rebuild the description"
+        required: false
+        default: "show-meta.json"
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch the broadcast
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MODE: ${{ github.event.inputs.mode || 'set' }}
+          BROADCAST_ID: ${{ github.event.inputs.broadcast_id }}
+          NEW_START: ${{ github.event.inputs.new_start }}
+          NEW_DESC: ${{ github.event.inputs.new_desc }}
+          META: ${{ github.event.inputs.meta_path }}
+          DESC_BASE: desc/description-base.txt
+        run: |
+          set -euo pipefail
+          python3 scripts/set-broadcast.py | tee -a "$GITHUB_STEP_SUMMARY"
