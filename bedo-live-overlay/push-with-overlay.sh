@@ -296,6 +296,15 @@ PYORIGIN
   ORIGIN_EPOCH=$(TZ=Africa/Cairo date -d "${ORIGIN_DAY} ${ORIGIN}" +%s 2>/dev/null) || {
     echo "::error::could not turn origin ${ORIGIN} on ${ORIGIN_DAY} into a time"; exit 1; }
   WAIT=$(( ORIGIN_EPOCH - $(date +%s) ))
+  # A dry run cannot wait hours for a 19:55 origin, so it can ask for the
+  # verdict instead: parse the real file, say what the gate would do, exit 0.
+  if [ "${ORIGIN_CHECK:-0}" = "1" ]; then
+    if [ "$WAIT" -lt -60 ]; then VERDICT="refuse, origin was ${WAIT#-}s ago";
+    elif [ "$WAIT" -gt 0 ]; then VERDICT="wait ${WAIT}s then start";
+    else VERDICT="start now, ${WAIT#-}s inside the 60s window"; fi
+    echo "ORIGIN_CHECK origin=${ORIGIN} day=${ORIGIN_DAY} epoch=${ORIGIN_EPOCH} now=$(date +%s) wait=${WAIT}s verdict=${VERDICT}"
+    exit 0
+  fi
   if [ "$WAIT" -lt -60 ]; then
     echo "::error::origin ${ORIGIN} Cairo was ${WAIT#-}s ago - the push cannot start on the master's clock any more"
     exit 1
