@@ -57,6 +57,10 @@ on:
         description: "1 runs the RTMP self-test: its own stream, its own private broadcast, autoStart off, push, read, delete"
         required: false
         default: ""
+      selftest_autostart:
+        description: "1 creates the self-test broadcast with auto-start on, to prove the transition"
+        required: false
+        default: ""
       selftest_seconds:
         description: "seconds to push in the self-test; 0 creates and deletes without pushing"
         required: false
@@ -165,6 +169,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           MODE: selftest
           SELFTEST_SECONDS: ${{ github.event.inputs.selftest_seconds }}
+          SELFTEST_AUTOSTART: ${{ github.event.inputs.selftest_autostart }}
           SELFTEST_TAG: ${{ github.run_id }}
           SCHEDULED_START: ${{ github.event.inputs.scheduled_start || '2030-01-01T00:00:00+02:00' }}
         run: |
