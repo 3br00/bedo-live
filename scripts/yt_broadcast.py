@@ -367,7 +367,7 @@ def selftest(tok):
                     "scheduledStartTime": _start},
         "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False},
         "contentDetails": {"enableAutoStart": False, "enableAutoStop": False, "enableDvr": True,
-                           "recordFromStart": False, "enableEmbed": False, "enableContentEncryption": False,
+                           "recordFromStart": True, "enableEmbed": False, "enableContentEncryption": False,
                            "latencyPreference": "normal",
                            "monitorStream": {"enableMonitorStream": True, "broadcastStreamDelayMs": 0}},
     }
