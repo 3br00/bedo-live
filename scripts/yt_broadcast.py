@@ -10,7 +10,8 @@ in Studio while it was already live.
 Everything here is env-driven so no secret is ever written down:
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   OAuth client
   STREAM_KEY                                          the stream key the push uses
-  MODE            create | delete
+  MODE            create | delete | neutralize
+  NEUTRAL_SCHEDULED_START  far-future ISO8601 used by neutralize (default 2030-01-01T00:00:00+02:00)
   META            path to the night's meta json (see build_title/build_description)
   DESC_BASE       path to the standing description text
   SCHEDULED_START ISO8601 with offset, e.g. 2026-12-29T20:00:00+02:00
@@ -80,6 +81,96 @@ def call(tok, method, path, params=None, body=None):
         die("%s %s failed: %s %s" % (method, path, e.code, detail))
     except Exception as e:
         die("%s %s failed: %s" % (method, path, e))
+
+
+def try_call(tok, method, path, params=None, body=None):
+    """Like call() but returns (ok, payload_or_error_string) instead of dying."""
+    url = API + path
+    if params:
+        url = url + "?" + urllib.parse.urlencode(params)
+    data = None
+    headers = {"Authorization": "Bearer " + tok}
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        raw = urllib.request.urlopen(req, timeout=60).read()
+        return True, (json.loads(raw) if raw.strip() else {})
+    except urllib.error.HTTPError as e:
+        return False, "HTTP %s %s" % (e.code, e.read().decode("utf-8", "replace")[:400])
+    except Exception as e:
+        return False, str(e)
+
+
+def readback(tok, bid, label):
+    ok, b = try_call(tok, "GET", "liveBroadcasts", {"part": "id,snippet,contentDetails,status", "id": bid})
+    if not ok:
+        print("READBACK(%s) failed: %s" % (label, b), flush=True)
+        return None
+    it = (b.get("items") or [{}])[0]
+    cd = it.get("contentDetails") or {}
+    print("READBACK(%s) id=%s" % (label, it.get("id")), flush=True)
+    print("READBACK(%s) title=%s" % (label, (it.get("snippet") or {}).get("title")), flush=True)
+    print("READBACK(%s) privacy=%s" % (label, (it.get("status") or {}).get("privacyStatus")), flush=True)
+    print("READBACK(%s) autoStart=%s" % (label, cd.get("enableAutoStart")), flush=True)
+    print("READBACK(%s) boundStream=%s" % (label, cd.get("boundStreamId") or "NONE"), flush=True)
+    print("READBACK(%s) scheduled=%s" % (label, (it.get("snippet") or {}).get("scheduledStartTime")), flush=True)
+    print("READBACK(%s) lifeCycle=%s" % (label, (it.get("status") or {}).get("lifeCycleStatus")), flush=True)
+    return it
+
+
+def neutralize(tok, bid):
+    """Take a broadcast out of the air path without deleting it: private, no auto-start, far future, unbound."""
+    it = readback(tok, bid, "before")
+    if it is None:
+        die("cannot read broadcast %s - nothing changed" % bid)
+    when = env("NEUTRAL_SCHEDULED_START", required=False, default="2030-01-01T00:00:00+02:00")
+    cd = it.get("contentDetails") or {}
+    mon = cd.get("monitorStream") or {}
+
+    minimal = {
+        "id": bid,
+        "snippet": {"title": (it.get("snippet") or {}).get("title", "TEST - do not air"),
+                    "scheduledStartTime": when},
+        "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False},
+        "contentDetails": {"enableAutoStart": False, "enableAutoStop": False,
+                           "enableDvr": cd.get("enableDvr", True), "recordFromStart": cd.get("recordFromStart", True),
+                           "enableEmbed": cd.get("enableEmbed", True),
+                           "enableContentEncryption": cd.get("enableContentEncryption", False),
+                           "monitorStream": {"enableMonitorStream": mon.get("enableMonitorStream", False),
+                                             "broadcastStreamDelayMs": mon.get("broadcastStreamDelayMs", 0)}},
+    }
+    ok, res = try_call(tok, "PUT", "liveBroadcasts", {"part": "id,snippet,status,contentDetails"}, minimal)
+    print("UPDATE(minimal) %s%s" % ("ok" if ok else "rejected", "" if ok else ": " + str(res)), flush=True)
+
+    after = readback(tok, bid, "after-update")
+
+    # Unbinding: the bind endpoint takes an empty streamId to remove the binding.
+    if after and (after.get("contentDetails") or {}).get("boundStreamId"):
+        ok2, res2 = try_call(tok, "POST", "liveBroadcasts/bind",
+                             {"part": "id,contentDetails", "id": bid, "streamId": ""})
+        print("UNBIND %s%s" % ("ok" if ok2 else "rejected", "" if ok2 else ": " + str(res2)), flush=True)
+        readback(tok, bid, "after-unbind")
+
+    final = readback(tok, bid, "final")
+    if final is None:
+        die("cannot verify the final state of %s" % bid)
+    fcd = final.get("contentDetails") or {}
+    fst = final.get("status") or {}
+    problems = []
+    if fst.get("privacyStatus") != "private":
+        problems.append("privacy=%s" % fst.get("privacyStatus"))
+    if fcd.get("enableAutoStart") is not False:
+        problems.append("autoStart=%s" % fcd.get("enableAutoStart"))
+    sched = (final.get("snippet") or {}).get("scheduledStartTime") or ""
+    if sched[:4] < "2028":
+        problems.append("scheduled=%s" % sched)
+    print("NEUTRALIZED %s" % ("yes" if not problems else "INCOMPLETE: " + ", ".join(problems)), flush=True)
+    if problems:
+        die("broadcast %s is still a hazard: %s" % (bid, ", ".join(problems)))
+    if fcd.get("boundStreamId"):
+        print("NOTE: still bound to %s - it cannot auto-start, but the binding remains" % fcd.get("boundStreamId"), flush=True)
 
 
 def load_json(path):
@@ -234,6 +325,9 @@ def main():
         bid = env("BROADCAST_ID")
         call(tok, "DELETE", "liveBroadcasts", {"id": bid})
         print("deleted broadcast %s" % bid, flush=True)
+        return
+    if mode == "neutralize":
+        neutralize(tok, env("BROADCAST_ID"))
         return
     stream_id = find_stream(tok)
     meta = load_json(env("META"))
