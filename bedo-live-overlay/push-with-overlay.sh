@@ -262,6 +262,53 @@ PY
 # It used to be a fixed 20:10 Cairo, which was fine for a two-hour show and is a
 # show-killer for a four-hour one: nothing could be recovered after ten minutes
 # in. Relative to WANT, a long show gets the same protection a short one had.
+# --- start at the master's origin, or do not start at all ------------------ #
+# The only clock on screen is burned into the parts by the renderer, and it
+# reads the programme's own timeline. Nothing in the push or the overlay draws
+# a clock. So the single thing that keeps the picture's clock and the wall
+# clock together is that the push begins at the wall time of the master's first
+# frame - show-meta.json's "origin", HH:MM:SS Cairo, written by the binder.
+# It is read, never guessed, and never derived from a frame count: on 28 Dec the
+# push started at 23:53 and the whole show aired at the wrong hour with nothing
+# announcing it. A run that cannot establish origin stops here, before any
+# packet is sent.
+ORIGIN_ENFORCE="${ORIGIN_ENFORCE:-0}"
+if [ "$DO_PUSH" = "true" ] || [ "$ORIGIN_ENFORCE" = "1" ]; then
+  SHOW_META="${SHOW_META:-show-meta.json}"
+  ORIGIN=$(python3 - "$SHOW_META" <<'PYORIGIN'
+import json, re, sys
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as f:
+        meta = json.load(f)
+except Exception as e:
+    sys.stderr.write("show-meta unreadable at %s: %s\n" % (path, e))
+    sys.exit(1)
+origin = str(meta.get("origin", "")).strip()
+if not re.match(r"^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$", origin):
+    sys.stderr.write("show-meta origin is %r, not HH:MM:SS Cairo\n" % origin)
+    sys.exit(1)
+print(origin)
+PYORIGIN
+  ) || { echo "::error::no usable origin in ${SHOW_META} - refusing to push at an unverified instant"; exit 1; }
+
+  ORIGIN_DAY="${ORIGIN_DAY:-$(TZ=Africa/Cairo date +%Y-%m-%d)}"
+  ORIGIN_EPOCH=$(TZ=Africa/Cairo date -d "${ORIGIN_DAY} ${ORIGIN}" +%s 2>/dev/null) || {
+    echo "::error::could not turn origin ${ORIGIN} on ${ORIGIN_DAY} into a time"; exit 1; }
+  WAIT=$(( ORIGIN_EPOCH - $(date +%s) ))
+  if [ "$WAIT" -lt -60 ]; then
+    echo "::error::origin ${ORIGIN} Cairo was ${WAIT#-}s ago - the push cannot start on the master's clock any more"
+    exit 1
+  fi
+  if [ "$WAIT" -gt 0 ]; then
+    echo "origin ${ORIGIN} Cairo on ${ORIGIN_DAY}: waiting ${WAIT}s before the first packet"
+    sleep "$WAIT"
+  else
+    echo "origin ${ORIGIN} Cairo on ${ORIGIN_DAY}: ${WAIT#-}s inside the 60s window, starting now"
+  fi
+  echo "ORIGIN_EPOCH=${ORIGIN_EPOCH}"
+fi
+
 DEADLINE=$(( $(date +%s) + WANT + 900 ))
 
 attempt=0
@@ -269,8 +316,40 @@ while :; do
   attempt=$((attempt+1))
   START=$(date +%s)
   timeout $((WANT + 200)) ffmpeg -hide_banner -nostdin -loglevel info -stats \
-    "${INPUTS[@]}" "${VIDEO[@]}" -t "$WANT" -f flv "$OUT" > /tmp/push.log 2>&1
-  RC=$?
+    "${INPUTS[@]}" "${VIDEO[@]}" -t "$WANT" -f flv "$OUT" > /tmp/push.log 2>&1 &
+  ENC=$!
+  RC=0
+
+  # Did the picture actually leave? ffmpeg writes its first "frame=" stats line
+  # only once it has encoded and handed a frame to the output. Measured from
+  # origin, not from the top of this loop, because the wait above is allowed to
+  # overshoot by a little and the show's clock is what matters.
+  if [ "$DO_PUSH" = "true" ] && [ "$attempt" -eq 1 ]; then
+    SENT=""
+    for _ in $(seq 1 60); do
+      if grep -q 'frame=' /tmp/push.log 2>/dev/null; then SENT=$(date +%s); break; fi
+      kill -0 "$ENC" 2>/dev/null || break
+      sleep 1
+    done
+    if [ -z "$SENT" ]; then
+      echo "::error::no frame left the encoder within 60s of the push start (origin ${ORIGIN:-unknown})"
+      echo "--- first 20 lines of the encoder log"
+      head -20 /tmp/push.log || true
+      kill "$ENC" 2>/dev/null || true
+      wait "$ENC" 2>/dev/null || true
+      exit 1
+    fi
+    SKEW=$(( SENT - ORIGIN_EPOCH ))
+    echo "first frame sent ${SKEW}s from origin ${ORIGIN} Cairo (limit +-60s)"
+    if [ "$SKEW" -gt 60 ] || [ "$SKEW" -lt -60 ]; then
+      echo "::error::the push began ${SKEW}s from origin ${ORIGIN} - the burned clock would be ${SKEW}s wrong for the whole show"
+      kill "$ENC" 2>/dev/null || true
+      wait "$ENC" 2>/dev/null || true
+      exit 1
+    fi
+  fi
+
+  wait "$ENC" || RC=$?
   RAN=$(( $(date +%s) - START ))
   echo "attempt $attempt: encoder exited rc=$RC after ${RAN}s"
 
