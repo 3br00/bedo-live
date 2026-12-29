@@ -70,7 +70,11 @@ def call(tok, method, path, params=None, body=None):
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        return json.loads(urllib.request.urlopen(req, timeout=60).read())
+        raw = urllib.request.urlopen(req, timeout=60).read()
+        # DELETE answers 204 with an empty body; that is success, not a parse error
+        if not raw.strip():
+            return {}
+        return json.loads(raw)
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:600]
         die("%s %s failed: %s %s" % (method, path, e.code, detail))
