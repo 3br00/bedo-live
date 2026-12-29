@@ -13,6 +13,18 @@ on:
         description: "delete this broadcast id instead of creating one (cleanup of an orphan)"
         required: false
         default: ""
+      selftest:
+        description: "1 runs the RTMP self-test: its own stream, its own private broadcast, autoStart off, push, read, delete"
+        required: false
+        default: ""
+      selftest_seconds:
+        description: "seconds to push in the self-test; 0 creates and deletes without pushing"
+        required: false
+        default: "30"
+      scheduled_start:
+        description: "scheduled start for the self-test broadcast (ISO8601 with offset)"
+        required: false
+        default: "2030-01-01T00:00:00+02:00"
       neutralize_id:
         description: "take this broadcast out of the air path without deleting it: private, autoStart false, scheduled far future, unbound"
         required: false
@@ -23,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create a throwaway private broadcast
-        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -40,7 +52,7 @@ jobs:
           grep -o 'BROADCAST_ID=.*' /tmp/create.out | cut -d= -f2 > /tmp/bid
           echo "made $(cat /tmp/bid)"
       - name: Show what was created
-        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -65,6 +77,20 @@ jobs:
           print("READBACK description_chars=%d" % len(b["snippet"].get("description", "")))
           print("READBACK description_head=%s" % b["snippet"].get("description", "")[:120].replace("\n", " / "))
           PY
+      - name: RTMP self-test on its own stream and broadcast
+        if: ${{ github.event.inputs.selftest != '' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MODE: selftest
+          SELFTEST_SECONDS: ${{ github.event.inputs.selftest_seconds }}
+          SELFTEST_TAG: ${{ github.run_id }}
+          SCHEDULED_START: ${{ github.event.inputs.scheduled_start || '2030-01-01T00:00:00+02:00' }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python3 scripts/yt_broadcast.py
       - name: Neutralize a broadcast (no delete)
         if: ${{ github.event.inputs.neutralize_id != '' }}
         env:
@@ -79,7 +105,7 @@ jobs:
           echo "neutralizing ${BROADCAST_ID} (no delete)"
           python3 scripts/yt_broadcast.py
       - name: Delete the throwaway
-        if: ${{ github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
+        if: ${{ github.event.inputs.selftest == '' && github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
