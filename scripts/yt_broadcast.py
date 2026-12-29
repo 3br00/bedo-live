@@ -10,7 +10,7 @@ in Studio while it was already live.
 Everything here is env-driven so no secret is ever written down:
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   OAuth client
   STREAM_KEY                                          the stream key the push uses
-  MODE            create | delete | neutralize | selftest | delstream | inspect | tonight
+  MODE            create | delete | neutralize | selftest | delstream | inspect | tonight | retitle
   NEUTRAL_SCHEDULED_START  far-future ISO8601 used by neutralize (default 2030-01-01T00:00:00+02:00)
   META            path to the night's meta json (see build_title/build_description)
   DESC_BASE       path to the standing description text
@@ -554,6 +554,61 @@ def create_tonight(tok):
                 pass
 
 
+
+def retitle(tok):
+    """Set the title (and optionally the description) on tonight's broadcast.
+
+    Takes the exact strings, because the title shape is a decision made by a
+    person, not something this script should derive: "مدار الذكاء | " then a
+    hook of 32 or fewer. Reads the broadcast back afterwards and prints what the
+    API holds, not what was asked for.
+    """
+    bid = env("BROADCAST_ID")
+    title = env("NEW_TITLE")
+    if len(title) > 100:
+        die("title is %d characters, over YouTube's 100" % len(title))
+    ok, cur = try_call(tok, "GET", "liveBroadcasts", {"part": "id,snippet,status", "id": bid})
+    if not ok:
+        die("read of %s failed: %s" % (bid, cur))
+    it = (cur.get("items") or [{}])[0]
+    if not it.get("id"):
+        die("broadcast %s not found" % bid)
+    sn = it.get("snippet") or {}
+    st = it.get("status") or {}
+    body = {
+        "id": bid,
+        "snippet": {"title": title,
+                    "description": env("NEW_DESC", required=False, default=sn.get("description") or ""),
+                    "scheduledStartTime": sn.get("scheduledStartTime")},
+        "status": {"privacyStatus": st.get("privacyStatus") or "public", "selfDeclaredMadeForKids": False},
+    }
+    ok2, r2 = try_call(tok, "PUT", "liveBroadcasts", {"part": "id,snippet,status"}, body)
+    if not ok2:
+        die("update of %s failed: %s" % (bid, r2))
+    ok3, rb = try_call(tok, "GET", "liveBroadcasts", {"part": "id,snippet,status,contentDetails", "id": bid})
+    if not ok3:
+        die("readback failed: %s" % rb)
+    f = (rb.get("items") or [{}])[0]
+    fsn, fst, fcd = f.get("snippet") or {}, f.get("status") or {}, f.get("contentDetails") or {}
+    for line in ["RETITLE id=%s" % f.get("id"),
+                 "RETITLE title=%s" % fsn.get("title"),
+                 "RETITLE title_chars=%d" % len(fsn.get("title") or ""),
+                 "RETITLE scheduled=%s" % fsn.get("scheduledStartTime"),
+                 "RETITLE privacy=%s" % fst.get("privacyStatus"),
+                 "RETITLE lifecycle=%s" % fst.get("lifeCycleStatus"),
+                 "RETITLE autoStart=%s" % fcd.get("enableAutoStart"),
+                 "RETITLE boundStream=%s" % (fcd.get("boundStreamId") or "NONE"),
+                 "RETITLE description_chars=%d" % len(fsn.get("description") or "")]:
+        print(line, flush=True)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            try:
+                with open(summary, "a", encoding="utf-8") as f2:
+                    f2.write("- %s\n" % line)
+            except Exception:
+                pass
+
+
 def main():
     mode = env("MODE", default="create")
     tok = token()
@@ -561,6 +616,9 @@ def main():
         bid = env("BROADCAST_ID")
         call(tok, "DELETE", "liveBroadcasts", {"id": bid})
         print("deleted broadcast %s" % bid, flush=True)
+        return
+    if mode == "retitle":
+        retitle(tok)
         return
     if mode == "tonight":
         create_tonight(tok)
