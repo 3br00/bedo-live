@@ -9,12 +9,17 @@ on:
         description: "1 = leave the throwaway in place for inspection"
         required: false
         default: "0"
+      delete_id:
+        description: "delete this broadcast id instead of creating one (cleanup of an orphan)"
+        required: false
+        default: ""
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Create a throwaway private broadcast
+        if: ${{ github.event.inputs.delete_id == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -31,6 +36,7 @@ jobs:
           grep -o 'BROADCAST_ID=.*' /tmp/create.out | cut -d= -f2 > /tmp/bid
           echo "made $(cat /tmp/bid)"
       - name: Show what was created
+        if: ${{ github.event.inputs.delete_id == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -56,7 +62,7 @@ jobs:
           print("READBACK description_head=%s" % b["snippet"].get("description", "")[:120].replace("\n", " / "))
           PY
       - name: Delete the throwaway
-        if: ${{ github.event.inputs.keep != '1' }}
+        if: ${{ github.event.inputs.delete_id != '' || github.event.inputs.keep != '1' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -65,5 +71,7 @@ jobs:
           BROADCAST_ID_FILE: /tmp/bid
         run: |
           set -euo pipefail
-          export BROADCAST_ID="$(cat /tmp/bid)"
+          GIVEN="${{ github.event.inputs.delete_id }}"
+          if [ -n "$GIVEN" ]; then export BROADCAST_ID="$GIVEN"; else export BROADCAST_ID="$(cat /tmp/bid)"; fi
+          echo "deleting ${BROADCAST_ID}"
           python3 scripts/yt_broadcast.py
