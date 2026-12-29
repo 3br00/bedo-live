@@ -13,6 +13,26 @@ on:
         description: "delete this broadcast id instead of creating one (cleanup of an orphan)"
         required: false
         default: ""
+      tonight:
+        description: "1 creates and binds tonight's real broadcast from show-meta.json"
+        required: false
+        default: ""
+      meta_path:
+        description: "path to the meta used for the title and description"
+        required: false
+        default: "show-meta.json"
+      tonight_start:
+        description: "scheduled start for tonight's broadcast (ISO8601 with offset)"
+        required: false
+        default: "2026-12-29T19:55:00+02:00"
+      tonight_privacy:
+        description: "public | unlisted | private"
+        required: false
+        default: "public"
+      tonight_autostart:
+        description: "1 or 0"
+        required: false
+        default: "1"
       inspect:
         description: "1 reads tonight's broadcast through the show's stream, read-only"
         required: false
@@ -81,6 +101,22 @@ jobs:
           print("READBACK description_chars=%d" % len(b["snippet"].get("description", "")))
           print("READBACK description_head=%s" % b["snippet"].get("description", "")[:120].replace("\n", " / "))
           PY
+      - name: Create and bind tonight's broadcast
+        if: ${{ github.event.inputs.tonight != '' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          STREAM_KEY: ${{ secrets.STREAM_KEY }}
+          MODE: tonight
+          META: ${{ github.event.inputs.meta_path }}
+          DESC_BASE: desc/description-base.txt
+          TONIGHT_START: ${{ github.event.inputs.tonight_start }}
+          TONIGHT_PRIVACY: ${{ github.event.inputs.tonight_privacy }}
+          TONIGHT_AUTOSTART: ${{ github.event.inputs.tonight_autostart }}
+        run: |
+          set -euo pipefail
+          python3 scripts/yt_broadcast.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Inspect tonight's broadcast (read-only)
         if: ${{ github.event.inputs.inspect != '' }}
         env:
@@ -120,7 +156,7 @@ jobs:
           echo "neutralizing ${BROADCAST_ID} (no delete)"
           python3 scripts/yt_broadcast.py
       - name: Delete the throwaway
-        if: ${{ github.event.inputs.inspect == '' && github.event.inputs.selftest == '' && github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
+        if: ${{ github.event.inputs.inspect == '' && github.event.inputs.tonight == '' && github.event.inputs.selftest == '' && github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
