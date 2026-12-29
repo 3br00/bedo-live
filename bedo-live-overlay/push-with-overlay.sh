@@ -324,7 +324,7 @@ while :; do
   # only once it has encoded and handed a frame to the output. Measured from
   # origin, not from the top of this loop, because the wait above is allowed to
   # overshoot by a little and the show's clock is what matters.
-  if [ "$DO_PUSH" = "true" ] && [ "$attempt" -eq 1 ]; then
+  if { [ "$DO_PUSH" = "true" ] || [ "$ORIGIN_ENFORCE" = "1" ]; } && [ "$attempt" -eq 1 ]; then
     SENT=""
     for _ in $(seq 1 60); do
       if grep -q 'frame=' /tmp/push.log 2>/dev/null; then SENT=$(date +%s); break; fi
