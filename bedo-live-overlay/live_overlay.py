@@ -31,6 +31,7 @@ Usage
 """
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -88,12 +89,105 @@ def load_font(paths, size):
     return ImageFont.load_default()
 
 
+try:
+    from zoneinfo import ZoneInfo
+    CAIRO = ZoneInfo("Africa/Cairo")
+except Exception:                      # no tzdata on the box: Cairo is +02:00
+    CAIRO = datetime.timezone(datetime.timedelta(hours=2))
+
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+# Noto Naskh Arabic has no Latin punctuation at all: it draws a box for ? ; ( ) - /
+# and for the ellipsis. A word that is Arabic is set in that font, so those
+# characters are mapped to their Arabic forms before the word is measured.
+AR_FIX = {"?": "؟", ";": "؛", "%": "٪", "(": "", ")": "",
+          "-": " ", "/": " ", "…": ".", "▲": "", "▼": ""}
+
+
+def ar_digits(s):
+    """Latin digits -> the Arabic-Indic digits the programme's own cards use."""
+    return s.translate(AR_DIGITS)
+
+
+def fix_arabic_words(s):
+    out = []
+    for w in s.split(" "):
+        if AR_RE.search(w):
+            for a, b in AR_FIX.items():
+                w = w.replace(a, b)
+            w = w.strip()
+        if w:
+            out.append(w)
+    return " ".join(out)
+
+
+# --- a character the drawing face cannot draw is a box on air -------------- #
+# Noto Naskh has no Latin punctuation (U+2014 and friends). A chat message can
+# glue any character to an Arabic word, and that routes the whole word to that
+# face, which then draws a box. Nothing else in this file draws unbounded text,
+# so the fix lives in clean_text alone: a character the face that will draw its
+# word has no glyph for becomes a space. A glyph is "missing" when it renders
+# exactly like the font's own notdef box (U+E000, which neither face maps).
+_NOTDEF = "\ue000"
+_GLYPH_OK = {}
+
+
+def face_table(arabic, bold=True):
+    return (ARABIC_B if bold else ARABIC) if arabic else (LATIN_B if bold else LATIN)
+
+
+def _draws(path, ch, size=21):
+    # True when this face draws something of its own for ch. Compares the
+    # character's bitmap with the same face's notdef box, rendered the same way.
+    # getmask() returns a bare ImagingCore on current Pillow, so the comparison
+    # goes through a real image and works on any Pillow version.
+    key = (path, ch)
+    if key not in _GLYPH_OK:
+        try:
+            f = load_font([path], size)
+
+            def render(c):
+                im = Image.new("L", (size * 4, size * 4), 0)
+                ImageDraw.Draw(im).text((0, 0), c, font=f, fill=255)
+                return im.tobytes()
+
+            _GLYPH_OK[key] = (render(ch) != render(_NOTDEF)) or not ch.strip()
+        except Exception as e:
+            # fail open (keep the character) but say so, so a box on air can be
+            # traced to a broken check rather than to nothing at all
+            log(event="glyph_check_failed", path=path, char="U+%04X" % ord(ch), error=str(e)[:120])
+            _GLYPH_OK[key] = True
+    return _GLYPH_OK[key]
+
+
+def sanitise_words(s):
+    out = []
+    for w in s.split(" "):
+        if not w:
+            continue
+        f = load_font(face_table(bool(AR_RE.search(w))), 21)
+        path = getattr(f, "path", None)
+        if path is None or all(_draws(path, c) for c in w):
+            out.append(w)
+            continue
+        w2 = "".join(c if _draws(path, c) else " " for c in w).strip()
+        if w2:
+            out.append(w2)
+    return " ".join(out)
+
+
+def cairo_now():
+    return datetime.datetime.now(CAIRO)
+
+
 def clean_text(s, limit=180):
     s = EMOJI.sub("", s or "").replace("\u200b", "")
     s = re.sub(r"https?://\S+", "[link]", s)
     s = re.sub(r"\s+", " ", s).strip()
+    s = fix_arabic_words(s)
+    s = sanitise_words(s)
     if len(s) > limit:
-        s = s[: limit - 1] + "…"
+        s = s[: limit - 2] + ".."
     return s
 
 
@@ -285,7 +379,10 @@ def chat_thread(state, forced_video):
 # --------------------------------------------------------------------------- #
 # subscriber count (public number on the channel page)
 # --------------------------------------------------------------------------- #
-SUBS_RE = re.compile(r'"([\d][\d.,]*)\s*([KMB]?)\s*subscribers?"')
+# YouTube moved the count: the channel page no longer carries subscriberCountText,
+# it carries an accessibilityLabel like "407 subscribers, 341 videos". Keep both.
+SUBS_RE = re.compile(r'"accessibilityLabel":"([\d][\d.,]*)\s*([KMB]?)\s*subscribers?')
+SUBS_RE_LEGACY = re.compile(r'"([\d][\d.,]*)\s*([KMB]?)\s*subscribers?"')
 
 
 def parse_count(num, suffix):
@@ -297,7 +394,7 @@ def subs_thread(state, interval):
     while True:
         try:
             _, html = http_get(f"https://www.youtube.com/{state.channel}?hl=en")
-            m = SUBS_RE.search(html)
+            m = SUBS_RE.search(html) or SUBS_RE_LEGACY.search(html)
             if m:
                 state.set_subs(parse_count(m.group(1), m.group(2)))
                 log(event="subs", value=state.subs)
@@ -323,8 +420,7 @@ class Renderer:
     def f(self, size, arabic, bold=True):
         key = (size, arabic, bold)
         if key not in self.fonts:
-            table = (ARABIC_B if bold else ARABIC) if arabic else (LATIN_B if bold else LATIN)
-            self.fonts[key] = load_font(table, size)
+            self.fonts[key] = load_font(face_table(arabic, bold), size)
         return self.fonts[key]
 
     def word_font(self, word, size, bold=True):
@@ -393,60 +489,83 @@ class Renderer:
             self.cache.clear()
         return img
 
-    def frame(self, state, now):
+    def frame(self, state, now, hide_chat=False):
         msgs, subs, delta, changed, ok_at, err, subs_ok = state.snapshot()
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
 
-        # The subscriber card is off: the baked packs already burn a subscriber
-        # line and a clock in this corner, and the card stacked on top of them.
-        # The overlay draws the chat panel only, below the baked clock card.
-
-        # ---- chat panel --------------------------------------------------- #
-        top = CHAT_Y
-        d.rounded_rectangle([0, top, W - 1, H - 1], radius=18,
-                            fill=(6, 8, 12, 170), outline=(90, 100, 120, 120), width=2)
-        d.rounded_rectangle([14, top + 12, 92, top + 40], radius=8, fill=(220, 30, 45, 235))
+        # ---- live badge and subscriber count (top strip) -------------------- #
+        # One مباشر badge for the whole picture, and it lives here. The chat
+        # panel below carries the words and the connection state, nothing else.
+        # No clock on the picture on purpose. The overlay used to burn real
+        # Cairo time here, which counts from when the push starts, so on 27 Dec
+        # it sat about a minute behind the programme's own clock all night and
+        # looked like two clocks disagreeing. The programme's clock is the only
+        # time on screen. One clock cannot disagree with itself.
+        STRIP = CHAT_Y - 24
+        d.rounded_rectangle([0, 0, W - 1, STRIP], radius=18,
+                            fill=(6, 8, 12, 190), outline=(90, 100, 120, 120), width=2)
+        d.rounded_rectangle([14, 12, 92, 40], radius=8, fill=(220, 30, 45, 235))
         pw = self.wrap("مباشر".split(" "), 70, 15)[0]
-        self.draw_line(d, pw[0], pw[1], top + 17, 15, (255, 255, 255, 255), 26, 88)
-        hw = self.wrap("الشات الحي".split(" "), 200, 15)[0]
-        self.draw_line(d, hw[0], hw[1], top + 17, 15, (190, 200, 215, 255), 106, 300)
-        stale = (now - ok_at) > 20 if ok_at else True
-        if stale:
-            blink = int(now * 2) % 2 == 0
-            col2 = (255, 190, 60, 255) if blink else (140, 110, 40, 255)
-            d.ellipse([W - 178, top + 20, W - 166, top + 32], fill=col2)
-            sw = self.wrap("بنحاول نوصل تاني…".split(" "), 150, 15)[0]
-            self.draw_line(d, sw[0], sw[1], top + 17, 15, col2, W - 158, W - 16)
-        else:
-            d.ellipse([W - 100, top + 20, W - 88, top + 32], fill=(70, 220, 120, 255))
-            cw = self.wrap("متصل".split(" "), 70, 15)[0]
-            self.draw_line(d, cw[0], cw[1], top + 17, 15, (150, 200, 170, 255), W - 80, W - 16)
+        self.draw_line(d, pw[0], pw[1], 17, 15, (255, 255, 255, 255), 26, 88)
+        # Subscriber count, top right where the clock used to be. Nothing on
+        # the picture that is not true: no placeholder dash while the first
+        # count is still in flight, the line simply appears with the number.
+        if subs is not None:
+            sline = ("المشتركون "
+                     + ar_digits(str(subs)))
+            scol = (235, 238, 244, 255) if (subs_ok and (now - subs_ok) < 180) else (150, 165, 185, 255)
+            sw = self.wrap(sline.split(" "), 200, 17)[0]
+            self.draw_line(d, sw[0], sw[1], 54, 17, scol, W - 218, W - 18)
+        if delta and changed and (now - changed) < 600:
+            dtxt = ("+ " if delta > 0 else "- ") + ar_digits(str(abs(delta)))
+            dcol = (70, 220, 120, 255) if delta > 0 else (255, 120, 110, 255)
+            d.text((W - 262, 56), dtxt, font=self.f(15, False, True), fill=dcol)
 
-        y = H - 16
-        shown = 0
-        for seq, author, text, ts in reversed(msgs):
-            b = self.bubble(author, text)
-            y -= b.height
-            if y < top + 54:
-                break
-            x, alpha = 12, 255
-            a = now - ts
-            if a < 0.35:                       # slide-in from the right
-                k = a / 0.35
-                x = 12 + int(46 * (1 - k) ** 2)
-                alpha = int(255 * (0.25 + 0.75 * k))
-            if alpha < 255:
-                b = b.copy()
-                b.putalpha(b.split()[3].point(lambda v: v * alpha // 255))
-            img.alpha_composite(b, (x, y))
-            y -= 8
-            shown += 1
-            if shown >= 7:
-                break
-        if not msgs:
-            ew = self.wrap("مستنيين أول رسالة…".split(" "), W - 60, 16)[0]
-            self.draw_line(d, ew[0], ew[1], H - 70, 16, (150, 160, 180, 255), 20, W - 20)
+        # ---- chat panel (dropped on the end card) -------------------------- #
+        if not hide_chat:
+            # ---- chat panel --------------------------------------------------- #
+            top = CHAT_Y
+            d.rounded_rectangle([0, top, W - 1, H - 1], radius=18,
+                                fill=(6, 8, 12, 170), outline=(90, 100, 120, 120), width=2)
+            hw = self.wrap("الشات الحي".split(" "), 200, 15)[0]
+            self.draw_line(d, hw[0], hw[1], top + 17, 15, (215, 222, 232, 255), 16, 220)
+            stale = (now - ok_at) > 20 if ok_at else True
+            if stale:
+                blink = int(now * 2) % 2 == 0
+                col2 = (255, 190, 60, 255) if blink else (140, 110, 40, 255)
+                d.ellipse([W - 178, top + 20, W - 166, top + 32], fill=col2)
+                sw = self.wrap("بنحاول نوصل تاني".split(" "), 150, 15)[0]
+                self.draw_line(d, sw[0], sw[1], top + 17, 15, col2, W - 158, W - 16)
+            else:
+                d.ellipse([W - 100, top + 20, W - 88, top + 32], fill=(70, 220, 120, 255))
+                cw = self.wrap("متصل".split(" "), 70, 15)[0]
+                self.draw_line(d, cw[0], cw[1], top + 17, 15, (150, 200, 170, 255), W - 80, W - 16)
+
+            y = H - 16
+            shown = 0
+            for seq, author, text, ts in reversed(msgs):
+                b = self.bubble(author, text)
+                y -= b.height
+                if y < top + 54:
+                    break
+                x, alpha = 12, 255
+                a = now - ts
+                if a < 0.35:                       # slide-in from the right
+                    k = a / 0.35
+                    x = 12 + int(46 * (1 - k) ** 2)
+                    alpha = int(255 * (0.25 + 0.75 * k))
+                if alpha < 255:
+                    b = b.copy()
+                    b.putalpha(b.split()[3].point(lambda v: v * alpha // 255))
+                img.alpha_composite(b, (x, y))
+                y -= 8
+                shown += 1
+                if shown >= 7:
+                    break
+            if not msgs:
+                ew = self.wrap("مستنيين أول رسالة".split(" "), W - 60, 16)[0]
+                self.draw_line(d, ew[0], ew[1], H - 70, 16, (150, 160, 180, 255), 20, W - 20)
         return img
 
 
@@ -469,6 +588,8 @@ def main():
     ap.add_argument("--duration", type=float, default=0, help="0 = run forever")
     ap.add_argument("--sim-subs", default="", help="t:value,t:value, seconds from start")
     ap.add_argument("--dump-dir", default="")
+    ap.add_argument("--hide-chat-after", type=float, default=0.0,
+                    help="seconds from start after which the chat panel is not drawn (0 = never)")
     ap.add_argument("--dump-every", type=float, default=1.0, help="seconds between dumps")
     args = ap.parse_args()
 
@@ -493,6 +614,7 @@ def main():
     next_t = start
     last_dump = -99
     frames = 0
+    hidden = False
     while True:
         elapsed = time.monotonic() - start
         if args.duration and elapsed >= args.duration:
@@ -502,7 +624,11 @@ def main():
             state.set_subs(v)
             log(event="sim_subs", value=v)
         now = time.time()
-        frame = renderer.frame(state, now)
+        hide_chat = bool(args.hide_chat_after) and elapsed >= args.hide_chat_after
+        if hide_chat and not hidden:
+            hidden = True
+            log(event="chat_hidden", at=round(elapsed, 1))
+        frame = renderer.frame(state, now, hide_chat=hide_chat)
         if args.dump_dir and elapsed - last_dump >= args.dump_every:
             last_dump = elapsed
             frame.save(os.path.join(args.dump_dir, f"f_{elapsed:05.1f}.png"))

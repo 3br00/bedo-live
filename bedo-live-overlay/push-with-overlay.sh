@@ -48,6 +48,56 @@ OUT="rtmps://a.rtmp.youtube.com/live2/${STREAM_KEY}"
 
 WANT="${SECONDS_TO_PUSH:-7200}"
 
+# --- refuse a mis-stamped master, before anything is started -------------- #
+# The container can declare 30 fps and step something else: on 28 Dec a master
+# stepped 0.017067 s per frame while claiming 30/1, which would have played the
+# night at double speed and run out of picture. The step is measured from the
+# packets, never from the declared rate, and there is deliberately no bypass
+# flag: a different rate is a change to this guard with a reason, not a switch
+# flipped at midnight.
+PTS_STEP=$(ffprobe -v error -select_streams v:0 -show_entries packet=pts_time -of csv=p=0 -read_intervals "%+#60" "$MASTER" 2>/dev/null | sort -n | awk 'NF{ if (p != "") { d = $1 - p; if (d > 0) print d } p = $1 }' | sort -n | awk '{a[NR]=$1} END{ if (NR) printf "%.6f", a[int((NR+1)/2)] }')
+DECLARED=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$MASTER" 2>/dev/null | head -1)
+FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$MASTER" 2>/dev/null | tr -dc '0-9')
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MASTER" 2>/dev/null | cut -d. -f1)
+BYTES=$(stat -c%s "$MASTER" 2>/dev/null)
+NA=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$MASTER" 2>/dev/null | wc -l)
+PTS_OK=$(awk -v s="${PTS_STEP:-0}" 'BEGIN{ print (s >= 0.0330 && s <= 0.03367) ? 1 : 0 }')
+DRIFT_OK=$(awk -v f="${FRAMES:-0}" -v s="${PTS_STEP:-0}" -v d="${DUR:-0}" 'BEGIN{ if (f>0 && s>0) { x = f*s - d; if (x<0) x=-x; print (x <= 1.0) ? 1 : 0 } else print 0 }')
+echo "master PTS check: step ${PTS_STEP:-unmeasured}s over up to 60 packets, declared ${DECLARED:-unknown}, ${FRAMES:-0} frames against ${DUR:-0}s, ${BYTES:-0} bytes, audio streams ${NA}"
+if [ "${PTS_OK:-0}" != "1" ] || [ "${DRIFT_OK:-0}" != "1" ] || [ "${NA:-0}" -lt 1 ]; then
+  FPS=$(awk -v s="${PTS_STEP:-0}" 'BEGIN{ if (s>0) printf "%.1f", 1/s; else printf "unmeasured" }')
+  if [ "${PTS_OK:-0}" != "1" ]; then
+    WHY="PTS step is ${PTS_STEP:-unmeasured}s (${FPS} fps), not 1/30 (0.033333s)"
+  elif [ "${DRIFT_OK:-0}" != "1" ]; then
+    WHY="${FRAMES:-0} frames at ${PTS_STEP:-0}s do not add up to the ${DUR:-0}s it claims"
+  else
+    WHY="it has no audio stream"
+  fi
+  echo "::error::master refused: ${WHY}. step=${PTS_STEP:-unmeasured}s frames=${FRAMES:-0} duration=${DUR:-0}s declared=${DECLARED:-unknown} bytes=${BYTES:-0} audio=${NA:-0}. Nothing was pushed and the stream was not started."
+  echo "master refused: ${WHY}"
+  echo "  measured PTS step  ${PTS_STEP:-unmeasured}s (${FPS} fps), median over up to 60 packets"
+  echo "  frames             ${FRAMES:-0}"
+  echo "  claimed duration   ${DUR:-0}s"
+  echo "  declared rate      ${DECLARED:-unknown}"
+  echo "  file size          ${BYTES:-0} bytes"
+  echo "  audio streams      ${NA:-0}"
+  echo "to fix: remux to 30 fps CFR with a fixed timescale, then dispatch again."
+  echo "  guaranteed:  ffmpeg -i IN.mp4 -r 30 -fps_mode cfr -c:v libx264 -preset veryfast -crf 18 -c:a copy OUT.mp4"
+  echo "  only if the frames are already right and the timestamps are not:"
+  echo "               ffmpeg -i IN.mp4 -c copy -video_track_timescale 90000 -fps_mode cfr OUT.mp4"
+  exit 1
+fi
+
+# --- the closing card at the end of the master ----------------------------
+# The overlay drops its chat panel here. On 27 Dec the translucent panel sat
+# over the end card's date line and dimmed the one line that tells a viewer
+# when to come back, and the chat is empty at that point anyway. Measured from
+# the aired replay: the card runs from about 6896 s to the end of a 7200 s
+# master, so 321 s.
+END_CARD_SECONDS="${END_CARD_SECONDS:-321}"
+HIDE_CHAT_AT=$(awk -v w="$WANT" -v e="$END_CARD_SECONDS" 'BEGIN{printf "%.0f", (w>e ? w-e : 0)}')
+echo "chat panel hides at ${HIDE_CHAT_AT}s (end card ${END_CARD_SECONDS}s of a ${WANT}s master)"
+
 # --- geometry: the overlay region is 560x830 on a 1080p frame --------------
 set_geometry() {
   if [ "$TARGET" = "720" ]; then
@@ -95,7 +145,8 @@ fi
 # --- overlay writer, restarted if it ever exits ---------------------------
 start_overlay() {
   ( while :; do
-      python3 "$HERE/live_overlay.py" --pipe "$PIPE" --channel "$CHANNEL" --fps 10
+      python3 "$HERE/live_overlay.py" --pipe "$PIPE" --channel "$CHANNEL" --fps 10 \
+                --hide-chat-after "$HIDE_CHAT_AT"
       echo "overlay exited rc=$? - restarting in 2s"
       sleep 2
     done ) >> /tmp/overlay.log 2>&1 &
@@ -180,12 +231,11 @@ PY
     fi
   fi
 
-DEADLINE=$(python3 -c "
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
-now = datetime.now(timezone.utc)
-print(int(now.astimezone(ZoneInfo('Africa/Cairo')).replace(hour=20, minute=10, second=0, microsecond=0).timestamp()))
-")
+# Reconnects are allowed until this push's own end plus a quarter of an hour.
+# It used to be a fixed 20:10 Cairo, which was fine for a two-hour show and is a
+# show-killer for a four-hour one: nothing could be recovered after ten minutes
+# in. Relative to WANT, a long show gets the same protection a short one had.
+DEADLINE=$(( $(date +%s) + WANT + 900 ))
 
 attempt=0
 while :; do
@@ -263,7 +313,7 @@ while :; do
     echo "::warning::the connection did not hold (rc=$RC after ${RAN}s)"
   fi
   if [ "$(date +%s)" -ge "$DEADLINE" ]; then
-    echo "::error::could not hold the connection by 20:10 Cairo after $attempt attempts"
+    echo "::error::could not hold the connection within ${WANT}s of the push start after $attempt attempts"
     echo "--- last encoder output"; tail -40 /tmp/push.log || true
     echo "--- overlay log"; tail -30 /tmp/overlay.log || true
     exit 1
