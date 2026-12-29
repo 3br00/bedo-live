@@ -13,6 +13,22 @@ on:
         description: "delete this broadcast id instead of creating one (cleanup of an orphan)"
         required: false
         default: ""
+      retitle:
+        description: "1 sets the title and description on an existing broadcast"
+        required: false
+        default: ""
+      retitle_id:
+        description: "broadcast id to retitle"
+        required: false
+        default: ""
+      new_title:
+        description: "the exact title to set"
+        required: false
+        default: ""
+      new_desc:
+        description: "the exact description to set (blank keeps the current one)"
+        required: false
+        default: ""
       tonight:
         description: "1 creates and binds tonight's real broadcast from show-meta.json"
         required: false
@@ -59,7 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create a throwaway private broadcast
-        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' && github.event.inputs.tonight == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' && github.event.inputs.tonight == '' && github.event.inputs.retitle == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -76,7 +92,7 @@ jobs:
           grep -o 'BROADCAST_ID=.*' /tmp/create.out | cut -d= -f2 > /tmp/bid
           echo "made $(cat /tmp/bid)"
       - name: Show what was created
-        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' && github.event.inputs.tonight == '' }}
+        if: ${{ github.event.inputs.delete_id == '' && github.event.inputs.neutralize_id == '' && github.event.inputs.selftest == '' && github.event.inputs.inspect == '' && github.event.inputs.tonight == '' && github.event.inputs.retitle == '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -101,6 +117,19 @@ jobs:
           print("READBACK description_chars=%d" % len(b["snippet"].get("description", "")))
           print("READBACK description_head=%s" % b["snippet"].get("description", "")[:120].replace("\n", " / "))
           PY
+      - name: Set the title and description on the broadcast
+        if: ${{ github.event.inputs.retitle != '' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MODE: retitle
+          BROADCAST_ID: ${{ github.event.inputs.retitle_id }}
+          NEW_TITLE: ${{ github.event.inputs.new_title }}
+          NEW_DESC: ${{ github.event.inputs.new_desc }}
+        run: |
+          set -euo pipefail
+          python3 scripts/yt_broadcast.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Create and bind tonight's broadcast
         if: ${{ github.event.inputs.tonight != '' }}
         env:
@@ -156,7 +185,7 @@ jobs:
           echo "neutralizing ${BROADCAST_ID} (no delete)"
           python3 scripts/yt_broadcast.py
       - name: Delete the throwaway
-        if: ${{ github.event.inputs.inspect == '' && github.event.inputs.tonight == '' && github.event.inputs.selftest == '' && github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
+        if: ${{ github.event.inputs.inspect == '' && github.event.inputs.tonight == '' && github.event.inputs.retitle == '' && github.event.inputs.selftest == '' && github.event.inputs.neutralize_id == '' && (github.event.inputs.delete_id != '' || github.event.inputs.keep != '1') }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
