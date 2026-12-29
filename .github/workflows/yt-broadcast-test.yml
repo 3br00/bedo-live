@@ -1,0 +1,69 @@
+name: yt-broadcast-test
+# Proves scripts/yt_broadcast.py end to end without going near the air path:
+# it creates a PRIVATE throwaway broadcast bound to the persistent stream, prints
+# what it made, then deletes it. Nothing here pushes video and nothing is public.
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: "1 = leave the throwaway in place for inspection"
+        required: false
+        default: "0"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create a throwaway private broadcast
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          STREAM_KEY: ${{ secrets.STREAM_KEY }}
+          MODE: create
+          TEST: "1"
+          META: scripts/show-meta.sample.json
+          DESC_BASE: desc/description-base.txt
+          SCHEDULED_START: "2026-12-29T20:00:00+02:00"
+        run: |
+          set -euo pipefail
+          python3 scripts/yt_broadcast.py | tee /tmp/create.out
+          grep -o 'BROADCAST_ID=.*' /tmp/create.out | cut -d= -f2 > /tmp/bid
+          echo "made $(cat /tmp/bid)"
+      - name: Show what was created
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          d = urllib.parse.urlencode({"client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"],
+                                      "refresh_token": os.environ["YT_REFRESH_TOKEN"], "grant_type": "refresh_token"}).encode()
+          tok = json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", data=d, timeout=30).read())["access_token"]
+          bid = open("/tmp/bid").read().strip()
+          req = urllib.request.Request("https://www.googleapis.com/youtube/v3/liveBroadcasts?" + urllib.parse.urlencode(
+              {"part": "id,snippet,status,contentDetails", "id": bid}), headers={"Authorization": "Bearer " + tok})
+          b = json.loads(urllib.request.urlopen(req, timeout=30).read())["items"][0]
+          print("READBACK id=%s" % b["id"])
+          print("READBACK title=%s" % b["snippet"]["title"])
+          print("READBACK privacy=%s" % b["status"]["privacyStatus"])
+          print("READBACK autoStart=%s" % b["contentDetails"].get("enableAutoStart"))
+          print("READBACK boundStream=%s" % (b["contentDetails"].get("boundStreamId") or "NONE"))
+          print("READBACK scheduled=%s" % b["snippet"].get("scheduledStartTime"))
+          print("READBACK description_chars=%d" % len(b["snippet"].get("description", "")))
+          print("READBACK description_head=%s" % b["snippet"].get("description", "")[:120].replace("\n", " / "))
+          PY
+      - name: Delete the throwaway
+        if: ${{ github.event.inputs.keep != '1' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MODE: delete
+          BROADCAST_ID_FILE: /tmp/bid
+        run: |
+          set -euo pipefail
+          export BROADCAST_ID="$(cat /tmp/bid)"
+          python3 scripts/yt_broadcast.py
