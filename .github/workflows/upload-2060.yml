@@ -1,0 +1,164 @@
+name: upload-2060
+# Additive: uploads the 2060 film as a normal video. Touches nothing the
+# 18:30 broadcast dispatch reads. workflow_dispatch only.
+on:
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: "privacyStatus for the insert: private | unlisted | public"
+        required: true
+        default: "private"
+      dry_run:
+        description: "1 = fetch and verify the bytes only. 0 = verify, then upload."
+        required: true
+        default: "1"
+concurrency: upload-2060
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: 1. token and granted scopes
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          d = urllib.parse.urlencode({
+              "client_id": os.environ["YT_CLIENT_ID"],
+              "client_secret": os.environ["YT_CLIENT_SECRET"],
+              "refresh_token": os.environ["YT_REFRESH_TOKEN"],
+              "grant_type": "refresh_token",
+          }).encode()
+          r = json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", data=d, timeout=30).read())
+          print("GRANTED_SCOPES:", r.get("scope", "(not returned)"))
+          open("/tmp/access_token", "w").write(r["access_token"])
+          print("TOKEN_OK")
+          PY
+      - name: 2. fetch the 24 public Drive parts
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/parts
+          i=0
+          for id in \
+            1n331MQJik4Nqg92thgIh_jWbazulLra- 1fOzJQxlQ-NivwLmmUG82Bvk2ONQk1IsD \
+            1F6AJUoAMlbQ2gNBms-fju1T5c7jnQABb 134RKRotF4U0uA2T4BXRVbCTyhPmmIVvg \
+            1wFfIPjhtwFS0I-OQPMPafyN2s3oSCSb2 1H538XxDiSWMk8qxApb3fODqbmchPbJ9a \
+            1e5qg_hdb9CoNDZi7Pbzrl_9khlglkmCa 1oykfwOf8vrbwlwVlqtWMfIMXmADNZEkL \
+            1CKtOYAMODuFMJ5YU8K87kHmNtMRb9hy7 1A-h51L57TcyTCro4FvbfzcqFVAsG2q7R \
+            1mkEnzESo2sn_Ynj8tr37itXPvlTeXGUN 11qQRYxNQXDP_BJbGFZhaCRPNWzF5QqGL \
+            1YrOdvb3LdhhtMg6JsN8An38UuywOr8zn 1-Zv4DBLhTGLEnaL0erKxOfKj1ajtIX6K \
+            1r3Y2K4QiD5f49cbIHcOLEUHIY5bjgO2V 128u66ZR8cbQwUBQLGPPTchc3YOwHV09m \
+            16a9WehIuywEAllYvhAlUrM__eBCN0qYa 1M98w5c407hZ_nqTRPWdgq9U8IhorTRps \
+            178NPWEV6c02Xvto7oMYciz-CMJTEv65q 1aOZ1iD0Jrfxeo0eOoA8SihSyKsebzheS \
+            1o6mV44tI793Ak4WfmwijXfjGNn-ej3gk 1J3c3mA020AEksXgT63xDisGu7aMiptzs \
+            1cP0kRmJ7LZwhFj9CEo1_RMQ_bUsXyhM5 1ZpbMfcP_d1F897NJfGif-m6CNpoZTOrX
+          do
+            n=$(printf "%02d" $i)
+            curl -sSL --retry 3 --retry-delay 2 -o "/tmp/parts/part$n" \
+              "https://drive.google.com/uc?export=download&id=$id"
+            i=$((i+1))
+          done
+          ls -l /tmp/parts
+      - name: 3. join in filename order and verify the master
+        run: |
+          set -euo pipefail
+          cd /tmp/parts
+          for n in $(seq -w 0 23); do cat "part$n"; done > /tmp/master.mp4
+          size=$(stat -c%s /tmp/master.mp4)
+          md5=$(md5sum /tmp/master.mp4 | cut -d' ' -f1)
+          echo "SIZE=$size"
+          echo "MD5=$md5"
+          if [ "$size" != "570229892" ]; then echo "SIZE MISMATCH - refusing"; exit 1; fi
+          if [ "$md5" != "8ce71554b78eb55adada1c6cabc80320" ]; then echo "MD5 MISMATCH - refusing"; exit 1; fi
+          echo "VERIFIED"
+      - name: 4. build the request body
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          DESCRIPTION = """في آخر ليلة من عام 2026، جلس زيد أمام شاشته يسأل: إلى أين يأخذنا الذكاء الاصطناعي؟ ثم غلبه النوم، واستيقظ في صباح عام 2060.
+
+          رحلة بين مدينة ومستشفى ومختبر ومصنع، بين ما تحقق وما بقي حلمًا، وبين ما نصنعه نحن وما تصنعه الآلات وحدها.
+
+          المدة: 11:23
+
+          هذا العمل تخيّل مشروط، وليس توقعًا مؤكدًا لما سيحدث.
+
+          الموسيقى:
+          Music by Kevin MacLeod (incompetech.com), used under Creative Commons Attribution 4.0.
+
+          Continue Life Kevin MacLeod (incompetech.com)
+          Licensed under Creative Commons: By Attribution 4.0
+          https://creativecommons.org/licenses/by/4.0/
+
+          Deliberate Thought Kevin MacLeod (incompetech.com)
+          Licensed under Creative Commons: By Attribution 4.0
+          https://creativecommons.org/licenses/by/4.0/
+
+          Interloper Kevin MacLeod (incompetech.com)
+          Licensed under Creative Commons: By Attribution 4.0
+          https://creativecommons.org/licenses/by/4.0/
+
+          Immersed Kevin MacLeod (incompetech.com)
+          Licensed under Creative Commons: By Attribution 4.0
+          https://creativecommons.org/licenses/by/4.0/
+
+          Crypto Kevin MacLeod (incompetech.com)
+          Licensed under Creative Commons: By Attribution 4.0
+          https://creativecommons.org/licenses/by/4.0/
+
+          Deep Haze Kevin MacLeod (incompetech.com)
+          Licensed under Creative Commons: By Attribution 4.0
+          https://creativecommons.org/licenses/by/4.0/
+
+          قناة قنديل — @qandeelcinema"""
+          TAGS = ["2060","صباح ما بعد الغد","فيلم 2060","الذكاء الاصطناعي","مستقبل الذكاء الاصطناعي",
+                  "الذكاء الاصطناعي في حياتنا","التكنولوجيا في المستقبل","تقنية المستقبل","المدن الذكية",
+                  "أخلاقيات الذكاء الاصطناعي","خيال علمي عربي","فيلم قصير عربي","افلام وثائقية عربية",
+                  "حلم المستقبل","2060 film","AI 2060","artificial intelligence documentary","future of AI",
+                  "AI in 2060","future technology","smart cities","AI ethics","science fiction short film",
+                  "AI short film","documentary arabic","Cairo 2060","future of humanity","deepfake"]
+          body = {
+              "snippet": {
+                  "title": "2060: صباح ما بعد الغد",
+                  "description": DESCRIPTION,
+                  "tags": TAGS,
+                  "categoryId": "28",
+                  "defaultLanguage": "ar",
+                  "defaultAudioLanguage": "ar",
+              },
+              "status": {
+                  "privacyStatus": os.environ.get("PRIVACY", "private"),
+                  "selfDeclaredMadeForKids": False,
+                  "license": "youtube",
+                  "embeddable": True,
+              },
+          }
+          open("/tmp/meta.json","w",encoding="utf-8").write(json.dumps(body, ensure_ascii=False))
+          print("DESCRIPTION_CHARS", len(DESCRIPTION))
+          print("TAG_COUNT", len(TAGS))
+          PY
+        env:
+          PRIVACY: ${{ inputs.privacy }}
+      - name: 5. start the resumable session and upload
+        if: inputs.dry_run == '0'
+        run: |
+          set -euo pipefail
+          TOK=$(cat /tmp/access_token)
+          SIZE=$(stat -c%s /tmp/master.mp4)
+          curl -sS -D /tmp/headers.txt -o /tmp/session.json -X POST \
+            -H "Authorization: Bearer $TOK" \
+            -H "Content-Type: application/json; charset=UTF-8" \
+            -H "X-Upload-Content-Type: video/mp4" \
+            -H "X-Upload-Content-Length: $SIZE" \
+            --data-binary @/tmp/meta.json \
+            "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
+          LOC=$(grep -i '^location:' /tmp/headers.txt | tr -d '\r' | cut -d' ' -f2-)
+          if [ -z "$LOC" ]; then echo "NO UPLOAD URL - session response:"; cat /tmp/session.json; exit 1; fi
+          echo "UPLOAD_SESSION_STARTED"
+          curl -sS -X PUT -H "Content-Type: video/mp4" -H "Content-Length: $SIZE" \
+            --data-binary @/tmp/master.mp4 "$LOC" -o /tmp/result.json
+          python3 -c "import json;d=json.load(open('/tmp/result.json'));print('VIDEO_ID',d.get('id'));print('STATUS',json.dumps(d.get('status'),ensure_ascii=False));print('SNIPPET_TITLE',json.dumps(d.get('snippet',{}).get('title'),ensure_ascii=False));print('DESC_LEN',len(d.get('snippet',{}).get('description','')));print('URL','https://www.youtube.com/watch?v='+str(d.get('id')))"
