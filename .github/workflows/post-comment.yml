@@ -1,0 +1,55 @@
+name: post-comment
+# Additive: posts one top-level comment on a video. workflow_dispatch only.
+# Pinning is not in the Data API, so it stays a Studio action.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "video id to comment on"
+        required: true
+      dry_run:
+        description: "1 = print the payload only. 0 = post it."
+        required: true
+        default: "0"
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: post the comment
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          VID: ${{ inputs.video_id }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request, urllib.error
+          TEXT = ("لو وصلت 2060، إيه أول سؤال هتسأله للذكاء الاصطناعي؟\n"
+                  "اكتبه في كومنت واقرأ اللي كتبه غيرك، أنا قاري كل حاجة.\n"
+                  "الفيلم ده حلم مش نبوءة، والسؤال الأخير هو اللي يهمني.")
+          body = {"snippet": {"videoId": os.environ["VID"],
+                              "topLevelComment": {"snippet": {"textOriginal": TEXT}}}}
+          print("PAYLOAD_CHARS", len(TEXT))
+          if os.environ.get("DRY") == "1":
+              print("DRY RUN, not posting"); raise SystemExit(0)
+          d = urllib.parse.urlencode({
+              "client_id": os.environ["YT_CLIENT_ID"],
+              "client_secret": os.environ["YT_CLIENT_SECRET"],
+              "refresh_token": os.environ["YT_REFRESH_TOKEN"],
+              "grant_type": "refresh_token"}).encode()
+          tok = json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", data=d, timeout=30).read())["access_token"]
+          req = urllib.request.Request("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
+                                       data=json.dumps(body).encode(), method="POST")
+          req.add_header("Authorization", "Bearer " + tok)
+          req.add_header("Content-Type", "application/json; charset=UTF-8")
+          try:
+              r = json.loads(urllib.request.urlopen(req, timeout=60).read())
+              print("COMMENT_ID", r.get("id"))
+              print("POSTED_TEXT", json.dumps(r["snippet"]["topLevelComment"]["snippet"]["textDisplay"], ensure_ascii=False)[:400])
+          except urllib.error.HTTPError as e:
+              print("HTTP", e.code)
+              print(e.read().decode("utf-8", "replace")[:800])
+              raise SystemExit(1)
+          PY
