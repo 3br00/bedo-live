@@ -896,7 +896,7 @@ jobs:
           du -sm . 2>/dev/null | awk '{print "work dir MB:", $1}' || true
           rm -f block.mp4
           if [ "$i" -eq 1 ]; then cp b1.mp4 block.mp4; else
-            ffmpeg -hide_banner -nostdin -loglevel error -y -f concat -safe 0 -i blocklist.txt -c copy block.mp4 || { echo "::error::joining the show block failed"; exit 1; }
+            ffmpeg -hide_banner -nostdin -loglevel error -y -f concat -safe 0 -i blocklist.txt -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 block.mp4 || { echo "::error::joining the show block failed"; exit 1; }
           fi
           KBD=$(dur block.mp4)
           echo "block: ${KBD}s from ${i} items (pieces add up to ${TOTAL}s)"
