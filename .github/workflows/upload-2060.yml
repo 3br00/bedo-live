@@ -157,7 +157,7 @@ jobs:
             --data-binary @/tmp/meta.json \
             "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
           echo "HTTP_STATUS: $(head -1 /tmp/headers.txt | tr -d '\r')"
-          LOC=$(grep -i '^location:' /tmp/headers.txt | tr -d '\r' | cut -d' ' -f2-)
+          LOC=$(grep -i '^location:' /tmp/headers.txt | tr -d '\r' | cut -d' ' -f2- || true)
           if [ -z "$LOC" ]; then echo "NO UPLOAD URL"; echo "SESSION_RESPONSE:"; cat /tmp/session.json; exit 1; fi
           echo "UPLOAD_SESSION_STARTED"
           curl -sS -X PUT -H "Content-Type: video/mp4" -H "Content-Length: $SIZE" \
