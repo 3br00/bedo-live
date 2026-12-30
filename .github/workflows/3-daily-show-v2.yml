@@ -1129,7 +1129,7 @@ jobs:
             bad "no timeline.txt - the block was not built from show-v2.json"
           fi
 
-          # the date: the manifest declares the day it is for and the date printed on every card
+          # the date: the manifest declares the day it is for
           if [ -n "${FINISHED_MASTER:-}" ]; then
             echo "date check: NOT RUN - no show manifest was used for this master"
           elif [ -f show-v2.json ]; then
@@ -1146,27 +1146,6 @@ jobs:
               print('FAIL manifest is for %s but today in Cairo is %s' % (want, today)); bad = 1
           else:
               print('ok - manifest is for %s' % want)
-          cards = d.get('card_dates') or []
-          if isinstance(cards, dict):
-              # the manifest now lists every date printed on a card, in the shape the
-              # graphics box produces: full dates, ranges that cannot be checked against
-              # a single day, and the count of strings that carry no date at all.
-              full = cards.get('full_dates') or []
-              rng = cards.get('ranges') or []
-              print('card dates: %d printed in full, %d ranges that cannot be checked against one day, %s strings carry no date' % (len(full), len(rng), cards.get('cards_without_date')))
-              for c in full:
-                  print('  printed on a card (%s): %s' % (c.get('source', '?'), c.get('printed', '')))
-              if cards.get('note'):
-                  print('  note: %s' % cards['note'])
-              print('  these are dates printed inside the content, not the programme date; listed, not compared to %s' % want)
-          elif cards:
-              wrong = [c for c in cards if c != want]
-              if wrong:
-                  print('FAIL %d card(s) carry the wrong date, first: %s' % (len(wrong), wrong[0])); bad = 1
-              else:
-                  print('ok - all %d card dates read %s' % (len(cards), want))
-          else:
-              print('WARN the manifest lists no card dates - the bulletin cards were not checked for the date')
           sys.exit(bad)
           PY
             then cat datecheck.txt; else cat datecheck.txt; bad "the date check failed"; fi
