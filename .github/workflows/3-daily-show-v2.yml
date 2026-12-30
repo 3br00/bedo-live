@@ -91,6 +91,7 @@ concurrency:
 jobs:
   show:
     runs-on: ubuntu-latest
+    # hosted runner: 360 minutes is the platform's maximum job duration, not a choice
     timeout-minutes: 360
     steps:
       - name: Refuse a run that was not dispatched by hand
@@ -1214,37 +1215,88 @@ jobs:
           if [ "$FAIL" -ne 0 ]; then echo "::error::pre-air gate failed - not dispatching"; exit 1; fi
           echo "pre-air gate passed"
 
-      - name: Wait for 19:58:40 Africa/Cairo (60s preview, air at 20:00)
-        # an empty or missing input must WAIT, not skip: on 19 Dec a dispatch with no
-        # wait_for_start skipped the step and the show went out 84 minutes early
-        if: github.event_name == 'schedule' || github.event.inputs.wait_for_start != 'false'
+      - name: Align the push to the master's own origin (wait if early, seek if late)
+        id: when
+        # THE INVARIANT: the clock burned into the master must equal the time of day on
+        # screen. The master's first frame carries the origin from show-meta.json, so the
+        # only correct start is the moment when the wall clock equals that origin; any
+        # other start puts the burned-in clock out by exactly the difference.
+        # A fixed 19:58:40 target goes stale the moment the schedule moves (30 Dec: the
+        # push started at 18:00 and the picture's clock ran 1h15 ahead of the time of day).
+        # This step decides only whether to wait, and how long, and hands the origin
+        # epoch to the push step. The seek is computed there, at the moment of the push:
+        # a value computed here is stale by the gap between the two steps, and a drift
+        # check against a stale value measures the gap instead of the error.
+        if: github.event_name == 'schedule' || github.event.inputs.push == 'true'
         env:
-          PUSH_AT: ${{ github.event.inputs.push_at || '19:58:40' }}
+          PUSH_AT: ${{ github.event.inputs.push_at || '' }}
         run: |
-          python3 - <<'PY'
-          import time
-          from datetime import datetime, timezone
+          set -uo pipefail
+          python3 - > /tmp/when.env <<'PY'
+          import datetime, json, os
           from zoneinfo import ZoneInfo
-          now = datetime.now(timezone.utc)
-          # 19:58:40 Cairo, 80 seconds before the air time, because this channel
-          # forces a 60 second preview: data has to be flowing before Go live
-          # becomes active. Press Go live at 19:58:30, the preview runs a minute,
-          # press again and the broadcast is live at 20:00. Measured 20 Dec: a
-          # 20:00:00 push plus a Go live press at 20:04 went live at 20:06:20,
-          # which cost the live audience the first six minutes of the master.
-          import os
-          hh, mm, ss = [int(x) for x in os.environ.get("PUSH_AT", "19:58:40").split(":")]
-          target = now.astimezone(ZoneInfo("Africa/Cairo")).replace(hour=hh, minute=mm, second=ss, microsecond=0)
-          wait = (target - now).total_seconds()
-          print(f"target {target.isoformat()}  waiting {wait:.0f}s", flush=True)
-          if wait < -60:
-              # the master's opening runs 19:58:40 to 20:00:00, so the on-screen
-              # clock starts at the hour. Starting late shifts it for the whole show.
-              print("::warning::the push is starting %.0f seconds late - the on-screen clock will not match 20:00:00" % (-wait), flush=True)
-          if wait > 0:
-              time.sleep(wait)
-          print("go", datetime.now(timezone.utc).isoformat(), flush=True)
+          TZ = ZoneInfo("Africa/Cairo")
+          def load(p):
+              try:
+                  return json.load(open(p))
+              except Exception:
+                  return {}
+          # The date and the origin have to agree, but they do not come from the same
+          # file. The manifest is named for the run and carries the date the master was
+          # built for; show-meta.json is rewritten by the build and has been found a day
+          # stale (on 30 Dec it still said 2026-12-29 while that night's master carried
+          # 30 December on screen). So: date from the manifest, origin from show-meta,
+          # and say out loud which file each came from.
+          man, sm = load("show-v2.json"), load("show-meta.json")
+          if man.get("date"):
+              date, date_src = man["date"], "show-v2.json"
+          else:
+              date, date_src = sm.get("date"), "show-meta.json"
+          if sm.get("origin"):
+              origin, origin_src = sm["origin"], "show-meta.json"
+          else:
+              origin, origin_src = man.get("origin"), "show-v2.json"
+          if not (date and origin):
+              raise SystemExit("::error::no date in the manifest or no origin in show-meta.json - refusing to guess when to air")
+          print("date %s (from %s), origin %s (from %s)" % (date, date_src, origin, origin_src), flush=True)
+          if man.get("date") and sm.get("date") and man["date"] != sm["date"]:
+              print("::warning::date disagreement: the manifest says %s, show-meta.json says %s - using the manifest, show-meta.json looks stale" % (man["date"], sm["date"]), flush=True)
+          y, mo, d = [int(x) for x in str(date).split("-")]
+          hh, mm, ss = [int(x) for x in str(origin).split(":")]
+          target = datetime.datetime(y, mo, d, hh, mm, ss, tzinfo=TZ)
+          now = datetime.datetime.now(datetime.timezone.utc)
+          override = os.environ.get("PUSH_AT", "").strip()
+          if override:
+              oh, om, os_ = [int(x) for x in override.split(":")]
+              target = now.astimezone(TZ).replace(hour=oh, minute=om, second=os_, microsecond=0)
+          delta = (target - now).total_seconds()
+          # a stale show-meta would aim the push at another day entirely
+          if abs(delta) > 12 * 3600:
+              raise SystemExit("::error::origin %s is %.0f hours from now - show-meta.json looks stale, refusing to air" % (target.isoformat(), delta / 3600))
+          wait = int(delta) if delta > 0 else 0
+          print("WAIT=%d" % wait)
+          print("ORIGIN_EPOCH=%d" % int(target.timestamp()))
+          print("ORIGIN_ISO=%s" % target.isoformat())
           PY
+          . /tmp/when.env
+          echo "origin ${ORIGIN_ISO}: wall clock is $(date -u +%FT%TZ), waiting ${WAIT}s"
+          {
+            echo "WAIT=${WAIT}"
+            echo "ORIGIN_EPOCH=${ORIGIN_EPOCH}"
+          } >> "$GITHUB_ENV"
+          # the wait is inside the job clock: 25 Dec a 13:50 dispatch slept 4h08m in this
+          # step, the job hit its limit 52 minutes into the push, and the broadcast sat
+          # live on a frozen frame. Refuse the wait rather than the air.
+          LEFT=$(( ${JOB_BUDGET_MINUTES:-360} * 60 - ( $(date +%s) - ${JOB_T0:-$(date +%s)} ) - 1200 ))
+          if [ "${WAIT}" -gt "${LEFT}" ]; then
+            echo "::error::waiting ${WAIT}s for the origin does not fit in the job budget (${LEFT}s left after the push) - dispatch closer to the origin"
+            exit 1
+          fi
+          if [ "${WAIT}" -gt 0 ]; then
+            echo "waiting ${WAIT}s for the origin"
+            sleep "${WAIT}"
+          fi
+          echo "aligned: $(date -u +%FT%TZ)"
 
       - name: Decide whether the live overlay is on
         id: overlay
@@ -1275,6 +1327,9 @@ jobs:
           OVERLAY: '1'
           MIN_SPEED: '1.5'
           CHANNEL: '@3brrhman'
+          # 360 minutes is the hard ceiling of a GitHub-hosted runner: a hosted job cannot
+          # run longer, so this number must never be raised to make a wait fit. If the
+          # alignment wait does not fit, move the dispatch later, do not raise the budget.
           JOB_BUDGET_MINUTES: '360'
         run: |
           set -uo pipefail
@@ -1289,6 +1344,15 @@ jobs:
             exit 1
           fi
           echo "budget ok: ${SPENT}s spent, $(( BUDGET - SPENT ))s left, push needs ${NEED}s"
+          # the overlay push has no seek: push-with-overlay.sh streams from the head. If
+          # the clock has already passed the origin this path cannot be made correct, so
+          # it refuses instead of airing a clock that is behind the time of day.
+          if [ -z "${ORIGIN_EPOCH:-}" ]; then echo "::error::ORIGIN_EPOCH is not set - refusing to push blind"; exit 1; fi
+          LATE=$(( $(date +%s) - ORIGIN_EPOCH ))
+          if [ "${LATE#-}" -gt 5 ]; then
+            echo "::error::the overlay push would start ${LATE}s off the master's origin and push-with-overlay.sh has no seek - set overlay_on.txt to 0, or start on time"
+            exit 1
+          fi
           bash bedo-live-overlay/push-with-overlay.sh
 
       - name: Push (reconnects until the push ends, then fails loudly)
@@ -1298,6 +1362,9 @@ jobs:
           STREAM_KEY: ${{ secrets.STREAM_KEY }}
           SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
           DO_PUSH: ${{ github.event.inputs.push || 'true' }}
+          # 360 minutes is the hard ceiling of a GitHub-hosted runner: a hosted job cannot
+          # run longer, so this number must never be raised to make a wait fit. If the
+          # alignment wait does not fit, move the dispatch later, do not raise the budget.
           JOB_BUDGET_MINUTES: '360'
         run: |
           set -uo pipefail
@@ -1310,7 +1377,39 @@ jobs:
           START=${JOB_T0:-$NOW}
           BUDGET=$(( ${JOB_BUDGET_MINUTES:-360} * 60 ))
           SPENT=$(( NOW - START ))
+          # ---- align the picture to the clock, here, at the moment of the push ----
+          # SEEK is computed from ORIGIN_EPOCH and the clock read on this line. In the
+          # alignment step it was stale by the gap between the steps, so the drift check
+          # measured the gap rather than the error.
+          NOW0=$(date +%s)
+          if [ -z "${ORIGIN_EPOCH:-}" ]; then
+            echo "::error::ORIGIN_EPOCH is not set - the alignment step did not run, refusing to push blind"
+            exit 1
+          fi
+          # starting late is handled by the seek, so it cannot be wrong. Starting early
+          # can still happen if the wait did not run, and that airs a clock running ahead.
+          EARLY=$(( ORIGIN_EPOCH - NOW0 ))
+          if [ "$EARLY" -gt 5 ]; then
+            echo "::error::the push is starting ${EARLY}s before the master's origin - the burned-in clock would run ahead of the time of day"
+            exit 1
+          fi
+          SEEK=$(( NOW0 - ORIGIN_EPOCH ))
           WANT="${SECONDS_TO_PUSH:-7200}"
+          # a late start seeks past the part of the programme already behind us, so the
+          # master's tail still ends at the scheduled end
+          if [ "$SEEK" -ge "$WANT" ]; then
+            echo "::error::the show is ${SEEK}s late against a ${WANT}s master - there is nothing left to air"
+            exit 1
+          fi
+          WANT=$(( WANT - SEEK ))
+          # -ss before -i with -c copy lands on the nearest keyframe at or before SEEK, so
+          # the seek is only as exact as the master's keyframe interval (2 s measured on
+          # the 30 Dec master): the picture is never late, only up to one GOP early
+          if [ "$SEEK" -gt 0 ]; then
+            echo "seeking ${SEEK}s into the master, ${WANT}s left to air"
+          else
+            echo "on time: pushing the whole ${WANT}s master from the first frame"
+          fi
           NEED=$(( WANT + 600 ))
           if [ $(( SPENT + NEED )) -gt "$BUDGET" ]; then
             echo "job started ${SPENT}s ago, budget ${BUDGET}s, this push needs ${NEED}s"
@@ -1333,7 +1432,7 @@ jobs:
             if [ "$LEFT" -le 0 ]; then echo "held the full ${PUSHED}s"; exit 0; fi
             # resume at the last whole keyframe at or before what was already pushed,
             # so a reconnect continues the programme instead of restarting it
-            SS=$(( PUSHED - PUSHED % 2 ))
+            SS=$(( SEEK + PUSHED - PUSHED % 2 ))
             START=$(date +%s)
             : > /tmp/push.log
             if [ "$SS" -gt 0 ]; then
