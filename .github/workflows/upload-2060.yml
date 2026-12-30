@@ -118,9 +118,7 @@ jobs:
           TAGS = ["2060","صباح ما بعد الغد","فيلم 2060","الذكاء الاصطناعي","مستقبل الذكاء الاصطناعي",
                   "الذكاء الاصطناعي في حياتنا","التكنولوجيا في المستقبل","تقنية المستقبل","المدن الذكية",
                   "أخلاقيات الذكاء الاصطناعي","خيال علمي عربي","فيلم قصير عربي","افلام وثائقية عربية",
-                  "حلم المستقبل","2060 film","AI 2060","artificial intelligence documentary","future of AI",
-                  "AI in 2060","future technology","smart cities","AI ethics","science fiction short film",
-                  "AI short film","documentary arabic","Cairo 2060","future of humanity","deepfake"]
+                  "حلم المستقبل","2060 film","AI 2060","future of AI","AI in 2060","AI ethics"]
           body = {
               "snippet": {
                   "title": "2060: صباح ما بعد الغد",
