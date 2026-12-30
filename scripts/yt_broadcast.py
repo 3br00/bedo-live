@@ -513,7 +513,11 @@ def create_tonight(tok):
     body = {
         "snippet": {"title": title, "description": desc, "scheduledStartTime": start},
         "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
-        "contentDetails": {"enableAutoStart": auto, "enableAutoStop": False, "enableDvr": True,
+        # auto-stop closes the broadcast about a minute after the data stops, so a push
+        # that dies badly leaves a closed stream instead of a frozen one still marked
+        # live for half an hour (30 Dec: the push ended 22:05:48, the channel stayed
+        # LIVE until someone pressed End Stream at 22:39).
+        "contentDetails": {"enableAutoStart": auto, "enableAutoStop": True, "enableDvr": True,
                            "recordFromStart": True, "enableEmbed": True,
                            "latencyPreference": "normal",
                            "monitorStream": {"enableMonitorStream": True, "broadcastStreamDelayMs": 0}},
