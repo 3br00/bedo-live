@@ -897,10 +897,10 @@ jobs:
             TD0=$(date +%s)
             if ! fetch "$url" "src$i.bin"; then echo "::error::item $i ($kind) did not download"; exit 1; fi
             echo "  item $i fetched in $(( $(date +%s) - TD0 ))s, $(stat -c%s "src$i.bin") bytes"
-            SW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "src$i.bin" 2>/dev/null)
-            SH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "src$i.bin" 2>/dev/null)
-            SF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "src$i.bin" 2>/dev/null | cut -d/ -f1)
-            SA=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 "src$i.bin" 2>/dev/null)
+            SW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "src$i.bin" 2>/dev/null | head -1)
+            SH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "src$i.bin" 2>/dev/null | head -1)
+            SF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "src$i.bin" 2>/dev/null | head -1 | cut -d/ -f1)
+            SA=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 "src$i.bin" 2>/dev/null | head -1)
             if [ "$SW" = "$W" ] && [ "$SH" = "$H" ] && [ "$SF" = "$FPS" ] && [ "$SA" = "$AR" ]; then
               # a hard link, not a copy: the 26 Dec master is 6.47 GB and copying every
               # part would put two full copies of it on the runner at once
