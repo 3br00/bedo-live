@@ -1,0 +1,16 @@
+MODE APPLY
+BEFORE read failed {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "No filter selected. Expected one of: mine, id, channelId",\n    "errors": [\n      {\n        "message": "No filter selected. Expected one of: mine, id, channelId",\n        "domain": "youtube.parameter",\n        "reason": "missingRequiredParameter",\n        "location": "parameters.",\n        "locationType": "other"\n      }\n    ]\n  }\n}\n'}
+WROTE section singlePlaylist PLDT9EAz792V4 err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
+WROTE section multiplePlaylists شورتس err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
+WROTE section singlePlaylist PLDCvVnYpe8KY err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
+WROTE section multiplePlaylists مسلسلات err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
+WROTE section singlePlaylist PLIbYHSce1ZbFLp67Nlp7x1Q2mE51BPsgQ err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
+AFTER read failed {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "No filter selected. Expected one of: channelId, mine, id",\n    "errors": [\n      {\n        "message": "No filter selected. Expected one of: channelId, mine, id",\n        "domain": "youtube.parameter",\n        "reason": "missingRequiredParameter",\n        "location": "parameters.",\n        "locationType": "other"\n      }\n    ]\n  }\n}\n'}
+BEFORE trailer: 'lddfOCpZAIY'
+BEFORE banner url: https://yt3.googleusercontent.com/eE6ieHXwc67RJSs4YCYGGDZDYgLs_MlWyW8XHkuKUHk910XbDzd0j6vV
+BEFORE channel title: "bedo “‫بيدو‬‎”"
+WROTE trailer ok 
+AFTER trailer: 'lddfOCpZAIY'
+AFTER banner url: https://yt3.googleusercontent.com/eE6ieHXwc67RJSs4YCYGGDZDYgLs_MlWyW8XHkuKUHk910XbDzd0j6vV
+DONE
+exit code: 0
