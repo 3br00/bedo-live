@@ -1,16 +1,22 @@
 MODE APPLY
-BEFORE read failed {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "No filter selected. Expected one of: mine, id, channelId",\n    "errors": [\n      {\n        "message": "No filter selected. Expected one of: mine, id, channelId",\n        "domain": "youtube.parameter",\n        "reason": "missingRequiredParameter",\n        "location": "parameters.",\n        "locationType": "other"\n      }\n    ]\n  }\n}\n'}
-WROTE section singlePlaylist PLDT9EAz792V4 err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
-WROTE section multiplePlaylists شورتس err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
-WROTE section singlePlaylist PLDCvVnYpe8KY err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
-WROTE section multiplePlaylists مسلسلات err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
-WROTE section singlePlaylist PLIbYHSce1ZbFLp67Nlp7x1Q2mE51BPsgQ err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "The number of channelSection exceeded the limit.",\n    "errors": [\n      {\n        "message": "The number of channelSection exceeded the limit.",\n        "domain": "youtube.channelSection",\n        "reason": "maxChannelSectionExceeded"\n      }\n    ]\n  }\n}\n'}
-AFTER read failed {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "No filter selected. Expected one of: channelId, mine, id",\n    "errors": [\n      {\n        "message": "No filter selected. Expected one of: channelId, mine, id",\n        "domain": "youtube.parameter",\n        "reason": "missingRequiredParameter",\n        "location": "parameters.",\n        "locationType": "other"\n      }\n    ]\n  }\n}\n'}
-BEFORE trailer: 'lddfOCpZAIY'
+BEFORE sections: 10
+   UCQHUuUnJsJB2SOp0mOL45gw.LeAltgu_pbM | pos 0 | type singleplaylist | title "" | playlists ['PLDT9EAz792V4']
+   UCQHUuUnJsJB2SOp0mOL45gw.jNQXAC9IVRw | pos 1 | type singleplaylist | title "" | playlists ['PLeCTqE0NuaEo']
+   UCQHUuUnJsJB2SOp0mOL45gw.nGzAI5pLbMY | pos 2 | type singleplaylist | title "" | playlists ['PLDCvVnYpe8KY']
+   UCQHUuUnJsJB2SOp0mOL45gw.__WLXNpu6u8 | pos 3 | type singleplaylist | title "" | playlists ['PLKniSjB33Ka8']
+   UCQHUuUnJsJB2SOp0mOL45gw.Zx4DA4xg9IM | pos 4 | type singleplaylist | title "" | playlists ['PLckmAC8G19mU']
+   UCQHUuUnJsJB2SOp0mOL45gw.MykmTeTiooA | pos 5 | type singleplaylist | title "" | playlists ['PLOAl1D3s9uMo']
+   UCQHUuUnJsJB2SOp0mOL45gw.iJLXf_7B368 | pos 6 | type singleplaylist | title "" | playlists ['PLQVlsTSUYjws']
+   UCQHUuUnJsJB2SOp0mOL45gw.UgY69lf0UCE | pos 7 | type singleplaylist | title "" | playlists ['PLL8uT8Otd2fU']
+   UCQHUuUnJsJB2SOp0mOL45gw.ebKlgRwnpFY | pos 8 | type singleplaylist | title "" | playlists ['PLIbYHSce1ZbFH970Iq5kSyDPmbjGvdIX9']
+   UCQHUuUnJsJB2SOp0mOL45gw.aqsRo9JYx5M | pos 9 | type singleplaylist | title "" | playlists ['PLIbYHSce1ZbFLp67Nlp7x1Q2mE51BPsgQ']
+existing sections: 10
+SKIP inserts: the channel is already at the section limit, so the five have to replace what is there, not add to it
+BEFORE trailer: 'is-t0-XJtIU'
 BEFORE banner url: https://yt3.googleusercontent.com/eE6ieHXwc67RJSs4YCYGGDZDYgLs_MlWyW8XHkuKUHk910XbDzd0j6vV
 BEFORE channel title: "bedo “‫بيدو‬‎”"
 WROTE trailer ok 
-AFTER trailer: 'lddfOCpZAIY'
+AFTER trailer: 'is-t0-XJtIU'
 AFTER banner url: https://yt3.googleusercontent.com/eE6ieHXwc67RJSs4YCYGGDZDYgLs_MlWyW8XHkuKUHk910XbDzd0j6vV
 DONE
 exit code: 0
