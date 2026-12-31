@@ -71,13 +71,12 @@ def channel_snippet():
     log("BEFORE channel description:", json.dumps(s.get("description", ""), ensure_ascii=False))
     if not APPLY:
         return log("WOULD set channel description to:", json.dumps(CH_DESC, ensure_ascii=False))
-    body = {"id": r["items"][0]["id"], "snippet": {
-        "title": s["title"],
-        "description": CH_DESC,
-        "defaultLanguage": s.get("defaultLanguage", "ar"),
-    }}
+    body = {"id": r["items"][0]["id"], "snippet": {"title": s["title"], "description": CH_DESC}}
     w = call("PUT", "channels", {"part": "snippet"}, body)
     log("WROTE channel_snippet", "err" if "__error" in w else "ok", "" if "__error" not in w else w)
+    a = call("GET", "channels", {"part": "snippet", "mine": "true"})
+    if "__error" not in a:
+        log("AFTER channel description:", json.dumps(a["items"][0]["snippet"].get("description", ""), ensure_ascii=False)[:300])
 
 def playlist_snippet():
     r = call("GET", "playlists", {"part": "snippet", "id": PROG_PL})
