@@ -74,7 +74,6 @@ def channel_snippet():
     body = {"id": r["items"][0]["id"], "snippet": {
         "title": s["title"],
         "description": CH_DESC,
-        "keywords": s.get("keywords", ""),
         "defaultLanguage": s.get("defaultLanguage", "ar"),
     }}
     w = call("PUT", "channels", {"part": "snippet"}, body)
@@ -93,7 +92,10 @@ def playlist_snippet():
 def playlist_add(video_id):
     if not APPLY:
         return log("WOULD add to programme playlist:", video_id)
-    w = call("POST", "playlistItems", {"part": "snippet"}, {"snippet": {"playlistId": PROG_PL, "resourceId": {"kind": "youtube#video", "videoId": video_id}, "position": 0}})
+    # the programme playlist is date-ordered in Studio, so a plain add lands the newest first;
+    # sending a position is refused unless the playlist is switched to manual sorting, which
+    # would change how the broadcast pipeline appends every future episode.
+    w = call("POST", "playlistItems", {"part": "snippet"}, {"snippet": {"playlistId": PROG_PL, "resourceId": {"kind": "youtube#video", "videoId": video_id}}})
     log("WROTE playlist_add", video_id, "err" if "__error" in w else "ok", "" if "__error" not in w else w)
 
 def playlist_dedupe():
