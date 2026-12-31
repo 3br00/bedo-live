@@ -54,7 +54,7 @@ SECTIONS = [
 def log(*a): print(*a, flush=True)
 
 def show_sections(tag):
-    r = call("GET", "channelSections", {"part": "snippet,contentDetails"})
+    r = call("GET", "channelSections", {"part": "snippet,contentDetails", "mine": "true"})
     if "__error" in r:
         return log(tag, "read failed", r)
     log(tag, "sections:", len(r.get("items", [])))
@@ -66,6 +66,11 @@ def show_sections(tag):
 
 def build_sections():
     show_sections("BEFORE")
+    cur = call("GET", "channelSections", {"part": "snippet", "mine": "true"})
+    have = len(cur.get("items", [])) if "__error" not in cur else -1
+    log("existing sections:", have)
+    if have >= 5:
+        return log("SKIP inserts: the channel is already at the section limit, so the five have to replace what is there, not add to it")
     for s in SECTIONS:
         body = {"snippet": {"type": s["type"], "position": s["position"]},
                 "contentDetails": {"playlists": s["playlists"]}}
