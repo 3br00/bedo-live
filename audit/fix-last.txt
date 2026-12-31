@@ -6,10 +6,10 @@ WROTE playlist_snippet ok
 WROTE playlist_add bU3FUkQdZks err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "Playlist should use manual sorting to support position.",\n    "errors": [\n      {\n        "message": "Playlist should use manual sorting to support position.",\n        "domain": "youtube.playlistItem",\n        "reason": "manualSortRequired"\n      }\n    ]\n  }\n}\n'}
 WROTE playlist_add Xes2UGarLr0 err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "Playlist should use manual sorting to support position.",\n    "errors": [\n      {\n        "message": "Playlist should use manual sorting to support position.",\n        "domain": "youtube.playlistItem",\n        "reason": "manualSortRequired"\n      }\n    ]\n  }\n}\n'}
 playlist_dedupe: no duplicates
-BEFORE Xes2UGarLr0 | tags 0 | cat 24 | desc 2001
+BEFORE Xes2UGarLr0 | tags 10 | cat 28 | desc 2001
 WROTE video_snippet Xes2UGarLr0 ok 
 AFTER Xes2UGarLr0 | tags 10 | cat 28 | desc 2001
-BEFORE 4TxDXyTrW0k | tags 10 | cat 28 | desc 0
+BEFORE 4TxDXyTrW0k | tags 10 | cat 28 | desc 262
 WROTE video_snippet 4TxDXyTrW0k ok 
 AFTER 4TxDXyTrW0k | tags 10 | cat 28 | desc 262
 DONE
