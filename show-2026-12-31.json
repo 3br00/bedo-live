@@ -1,0 +1,215 @@
+{
+ "kind": "parts",
+ "container": "mpegts",
+ "date": "2026-12-31",
+ "name_pattern": "p0001.ts through p0022.ts - prefix p, extension .ts, MPEG-TS container",
+ "expected_seconds": 1272.0,
+ "expected_parts_md5": "0334cc5ba651f0d0890c101b9039aa81",
+ "parts": 22,
+ "items": [
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1jFgiCW4uE4OMVw35Bd2le2KQcjrIyit6/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1jFgiCW4uE4OMVw35Bd2le2KQcjrIyit6",
+   "name": "p0001.ts",
+   "bytes": 16952712,
+   "md5": "c66b2e87a8bb7f4eb684187bf347adb9"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1bBhzjGzBcOPCo8o0r0tH39g4OglOxPQ6/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1bBhzjGzBcOPCo8o0r0tH39g4OglOxPQ6",
+   "name": "p0002.ts",
+   "bytes": 16103704,
+   "md5": "98a369ea11a6dc09025674d9e9aa0626"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1cCk7E6nYR9A1DneDF8Qghb2fNDLHBwHM/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1cCk7E6nYR9A1DneDF8Qghb2fNDLHBwHM",
+   "name": "p0003.ts",
+   "bytes": 15776396,
+   "md5": "3fac2e410f0f4cb7f6326edd1ed8621c"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1EXmhNrd14bjYftsuwsJsLGa8zx5Was00/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1EXmhNrd14bjYftsuwsJsLGa8zx5Was00",
+   "name": "p0004.ts",
+   "bytes": 16906652,
+   "md5": "d1df1d3c45a9bb9ec1e2b3e5aecbd2be"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1om51IwHj1lVUMXHkbCrrNh5cF75XQsZz/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1om51IwHj1lVUMXHkbCrrNh5cF75XQsZz",
+   "name": "p0005.ts",
+   "bytes": 16269520,
+   "md5": "067ce87f600eaa92ffac1ff33eeea683"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1Zr9F00cHOP_mlkymwTchJc1kk5k9x25v/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1Zr9F00cHOP_mlkymwTchJc1kk5k9x25v",
+   "name": "p0006.ts",
+   "bytes": 16562800,
+   "md5": "c5328e36627fa0d83fa0327cf41ed1b3"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/19RJvVLB8L_WsoYowUzpmOaU0ttZuk6mY/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "19RJvVLB8L_WsoYowUzpmOaU0ttZuk6mY",
+   "name": "p0007.ts",
+   "bytes": 16908720,
+   "md5": "6a3bf9692374cb8e6adb8b7d33381109"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/12hmOc6FOfgu7iX3AmcA_5uBDyBB75-VE/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "12hmOc6FOfgu7iX3AmcA_5uBDyBB75-VE",
+   "name": "p0008.ts",
+   "bytes": 16914736,
+   "md5": "ecd1339e86ad2ebdea2536b8d3b21d8a"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/16ul8zezmSIBDg4ECME804105I-UtMBky/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "16ul8zezmSIBDg4ECME804105I-UtMBky",
+   "name": "p0009.ts",
+   "bytes": 17561832,
+   "md5": "b4b2190de5cddd95421c0c93e348081f"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1jXhTYDQa2zQv0wEk6cGi4O8BEmXYD6Ua/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1jXhTYDQa2zQv0wEk6cGi4O8BEmXYD6Ua",
+   "name": "p0010.ts",
+   "bytes": 16667704,
+   "md5": "57b284ae5cbe40d5dd71dcea76db845a"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1Jjt50w4pzew8Pcu0BXljfOYj23pgI6tu/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1Jjt50w4pzew8Pcu0BXljfOYj23pgI6tu",
+   "name": "p0011.ts",
+   "bytes": 17433240,
+   "md5": "c9d9118290ff6576ac734a958f9ac6e2"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1mlswAfeiSZoHO3QkNP69ASh8bTOtckk8/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1mlswAfeiSZoHO3QkNP69ASh8bTOtckk8",
+   "name": "p0012.ts",
+   "bytes": 17179252,
+   "md5": "293cba6d10c2612a093c58af705e525c"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1Byh4ZAzldao8XKimONbsxvzG9YSue32U/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1Byh4ZAzldao8XKimONbsxvzG9YSue32U",
+   "name": "p0013.ts",
+   "bytes": 17392256,
+   "md5": "1bacdbeff3282d8b7cb8a7f16d601183"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1uAlXxXJ-5MbOynLaLQ-Dpetjfm3fcP7A/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1uAlXxXJ-5MbOynLaLQ-Dpetjfm3fcP7A",
+   "name": "p0014.ts",
+   "bytes": 16848184,
+   "md5": "1f3cd2f3564844359d928e39250ad672"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1qroqpM5o-PoQZGs7RR-eMSwQbYWMnFZq/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1qroqpM5o-PoQZGs7RR-eMSwQbYWMnFZq",
+   "name": "p0015.ts",
+   "bytes": 17402972,
+   "md5": "0bcc4ef6f0870025682bd486b11ab578"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1LI2MzC5SD-HMuLiOZyfPdOMz8VwhwFvl/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1LI2MzC5SD-HMuLiOZyfPdOMz8VwhwFvl",
+   "name": "p0016.ts",
+   "bytes": 16726548,
+   "md5": "7b8a98c230de6afb7852ac095dc4cec5"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/14PftXoz6z2Az8Efe447cVHkzEEoMghZN/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "14PftXoz6z2Az8Efe447cVHkzEEoMghZN",
+   "name": "p0017.ts",
+   "bytes": 17100668,
+   "md5": "d59ff126f522c3a859dd0f3f18090e91"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/191ZGRFg56y2nHC6dPLw1jsB_Mq6xK4gQ/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "191ZGRFg56y2nHC6dPLw1jsB_Mq6xK4gQ",
+   "name": "p0018.ts",
+   "bytes": 16164240,
+   "md5": "6cd5758adc32b8b69bada75cd546cd16"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1kVRX0Wkqg3iU4o1qtau-EMACu2Z7VKGa/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1kVRX0Wkqg3iU4o1qtau-EMACu2Z7VKGa",
+   "name": "p0019.ts",
+   "bytes": 15661528,
+   "md5": "09c342a59bd29d128af86831f1250174"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/19FawbNxyfJ0OKXuW1d_QVLNfIaAHTu-j/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "19FawbNxyfJ0OKXuW1d_QVLNfIaAHTu-j",
+   "name": "p0020.ts",
+   "bytes": 16899320,
+   "md5": "a7923cfeb38213fa1f1247a3c6c17cf3"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1wtBeMfXUcRgOgsJzod5Uh4Ra5g0VdR3L/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1wtBeMfXUcRgOgsJzod5Uh4Ra5g0VdR3L",
+   "name": "p0021.ts",
+   "bytes": 14428436,
+   "md5": "a5e39f8851064ee80ae22601a75eb694"
+  },
+  {
+   "kind": "part",
+   "url": "https://drive.google.com/file/d/1va_gf97an95hdyOfQftw-JYxVMEryphh/view?usp=drivesdk&authuser=gta5fivem015%40gmail.com",
+   "id": "1va_gf97an95hdyOfQftw-JYxVMEryphh",
+   "name": "p0022.ts",
+   "bytes": 2451708,
+   "md5": "577b331be041d3c51d2fcfc40ae958cb"
+  }
+ ],
+ "card_dates": {
+  "expected_broadcast_date": "30 \u062f\u064a\u0633\u0645\u0628\u0631 2026",
+  "expected_night": "\u0644\u064a\u0644\u0629 22",
+  "dates_on_screen": {
+   "30 \u062f\u064a\u0633\u0645\u0628\u0631 2026": 3,
+   "31 \u062f\u064a\u0633\u0645\u0628\u0631 2026": 1
+  },
+  "tonight_claims": [],
+  "tonight_claims_wrong": [],
+  "cards_with_broadcast_date": [
+   {
+    "card": 7,
+    "seg": "s19",
+    "n": 2
+   },
+   {
+    "card": 11,
+    "seg": "s21",
+    "n": 2
+   },
+   {
+    "card": 15,
+    "seg": "s23",
+    "n": 2
+   }
+  ],
+  "pass": true
+ }
+}
