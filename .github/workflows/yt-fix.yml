@@ -1,0 +1,36 @@
+name: yt-fix
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "yes to write, anything else is a dry run"
+        required: true
+        default: "no"
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Apply the audit fixes
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FIX_APPLY: ${{ inputs.apply == 'yes' && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          python3 scripts/audit_fix.py | tee audit/fix-last.txt
+      - name: Commit the log
+        run: |
+          set -euo pipefail
+          git config user.name "bedo-live bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add audit/fix-last.txt
+          git commit -m "audit fix log $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing changed"; exit 0; }
+          git push
