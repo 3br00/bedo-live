@@ -3,8 +3,8 @@ BEFORE channel description: "مدار الذكاء — برنامج يومي ع�
 WROTE channel_snippet err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "Request contains an invalid argument.",\n    "errors": [\n      {\n        "message": "snippet",\n        "domain": "youtube.api.RequestContextError",\n        "reason": "ERROR_PART_UNEXPECTED"\n      }\n    ],\n    "status": "INVALID_ARGUMENT"\n  }\n}\n'}
 BEFORE playlist description: "كل يوم من ٨ مساءً لحد منتصف الليل بتوقيت القاهرة: نشرة أخبار الذكاء الاصطناعي بالعربي، ثم «جرّبها» و«حقيقة أم خرافة» وأسئلة الناس من الشات.\n\nالحلقات مرتبة من الأحدث للأقدم."
 WROTE playlist_snippet ok 
-WROTE playlist_add bU3FUkQdZks err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "Playlist should use manual sorting to support position.",\n    "errors": [\n      {\n        "message": "Playlist should use manual sorting to support position.",\n        "domain": "youtube.playlistItem",\n        "reason": "manualSortRequired"\n      }\n    ]\n  }\n}\n'}
-WROTE playlist_add Xes2UGarLr0 err {'__error': 400, 'body': '{\n  "error": {\n    "code": 400,\n    "message": "Playlist should use manual sorting to support position.",\n    "errors": [\n      {\n        "message": "Playlist should use manual sorting to support position.",\n        "domain": "youtube.playlistItem",\n        "reason": "manualSortRequired"\n      }\n    ]\n  }\n}\n'}
+WROTE playlist_add bU3FUkQdZks ok 
+WROTE playlist_add Xes2UGarLr0 ok 
 playlist_dedupe: no duplicates
 BEFORE Xes2UGarLr0 | tags 10 | cat 28 | desc 2001
 WROTE video_snippet Xes2UGarLr0 ok 
