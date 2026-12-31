@@ -6,15 +6,32 @@ on:
         description: free note, unused
         required: false
         default: "audit"
+permissions:
+  contents: write
 jobs:
   dump:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Dump the whole channel as JSON lines
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python3 scripts/audit_dump.py
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          python3 scripts/audit_dump.py | tee audit/latest.txt
+          echo "lines: $(wc -l < audit/latest.txt)"
+      - name: Commit the dump to the repository
+        run: |
+          set -euo pipefail
+          git config user.name "bedo-live bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add audit/latest.txt
+          git commit -m "channel audit dump $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing changed"; exit 0; }
+          git push
+          echo "committed $(git rev-parse --short HEAD)"
