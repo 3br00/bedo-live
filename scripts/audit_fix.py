@@ -35,7 +35,8 @@ def call(method, path, params=None, body=None):
     req.add_header("Authorization", "Bearer " + TOK)
     if data: req.add_header("Content-Type", "application/json")
     try:
-        return json.loads(urllib.request.urlopen(req, timeout=60).read())
+        raw = urllib.request.urlopen(req, timeout=60).read()
+        return json.loads(raw) if raw.strip() else {"__empty_body": True}
     except urllib.error.HTTPError as e:
         return {"__error": e.code, "body": e.read().decode("utf-8", "replace")[:700]}
 
