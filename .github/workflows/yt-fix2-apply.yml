@@ -1,0 +1,34 @@
+name: yt-fix2-apply
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Sections and trailer
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FIX_APPLY: "1"
+        run: |
+          set +e
+          mkdir -p audit
+          python3 scripts/audit_fix2.py > audit/fix2.txt 2>&1
+          rc=$?
+          echo "exit code: $rc" >> audit/fix2.txt
+          cat audit/fix2.txt
+      - name: Commit the log
+        run: |
+          set -euo pipefail
+          git config user.name "bedo-live bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add audit/fix2.txt
+          git commit -m "sections and trailer log $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing changed"; exit 0; }
+          git push
