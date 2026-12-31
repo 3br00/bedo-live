@@ -170,12 +170,15 @@ jobs:
           sudo apt-get clean >/dev/null 2>&1 || true
           FREE=$(free_mb)
           echo "disk free after:  ${FREE} MB"
-          # The build holds the parts and the joined block at the same time, so the
-          # peak is twice the show's bytes. Measured 27 Dec: 5,057,745,873 bytes for
-          # 7200 s, which is 702,466 B/s, so 1.4 MB per second of show for both copies.
-          # Plus about 1.5 GB for the toolchain and the artifact.
+          # The build holds the parts, the joined block and the master at the same
+          # time, so the peak is three copies of the show. Measured 31 Dec on the
+          # aired master: 373 MB for 1,272 s, which is 0.29 MB/s, so about 0.9 MB per
+          # second of show for all three copies, plus 2 GB for the toolchain, the
+          # artifact and ffmpeg. The old 1.4 MB/s model was four times the real
+          # bitrate and would have refused a four-hour build on a runner that had
+          # the room for it.
           WANT="${SECONDS_TO_PUSH:-7200}"
-          NEED_MB=$(( WANT * 140 / 100 + 1500 ))
+          NEED_MB=$(( WANT * 90 / 100 + 2000 ))
           echo "this run needs about ${NEED_MB} MB (a ${WANT}s show, parts and block at once, plus toolchain)"
           if [ "$FREE" -lt "$NEED_MB" ]; then
             echo "::error::only ${FREE} MB free on the runner but this push needs about ${NEED_MB} MB - refusing to build into a full disk and die at 19:40"
@@ -1158,7 +1161,10 @@ jobs:
           # and the wrong number of frames, which is how a silent bad master gets aired.
           FR=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 master.mp4 2>/dev/null | tr -dc '0-9')
           if [ -z "${FR:-}" ] || [ "${FR:-0}" -eq 0 ]; then
-            FR=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 master.mp4 2>/dev/null | tr -dc '0-9')
+            # -count_packets, not -count_frames: the packet count is exact and comes
+            # from the demuxer, so a four-hour master is proved without decoding
+            # 432,000 frames inside the pre-air window.
+            FR=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 master.mp4 2>/dev/null | tr -dc '0-9')
           fi
           # One frame of boundary bookkeeping is lost per join when separately timestamped
           # segments are laid end to end, so the tolerance scales with the segment count
@@ -1182,6 +1188,28 @@ jobs:
           CH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 master.mp4 2>/dev/null)
           [ "${SR:-}" = "48000" ] && good "audio ${SR} Hz" || bad "audio is ${SR:-unknown} Hz, expected 48000"
           [ "${CH:-}" = "2" ] && good "audio ${CH} channels" || bad "audio is ${CH:-unknown} channels, expected 2"
+          # audio presence and dead air, per part, before the push and not after.
+          # A part with no audio stream, or one stretch of silence longer than 4 s,
+          # is a dead-air night: it fails here. Every gap over 2 s is printed as a
+          # warning, because a two-second pause between two sentences is normal
+          # delivery and must not kill a good night by itself.
+          rm -f /tmp/audio.log
+          if ls work/p*.mp4 >/dev/null 2>&1; then
+            ls -1 work/p*.mp4 | xargs -r -P 4 -I{} sh -c 'f="$1"; a=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$f" | wc -l); d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | cut -d. -f1); if [ "${a:-0}" -lt 1 ]; then echo "NOAUDIO|$f|${d}s|0|0" >> /tmp/audio.log; exit 0; fi; g=$(ffmpeg -hide_banner -nostdin -nostats -i "$f" -map 0:a:0 -af silencedetect=noise=-50dB:d=2 -f null - 2>&1 | awk "/silence_duration:/{x=\$NF+0; if(x>m)m=x; n++} END{printf \"%d|%.2f\", n+0, m+0}"); echo "OK|$f|${d}s|$g" >> /tmp/audio.log' _ {}
+            sort /tmp/audio.log
+            APARTS=$(grep -c '|' /tmp/audio.log || true)
+            ANOA=$(grep -c '^NOAUDIO|' /tmp/audio.log || true)
+            ALONG=$(awk -F'|' '/^OK\|/{if($5+0>m)m=$5+0} END{printf "%.2f", m+0}' /tmp/audio.log)
+            AGAPS=$(awk -F'|' '/^OK\|/{s+=$4} END{print s+0}' /tmp/audio.log)
+            [ "${ANOA:-0}" -eq 0 ] && good "audio present in every one of ${APARTS} parts" || bad "${ANOA} of ${APARTS} parts have no audio stream"
+            if awk -v m="${ALONG:-0}" 'BEGIN{exit !(m>4)}'; then
+              bad "one part carries ${ALONG}s of silence in a single stretch - that is dead air on screen"
+            else
+              good "no silence stretch over 4s (longest ${ALONG:-0}s, across ${AGAPS:-0} gaps over 2s in ${APARTS} parts)"
+            fi
+          else
+            echo "::warning::no part files under work/ to check for audio - the per-part audio pass did not run"
+          fi
           LUF=$(ffmpeg -hide_banner -nostats -i master.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | awk '/^ *I:/{v=$2} END{print v}')
           # a band, not a target: the programme now carries a music bed under the narration,
           # so the integrated figure of the whole two hours is not a pure narration cut.
