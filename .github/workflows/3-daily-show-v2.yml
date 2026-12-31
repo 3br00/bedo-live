@@ -1212,7 +1212,7 @@ jobs:
         run: |
           set -uo pipefail
           python3 - > /tmp/when.env <<'PY'
-          import datetime, json, os
+          import datetime, json, os, sys
           from zoneinfo import ZoneInfo
           TZ = ZoneInfo("Africa/Cairo")
           def load(p):
@@ -1237,9 +1237,9 @@ jobs:
               origin, origin_src = man.get("origin"), "show-v2.json"
           if not (date and origin):
               raise SystemExit("::error::no date in the manifest or no origin in show-meta.json - refusing to guess when to air")
-          print("date %s (from %s), origin %s (from %s)" % (date, date_src, origin, origin_src), flush=True)
+          print("date %s (from %s), origin %s (from %s)" % (date, date_src, origin, origin_src), file=sys.stderr, flush=True)
           if man.get("date") and sm.get("date") and man["date"] != sm["date"]:
-              print("::warning::date disagreement: the manifest says %s, show-meta.json says %s - using the manifest, show-meta.json looks stale" % (man["date"], sm["date"]), flush=True)
+              print("::warning::date disagreement: the manifest says %s, show-meta.json says %s - using the manifest, show-meta.json looks stale" % (man["date"], sm["date"]), file=sys.stderr, flush=True)
           y, mo, d = [int(x) for x in str(date).split("-")]
           hh, mm, ss = [int(x) for x in str(origin).split(":")]
           target = datetime.datetime(y, mo, d, hh, mm, ss, tzinfo=TZ)
