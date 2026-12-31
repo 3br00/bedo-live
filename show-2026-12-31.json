@@ -5,6 +5,7 @@
  "name_pattern": "p0001.ts through p0022.ts - prefix p, extension .ts, MPEG-TS container",
  "expected_seconds": 1272.0,
  "expected_parts_md5": "0334cc5ba651f0d0890c101b9039aa81",
+ "master_parts": 22,
  "parts": 22,
  "items": [
   {
