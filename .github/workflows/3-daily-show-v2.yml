@@ -1237,6 +1237,7 @@ jobs:
         if: github.event_name == 'schedule' || github.event.inputs.push == 'true'
         env:
           PUSH_AT: ${{ github.event.inputs.push_at || '' }}
+          SECONDS_TO_PUSH: ${{ github.event.inputs.seconds || '7200' }}
         run: |
           set -uo pipefail
           python3 - > /tmp/when.env <<'PY'
@@ -1275,6 +1276,13 @@ jobs:
           override = os.environ.get("PUSH_AT", "").strip()
           if override:
               oh, om, os_ = [int(x) for x in override.split(":")]
+              # A forced push time must not disagree with the clock burned into the master.
+              # The first frame of the show carries the origin from show-meta.json, so a
+              # master anchored at 19:55 and pushed at 18:00 lies on screen for its whole
+              # length - on 31 Dec the master was anchored 1h55m off the wall clock and the
+              # show aired a clock that was wrong from the first frame to the last.
+              if abs((hh * 3600 + mm * 60 + ss) - (oh * 3600 + om * 60 + os_)) > 60:
+                  raise SystemExit("::error::push_at is %s but the master's own origin is %s (from %s) - the burned clock would lie on air; refusing to push" % (override, origin, origin_src))
               target = now.astimezone(TZ).replace(hour=oh, minute=om, second=os_, microsecond=0)
           delta = (target - now).total_seconds()
           # a stale show-meta would aim the push at another day entirely
@@ -1294,9 +1302,16 @@ jobs:
           # the wait is inside the job clock: 25 Dec a 13:50 dispatch slept 4h08m in this
           # step, the job hit its limit 52 minutes into the push, and the broadcast sat
           # live on a frozen frame. Refuse the wait rather than the air.
-          LEFT=$(( ${JOB_BUDGET_MINUTES:-360} * 60 - ( $(date +%s) - ${JOB_T0:-$(date +%s)} ) - 1200 ))
+          # the push itself lives inside the same budget, so it has to come out before the
+          # wait is measured against what is left. This line used to subtract everything
+          # except the push: a stale origin could sleep for an hour and a half and the job
+          # would then die 40 minutes before the end, leaving the broadcast frozen on one
+          # frame - which is the 25 Dec failure written above, arrived at by arithmetic.
+          PUSH_SECS="${SECONDS_TO_PUSH:-7200}"
+          SPENT=$(( $(date +%s) - ${JOB_T0:-$(date +%s)} ))
+          LEFT=$(( ${JOB_BUDGET_MINUTES:-360} * 60 - SPENT - PUSH_SECS - 900 ))
           if [ "${WAIT}" -gt "${LEFT}" ]; then
-            echo "::error::waiting ${WAIT}s for the origin does not fit in the job budget (${LEFT}s left after the push) - dispatch closer to the origin"
+            echo "::error::a ${WAIT}s wait plus ${PUSH_SECS}s of push does not fit in the job budget (${LEFT}s left for the wait) - dispatch closer to the origin"
             exit 1
           fi
           if [ "${WAIT}" -gt 0 ]; then
