@@ -19,7 +19,7 @@ What each op fixes, and why:
 import json, os, sys, urllib.parse, urllib.request, urllib.error
 
 CID = os.environ["YT_CLIENT_ID"]; SEC = os.environ["YT_CLIENT_SECRET"]; RT = os.environ["YT_REFRESH_TOKEN"]
-APPLY = os.environ.get("FIX_APPLY", "0") == "1"
+APPLY = os.environ.get("FIX_APPLY", "").strip().lower() in ("1", "yes", "true")
 
 def token():
     d = urllib.parse.urlencode({"client_id": CID, "client_secret": SEC, "refresh_token": RT, "grant_type": "refresh_token"}).encode()
