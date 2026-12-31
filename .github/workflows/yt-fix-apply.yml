@@ -1,0 +1,34 @@
+name: yt-fix-apply
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Apply the audit fixes for real
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FIX_APPLY: "1"
+        run: |
+          set +e
+          mkdir -p audit
+          python3 scripts/audit_fix.py > audit/fix-apply.txt 2>&1
+          rc=$?
+          echo "exit code: $rc" >> audit/fix-apply.txt
+          cat audit/fix-apply.txt
+      - name: Commit the log
+        run: |
+          set -euo pipefail
+          git config user.name "bedo-live bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add audit/fix-apply.txt
+          git commit -m "audit fix apply log $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing changed"; exit 0; }
+          git push
