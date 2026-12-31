@@ -1,0 +1,14 @@
+MODE DRY RUN
+BEFORE channel description: "مدار الذكاء — برنامج يومي عن أخبار الذكاء الاصطناعي، ساعتان كل يوم من الثامنة حتى العاشرة مساءً بتوقيت القاهرة.\n\nثلاثة أقسام في كل حلقة: أحدث أخبار الذكاء الاصطناعي، ثم شرح وتفسير، ثم المستقبل والخرافات.\n\nقناة بيدو — مدار الذكاء\n"
+WOULD set channel description to: "مدار الذكاء — برنامج يومي عن أخبار الذكاء الاصطناعي، أربع ساعات كل يوم من الثامنة مساءً حتى منتصف الليل بتوقيت القاهرة.\n\nأقسام الحلقة: نشرة أخبار الذكاء الاصطناعي بمصادرها، ثم «جرّبها» — أداة واحدة بتتجرب قدامك، ثم «حقيقة أم خرافة»، ثم أسئلة الناس من الشات.\n\nقناة بيدو — مدار الذكاء"
+BEFORE playlist description: "كل يوم من ٨ لـ١٠ مساءً بتوقيت القاهرة: نشرة أخبار الذكاء الاصطناعي بالعربي. الساعة الأولى أخبار التقنية والذكاء الاصطناعي ببساطة، والساعة التانية شغل على القناة وأسئلة وأجوبة من الشات."
+WOULD set playlist description to: "كل يوم من ٨ مساءً لحد منتصف الليل بتوقيت القاهرة: نشرة أخبار الذكاء الاصطناعي بالعربي، ثم «جرّبها» و«حقيقة أم خرافة» وأسئلة الناس من الشات.\n\nالحلقات مرتبة من الأحدث للأقدم."
+WOULD add to programme playlist: bU3FUkQdZks
+WOULD add to programme playlist: Xes2UGarLr0
+duplicate in programme playlist: Z12kWdNIORs extra item ids: ['UExEVDlFQXo3OTJWNC43MTI1NDIwOTMwQjIxMzNG']
+  WOULD delete item UExEVDlFQXo3OTJWNC43MTI1NDIwOTMwQjIxMzNG
+BEFORE Xes2UGarLr0 | tags 0 | cat 24 | desc 2001
+WOULD set Xes2UGarLr0 {"tags": ["معلومات", "حقائق", "برسمة", "Barsama", "3brrhman", "شورتس", "shorts", "تعلم", "تكنولوجيا", "قصص"], "categoryId": "28"}
+BEFORE 4TxDXyTrW0k | tags 10 | cat 28 | desc 0
+WOULD set 4TxDXyTrW0k {"description": "نشرة أخبار الذكاء الاصطناعي — الأحد ٢٠ ديسمبر ٢٠٢٦.\n\nحلقة «مدار الذكاء» الكاملة: أخبار الذكاء الاصطناعي بمصادرها، ثم شرح وتفسير، ثم المستقبل والخرافات.\n\nكل يوم من ٨ مساءً لحد منتص
+DONE
