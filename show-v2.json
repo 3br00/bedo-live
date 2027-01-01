@@ -1,7 +1,7 @@
 {
  "kind": "parts",
  "date": "2027-01-01",
- "expected_seconds": 14400.024024,
+ "expected_seconds": 14400.0,
  "expected_frames": 432000,
  "expected_parts_md5": "7c39c581df71745da9935c211bf7b5b6",
  "master_parts": 187,
@@ -1315,5 +1315,99 @@
    "bytes": 18334700,
    "md5": "32d05b84d6d4b272871138b0311f7bcd"
   }
- ]
+ ],
+ "audio_items": [
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1TOJnMZoHu1kM3dGVNMUC3sJqEwNYB7j8/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0001.aac",
+   "bytes": 24999723,
+   "md5": "55faa1a6a5a781fe1ea9c66faeb97694"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1MsNeBKBV32q8FoojucAYr1NgJcyrLfQq/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0002.aac",
+   "bytes": 24999920,
+   "md5": "31bd5453a205693c271ac6a4de20b6bc"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1C8y_G1KXuITn9Oebelt0WqdjzLPuQqO_/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0003.aac",
+   "bytes": 24999691,
+   "md5": "ba9dcf43364b11fdfc2f5245ec7b7d04"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1fatozyDb9Zm0JIn7daInqkFDZsoEwOGf/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0004.aac",
+   "bytes": 24999629,
+   "md5": "87a5004224f0c7a02e44db62b24b2c2c"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1ur3eesfNrF6NiQ4SpJ_5r9UxG3RublLl/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0005.aac",
+   "bytes": 24999461,
+   "md5": "e7fc4d3e9cf768e197e81c2ad39e5fbc"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1jk0xwvmmUIPCE1LBoViEZVAUIkOmBF_H/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0006.aac",
+   "bytes": 24999868,
+   "md5": "f8480c8d594e472f372f6b51735eb95f"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1DHaZKqUE7rRymykTDlPv0x-ACswXxAyE/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0007.aac",
+   "bytes": 24999340,
+   "md5": "f6be159e405acc5dc4be33d9e865ea90"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1fGHd0aZXG5IyU2EpCXReN5gpRmFecm4a/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0008.aac",
+   "bytes": 24999761,
+   "md5": "51614f90633cd6d340548367114096b0"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1IF2y-d7aYC6IVTc1jQOPtbqjdpclrKt7/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0009.aac",
+   "bytes": 24999904,
+   "md5": "3dff2de717f6b1d4213a4eb3e7c1f46e"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1NEL6s1qMpouTY-ukzkLHDzFOlalqx9Yz/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0010.aac",
+   "bytes": 24999659,
+   "md5": "890b1a37caac939438e001e613508882"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1MUaEUaLcPxR35GYdPLZFboWEwaEP7bt9/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0011.aac",
+   "bytes": 24999671,
+   "md5": "b6f0eb4d05912ea377ee134f03df94d2"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1GorFbheKvOORgf7_s0_rA8itEcGofQYO/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0012.aac",
+   "bytes": 24999922,
+   "md5": "d5eed59d866307e324f21a3497c7aa39"
+  },
+  {
+   "kind": "audio",
+   "url": "https://drive.google.com/file/d/1b0FuV1X0GwUCieNCXi_LtAdVNKiliX_a/view?usp=drivesdk&authuser=sfady1059%40gmail.com",
+   "name": "a0013.aac",
+   "bytes": 23799815,
+   "md5": "5b7fa5e6191fab0e80399969f87f561a"
+  }
+ ],
+ "measured_block_seconds": 14400.0
 }
