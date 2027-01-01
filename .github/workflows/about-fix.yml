@@ -1,0 +1,33 @@
+name: about-fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  about:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set the About hours
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FIX_APPLY: "1"
+        run: |
+          set +e
+          mkdir -p audit
+          python3 scripts/about_fix.py > audit/about-fix.txt 2>&1
+          echo "exit code: $?" >> audit/about-fix.txt
+          cat audit/about-fix.txt
+      - name: Commit the log
+        run: |
+          set -euo pipefail
+          git config user.name "bedo-live bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add audit/about-fix.txt
+          git commit -m "about fix log $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing changed"; exit 0; }
+          git push
