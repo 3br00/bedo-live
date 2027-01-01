@@ -873,6 +873,15 @@ jobs:
               print(it['kind'] + '\t' + it['url'])
           PY
           echo "items in the show: $(wc -l < items.txt)"
+          python3 - <<'PY' > audio.txt
+          import json
+          d = json.load(open('show-v2.json'))
+          for it in d.get('audio_items', []):
+              print(it['kind'] + '\t' + it['url'])
+          PY
+          echo "audio chunks in the show: $(wc -l < audio.txt)"
+          AUDIO_SEP=0
+          if [ -s audio.txt ]; then AUDIO_SEP=1; echo "narration arrives separately from the picture"; fi
 
           # the block has to carry the same signature as the bulletin
           FPS=25; W=1920; H=1080; AR=48000; AC=2
@@ -948,7 +957,7 @@ jobs:
             SH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "src$i.bin" 2>/dev/null | head -1)
             SF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "src$i.bin" 2>/dev/null | head -1 | cut -d/ -f1)
             SA=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 "src$i.bin" 2>/dev/null | head -1)
-            if [ "$SW" = "$W" ] && [ "$SH" = "$H" ] && [ "$SF" = "$FPS" ] && [ "$SA" = "$AR" ]; then
+            if [ "$SW" = "$W" ] && [ "$SH" = "$H" ] && [ "$SF" = "$FPS" ] && { [ "$AUDIO_SEP" = "1" ] || [ "$SA" = "$AR" ]; }; then
               # a hard link, not a copy: the 26 Dec master is 6.47 GB and copying every
               # part would put two full copies of it on the runner at once
               if ! ln -f "src$i.bin" "b$i.mp4" 2>/dev/null; then cp "src$i.bin" "b$i.mp4"; fi
@@ -968,6 +977,52 @@ jobs:
           done < items.txt
           if [ "$i" -eq 0 ]; then echo "::error::show-v2.json lists no items"; exit 1; fi
           echo "download: $i items, $(for k in $(seq 1 "$i"); do stat -c%s "src$k.bin"; done | awk '{s+=$1}END{print s}') bytes in $(( $(date +%s) - TDL0 ))s"
+          : > audio.aac
+          if [ "$AUDIO_SEP" = "1" ]; then
+            j=0
+            while IFS=$'\t' read -r akind aurl; do
+              [ -z "${akind:-}" ] && continue
+              j=$((j+1))
+              if ! fetch "$aurl" "a$j.aac"; then echo "::error::audio chunk $j ($akind) did not download"; exit 1; fi
+              cat "a$j.aac" >> audio.aac || { echo "::error::could not append audio chunk $j"; exit 1; }
+            done < audio.txt
+            echo "audio: ${j} chunks, $(stat -c%s audio.aac) bytes"
+            if ! python3 - <<'PY'
+          import json,sys
+          d=json.load(open('show-v2.json'))
+          WANT=float(d.get('expected_seconds',0) or 0)
+          FRAMES=int(d.get('expected_frames',432000) or 432000)
+          if WANT<=0:
+              print('::error::show-v2.json carries no expected_seconds to trim the narration to'); sys.exit(1)
+          data=open('audio.aac','rb').read()
+          n=len(data); off=0; ends=[]
+          while off+7<=n:
+              if data[off]!=0xFF or (data[off+1]&0xF0)!=0xF0:
+                  print('::error::the narration is not clean ADTS at byte %d'%off); sys.exit(1)
+              flen=((data[off+3]&0x03)<<11)|(data[off+4]<<3)|(data[off+5]>>5)
+              if flen<7 or off+flen>n:
+                  print('::error::truncated ADTS frame at byte %d'%off); sys.exit(1)
+              off+=flen; ends.append(off)
+          if off!=n:
+              print('::error::%d bytes after the last ADTS frame'%(n-off)); sys.exit(1)
+          D=len(ends)
+          K=int(WANT*48000//1024)
+          if K>D:
+              print('::error::the narration has %d AAC frames, the master needs %d - it is short'%(D,K)); sys.exit(1)
+          open('audio.keep.aac','wb').write(data[:ends[K-1]])
+          AD=K*1024/48000.0
+          VF=FRAMES/30.0
+          print('narration: %d AAC frames delivered, %d kept, %.6f s kept'%(D,K,AD))
+          print('narration vs master: %.6f s vs %.6f s (delta %.1f ms)'%(AD,WANT,abs(AD-WANT)*1000))
+          print('narration vs picture: %.6f s vs %.6f s (delta %.1f ms, one AAC frame is 21.3 ms)'%(AD,VF,abs(AD-VF)*1000))
+          if abs(AD-VF)>0.0214:
+              print('::error::the narration and the picture disagree by more than one AAC frame'); sys.exit(1)
+          sys.exit(0)
+          PY
+            then
+              echo "::error::the narration does not line up with the picture - refusing to mux"; exit 1
+            fi
+          fi
 
           # the number nobody could prove: free disk with every part on the runner and
           # the joined block not yet written. 27 Dec measured 5.06 GB of parts, so a
@@ -992,7 +1047,13 @@ jobs:
                 for k in $(seq 1 "$i"); do
                   cat "b$k.mp4" >> block.ts || { echo "::error::could not append part $k to the block"; exit 1; }
                 done
-                ffmpeg -hide_banner -nostdin -loglevel error -y -i block.ts -c copy -movflags +faststart block.mp4 || { echo "::error::remuxing the concatenated block to mp4 failed"; exit 1; }
+                if [ "$AUDIO_SEP" = "1" ]; then
+                  ffmpeg -hide_banner -nostdin -loglevel error -y -i block.ts -f aac -i audio.keep.aac -map 0:v:0 -map 1:a:0 -c copy -movflags +faststart block.mp4 || { echo "::error::muxing the narration onto the picture failed"; exit 1; }
+                  A0=$(ffprobe -v error -select_streams a:0 -show_entries stream=start_time -of csv=p=0 block.mp4 2>/dev/null | head -1)
+                  awk -v a="${A0:-0}" 'BEGIN{exit !(a>0.001||a<-0.001)}' && { echo "::error::the narration starts at ${A0}s in the block, not 0"; exit 1; }
+                else
+                  ffmpeg -hide_banner -nostdin -loglevel error -y -i block.ts -c copy -movflags +faststart block.mp4 || { echo "::error::remuxing the concatenated block to mp4 failed"; exit 1; }
+                fi
                 rm -f block.ts ;;
               *)
                 ffmpeg -hide_banner -nostdin -loglevel error -y -f concat -safe 0 -i blocklist.txt -c copy block.mp4 || { echo "::error::joining the show block failed"; exit 1; } ;;
