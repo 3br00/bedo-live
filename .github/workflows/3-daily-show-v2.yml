@@ -1048,7 +1048,7 @@ jobs:
                   cat "b$k.mp4" >> block.ts || { echo "::error::could not append part $k to the block"; exit 1; }
                 done
                 if [ "$AUDIO_SEP" = "1" ]; then
-                  ffmpeg -hide_banner -nostdin -loglevel error -y -i block.ts -f aac -i audio.keep.aac -map 0:v:0 -map 1:a:0 -c copy -movflags +faststart block.mp4 || { echo "::error::muxing the narration onto the picture failed"; exit 1; }
+                  ffmpeg -hide_banner -nostdin -loglevel error -y -fflags +genpts -r 30 -i block.ts -f aac -i audio.keep.aac -map 0:v:0 -map 1:a:0 -c copy -movflags +faststart block.mp4 || { echo "::error::muxing the narration onto the picture failed"; exit 1; }
                   A0=$(ffprobe -v error -select_streams a:0 -show_entries stream=start_time -of csv=p=0 block.mp4 2>/dev/null | head -1)
                   awk -v a="${A0:-0}" 'BEGIN{exit !(a>0.001||a<-0.001)}' && { echo "::error::the narration starts at ${A0}s in the block, not 0"; exit 1; }
                 else
