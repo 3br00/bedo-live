@@ -811,6 +811,49 @@ jobs:
           fi
           ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 bulletin.mp4 | head -3
 
+      - name: Pre-flight - join the first two parts and print the number
+        if: steps.mode.outputs.finished != 'true' && github.event.inputs.bulletin_mp4 == ''
+        run: |
+          # Print-only. It cannot fail the build: every command is guarded, the step always
+          # exits 0, and it touches nothing the push reads. Its one job is to catch an
+          # ffmpeg concat-bookkeeping difference between this runner and the machine that
+          # measured the manifest, on the first seam, two minutes in, instead of after the
+          # whole download.
+          set +e
+          if [ ! -f show-v2.json ]; then echo "pre-flight: no show-v2.json"; exit 0; fi
+          python3 - <<'PY' > pf.txt
+          import json
+          d = json.load(open('show-v2.json'))
+          for it in d.get('items', [])[:2]:
+              print(it['url'])
+          PY
+          if [ "$(wc -l < pf.txt)" -lt 2 ]; then echo "pre-flight: fewer than two parts, nothing to prove"; exit 0; fi
+          k=0
+          while read -r url; do
+            k=$((k+1))
+            case "$url" in
+              *drive.google.com*|*drive.usercontent.google.com*)
+                id=$(printf '%s' "$url" | sed -n 's#.*/file/d/\([^/]*\)/.*#\1#p')
+                [ -z "$id" ] && id=$(printf '%s' "$url" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p')
+                url="https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t" ;;
+            esac
+            curl -sSL --fail --retry 2 --retry-delay 2 --max-time 600 -o "pf$k.mp4" "$url" 2>/dev/null
+          done < pf.txt
+          D1=$(ffprobe -v error -show_entries format=duration -of csv=p=0 pf1.mp4 2>/dev/null)
+          D2=$(ffprobe -v error -show_entries format=duration -of csv=p=0 pf2.mp4 2>/dev/null)
+          if [ -z "${D1:-}" ] || [ -z "${D2:-}" ]; then
+            echo "pre-flight: could not read both parts - not a failure, the build fetches them itself"
+            exit 0
+          fi
+          printf "file 'pf1.mp4'\nfile 'pf2.mp4'\n" > pf.list
+          ffmpeg -hide_banner -nostdin -loglevel error -y -f concat -safe 0 -i pf.list -c copy pfjoin.mp4 2>/dev/null
+          DJ=$(ffprobe -v error -show_entries format=duration -of csv=p=0 pfjoin.mp4 2>/dev/null)
+          if [ -z "${DJ:-}" ]; then echo "pre-flight: the two-part join could not be measured - not a failure"; exit 0; fi
+          awk -v a="$D1" -v b="$D2" -v j="$DJ" 'BEGIN{printf "pre-flight: part1 %.6f + part2 %.6f = %.6f, joined %.6f, seam delta %+.6f s\n", a, b, a+b, j, j-(a+b)}'
+          echo "pre-flight: this is the runner's own concat behaviour; compare the seam delta with the one measured locally"
+          rm -f pf1.mp4 pf2.mp4 pfjoin.mp4 pf.txt pf.list
+          exit 0
+
       - name: Build the show block from show-v2.json
         if: steps.mode.outputs.finished != 'true' && github.event.inputs.bulletin_mp4 == ''
         env:
