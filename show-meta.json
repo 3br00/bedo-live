@@ -1,55 +1,47 @@
 {
- "date": "2026-12-29",
- "lead_hook": "الصين: أول قراءة لمشروع قانون للذكاء الاصطناعي",
- "origin": "19:55:00",
+ "date": "2027-01-01",
+ "origin": "18:00:00",
+ "origin_seconds": 64800,
+ "end": "22:00:00",
+ "end_seconds": 79200,
+ "expected_seconds": 14400.0,
+ "slot_note": "Live moved to 18:00-22:00 on 1 Jan 2027. Every start below is the 29 Dec entry shifted back 1h55m.",
  "segments": [
   {
-   "title": "البداية",
-   "start": "19:55"
+   "start": "18:00:00",
+   "start_seconds": 64800
   },
   {
-   "title": "نشرة الأخبار",
-   "start": "20:00"
+   "start": "18:05:00",
+   "start_seconds": 65100
   },
   {
-   "title": "جرّبها",
-   "start": "22:00"
+   "start": "20:05:00",
+   "start_seconds": 72300
   },
   {
-   "title": "حقيقة أم خرافة",
-   "start": "23:00"
+   "start": "21:05:00",
+   "start_seconds": 75900
   },
   {
-   "title": "أسئلة الناس",
-   "start": "23:51"
+   "start": "21:56:00",
+   "start_seconds": 78960
   },
   {
-   "title": "ختام النشرة",
-   "start": "23:59"
+   "start": "22:00:00",
+   "start_seconds": 79200
   }
- ],
- "sources": [
-  "Xinhua (english.news.cn) — 28 December 2026: https://english.news.cn/20261228/8da61002ce054943b336062eeeba8564/c.html",
-  "LiteLoaderCC technical report (GitHub) — 27 December 2026: https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/README.en.md",
-  "Addy Osmani on X — 27 December 2026: https://x.com/addyosmani/status/2137276318526148657",
-  "Google DeepMind blog — 27 December 2026: https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
-  "US Department of Justice, Office of Public Affairs — 23 December 2026: https://www.justice.gov/opa/pr/justice-department-secures-relief-colorados-algorithmic-discrimination-law",
-  "OpenAI Deployment Safety Hub (Sound System Card) — 23 December 2026: https://deploymentsafety.openai.com/sound/introduction",
-  "OpenAI (A Sonnet for Another Machine) — 23 December 2026: https://openai.com/index/surprising-agent-behavior-in-eim1/",
-  "OpenAI (Animating worlds) — 23 December 2026: https://openai.com/index/animating-worlds",
-  "Anthropic research (OSS Scanner) — 22 December 2026: https://www.anthropic.com/research/oss-scanner-dec-2026",
-  "Anthropic Safeguards blog (Agentic Backdoors via Pretraining Poisoning) — 22 December 2026: https://safeguards.anthropic.com/2026/agentic-backdoors/",
-  "Anthropic Alignment Blog (Working around monitors with CoT control) — 22 December 2026: https://alignment.anthropic.com/reports/working-around-monitors-with-cot-control/",
-  "Gemini Notebook Help (Create a notebook) — 2026: https://support.google.com/gemininotebook/answer/16206563?hl=en"
- ],
- "handles": [
-  "@3brrhman"
- ],
- "hashtags": [
-  "#ذكاء_اصطناعي",
-  "#أخبار_الذكاء_الاصطناعي",
-  "#بث_مباشر",
-  "#بيدو_AI",
-  "#تقنية"
  ]
 }
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
