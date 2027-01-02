@@ -83,6 +83,9 @@ on:
       show_path:
         description: 'manifest to air, copied over show-v2.json. Empty means show-v2.json as committed'
         default: ''
+      gate_override:
+        description: '1 turns both pre-air audio gates into warnings and airs anyway; only when told to by name'
+        default: '0'
 
 concurrency:
   group: daily-show-v2${{ github.event.inputs.slot && format('-{0}', github.event.inputs.slot) || '' }}
@@ -1335,6 +1338,8 @@ jobs:
       # This step listens to the master that is about to be pushed and refuses it
       # if any stretch of it is silent for longer than SILENCE_MAX seconds.
       - name: Pre-air gate - the master must not carry a silent block
+        env:
+          GATE_OVERRIDE: ${{ github.event.inputs.gate_override || '0' }}
         run: |
           set -uo pipefail
           SILENCE_MAX="${SILENCE_MAX:-8}"      # seconds; a gap longer than this is dead air
@@ -1349,6 +1354,10 @@ jobs:
             echo "--- every silent block, as it starts and ends"
             printf '%s\n' "$OUT" | grep -E 'silence_(start|end)' | sed 's/^/    /'
             echo "::error::the master carries ${N} silent block(s) longer than ${SILENCE_MAX}s (longest ${MAX}s) - dead air would air"
+            if [ "${GATE_OVERRIDE:-0}" = "1" ]; then
+              echo "::warning::silence gate overridden - the dead air above is going to air, by instruction"
+              exit 0
+            fi
             exit 1
           fi
           echo "silence gate passed"
@@ -1358,6 +1367,10 @@ jobs:
         # before sending any audio"), and a dropped call comes back as a short block
         # or as a hole in the master. The 8s silence gate and the whole-file frame
         # check both pass a five-second hole, so this step looks for one.
+        env:
+          # a missed show costs more than an imperfect one: with this at 1 the defect
+          # is printed and the night still airs, on Main's word only
+          GATE_OVERRIDE: ${{ github.event.inputs.gate_override || '0' }}
         run: |
           set -uo pipefail
           MIN_RATIO="${MIN_RATIO:-0.5}"
@@ -1408,8 +1421,13 @@ jobs:
             echo "::error::${G} gap(s) longer than ${TIGHT}s (longest ${LONGEST}s) - a block has no narration"
             FAIL=1
           fi
-          [ "$FAIL" = "0" ] && echo "block gate passed"
-          exit "$FAIL"
+          if [ "$FAIL" = "0" ]; then echo "block gate passed"; exit 0; fi
+          if [ "${GATE_OVERRIDE:-0}" = "1" ]; then
+            echo "::warning::block gate overridden - the defect above is going to air, by instruction"
+            echo "gate overridden: airing with the defect printed above" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+            exit 0
+          fi
+          exit 1
 
       - name: Align the push to the master's own origin (wait if early, seek if late)
         id: when
