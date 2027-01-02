@@ -1353,6 +1353,64 @@ jobs:
           fi
           echo "silence gate passed"
 
+      - name: Pre-air gate - every narration block is whole
+        # The voice engine drops a call now and then ("service closed the connection
+        # before sending any audio"), and a dropped call comes back as a short block
+        # or as a hole in the master. The 8s silence gate and the whole-file frame
+        # check both pass a five-second hole, so this step looks for one.
+        run: |
+          set -uo pipefail
+          MIN_RATIO="${MIN_RATIO:-0.5}"
+          TIGHT="${SILENCE_TIGHT:-4}"
+          NOISE="${NOISE:--45dB}"
+          FAIL=0
+          NEED=0
+          if [ -f show-v2.json ] && python3 -c 'import json,sys; sys.exit(0 if json.load(open("show-v2.json")).get("audio_items") else 1)'; then NEED=1; fi
+          if [ "$NEED" = "1" ] && ! ls a*.aac >/dev/null 2>&1; then echo "::error::show-v2.json lists narration but no chunks are on disk"; exit 1; fi
+          EXACT=0
+          if [ "$NEED" = "1" ] && python3 -c 'import json,sys; d=json.load(open("show-v2.json")); it=d.get("audio_items",[]); sys.exit(0 if it and all(x.get("seconds") for x in it) else 1)'; then EXACT=1; fi
+          if [ "$NEED" = "0" ]; then echo "this build carries its audio inside the picture - no narration blocks to check"; fi
+          : > /tmp/blocks.txt
+          if [ "$NEED" = "1" ]; then
+            for f in a*.aac; do
+              d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" 2>/dev/null); d=${d:-0}
+              printf '%s\t%s\n' "$f" "$d" >> /tmp/blocks.txt
+              printf '  block %s: %ss\n' "$f" "$d"
+            done
+            echo "narration blocks: $(wc -l < /tmp/blocks.txt)"
+          fi
+          if [ "$NEED" = "0" ]; then
+            :
+          elif [ "$EXACT" = "1" ]; then
+            python3 - <<'PY' || FAIL=1
+          import json,subprocess,sys
+          items=json.load(open('show-v2.json'))['audio_items']; bad=0
+          for n,it in enumerate(items,1):
+              want=float(it['seconds']); f='a%d.aac'%n
+              got=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f],capture_output=True,text=True).stdout.strip() or 0)
+              tol=max(0.25, want*0.01); delta=abs(got-want)
+              print('  block %d: %.3fs against %.3fs (delta %.3fs, tolerance %.3fs)'%(n,got,want,delta,tol))
+              if delta>tol: print('::error::block %d is %.3fs against %.3fs - outside the tolerance'%(n,got,want)); bad=1
+          sys.exit(bad)
+          PY
+          else
+            echo "the manifest carries no per-block seconds - checking for a truncated block instead"
+            MED=$(awk -F'\t' '{print $2}' /tmp/blocks.txt | sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}')
+            echo "median block: ${MED}s"
+            awk -F'\t' -v m="$MED" -v r="$MIN_RATIO" '{if($2+0 < m*r){printf "::error::%s is %ss against a median block of %ss - a block lost its narration\n", $1, $2, m; bad=1}} END{exit bad}' /tmp/blocks.txt || FAIL=1
+          fi
+          OUT=$(ffmpeg -hide_banner -nostdin -nostats -i master.mp4 -map 0:a:0 -af silencedetect=noise=${NOISE}:d=${TIGHT} -f null - 2>&1)
+          G=$(printf '%s\n' "$OUT" | grep -c 'silence_duration:' || true)
+          LONGEST=$(printf '%s\n' "$OUT" | awk '/silence_duration:/{x=$NF+0; if(x>m)m=x} END{printf "%.2f", m+0}')
+          echo "gap check: ${G} gap(s) longer than ${TIGHT}s, longest ${LONGEST}s"
+          if [ "${G:-0}" -gt 0 ]; then
+            printf '%s\n' "$OUT" | grep -E 'silence_(start|end)' | sed 's/^/    /'
+            echo "::error::${G} gap(s) longer than ${TIGHT}s (longest ${LONGEST}s) - a block has no narration"
+            FAIL=1
+          fi
+          [ "$FAIL" = "0" ] && echo "block gate passed"
+          exit "$FAIL"
+
       - name: Align the push to the master's own origin (wait if early, seek if late)
         id: when
         # THE INVARIANT: the clock burned into the master must equal the time of day on
