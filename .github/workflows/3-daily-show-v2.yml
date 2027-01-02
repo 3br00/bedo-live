@@ -1055,7 +1055,7 @@ jobs:
                   A0=$(ffprobe -v error -select_streams a:0 -show_entries stream=start_time -of csv=p=0 block.mp4 2>/dev/null | head -1)
                   awk -v a="${A0:-0}" 'BEGIN{exit !(a>0.001||a<-0.001)}' && { echo "::error::the narration starts at ${A0}s in the block, not 0"; exit 1; }
                 else
-                  ffmpeg -hide_banner -nostdin -loglevel error -y -i block.ts -c copy -movflags +faststart block.mp4 || { echo "::error::remuxing the concatenated block to mp4 failed"; exit 1; }
+                  ffmpeg -hide_banner -nostdin -loglevel error -y -i block.ts -c copy -bsf:v "setts=ts=N*3000" -bsf:a "setts=ts=N*1920" -shortest -movflags +faststart block.mp4 || { echo "::error::remuxing the concatenated block to mp4 failed"; exit 1; }
                 fi
                 rm -f block.ts ;;
               *)
