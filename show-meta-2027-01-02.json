@@ -1,0 +1,44 @@
+{
+  "date": "2027-01-02",
+  "origin": "18:00:00",
+  "lead_hook": "مدار الذكاء",
+  "segments": [
+    {
+      "start": "19:55",
+      "title": "البداية — عدّاد وبرنامج الليلة"
+    },
+    {
+      "start": "20:00",
+      "title": "نشرة أخبار الذكاء الاصطناعي"
+    },
+    {
+      "start": "22:00",
+      "title": "جرّبها"
+    },
+    {
+      "start": "23:00",
+      "title": "حقيقة أم خرافة"
+    },
+    {
+      "start": "23:51",
+      "title": "أسئلة الناس"
+    },
+    {
+      "start": "23:59",
+      "title": "ختام النشرة"
+    }
+  ],
+  "sources": [
+    "تُحدَّث قائمة المصادر مع نشرة الليلة"
+  ],
+  "handles": [
+    "حساب X / تليجرام / إنستغرام: @3brrhman",
+    "شاهد ملخصاتنا القصيرة على القناة"
+  ],
+  "hashtags": [
+    "#ذكاء_اصطناعي #أخبار_الذكاء_الاصطناعي #بث_مباشر #بيدو_AI #تقنية"
+  ],
+  "end": "22:00:00",
+  "expected_seconds": 14400,
+  "note": "Broadcast metadata for the 2 Jan 2027 show. The title is the programme name and the source list is one honest placeholder line, because the night's lead hook and its sources do not exist yet at creation time; both are replaced through MODE=retitle once the newsroom's bulletin is in. Nothing here is a claim about tonight's content."
+}
